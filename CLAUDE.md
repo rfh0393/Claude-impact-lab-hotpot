@@ -10,7 +10,8 @@ It is mostly a spec plus one prototype script:
 
 - `docs/problem-3-spec.md`: the main workflow proposal (roles, plugin components and layout, SharePoint data flow, behavior rules, tie-breaking, pick list, open decisions).
 - `docs/comment-triage-rules.md`: business rules R1-R11, tier definitions, category counts from the sample data.
-- `tools/triage_comments.py`: keyword-rule prototype of the triage.
+- `tools/triage_comments.py`: thin wrapper that runs the triage from the plugin's connector package.
+- `order-review/`: the Claude plugin (skill, `.mcp.json`) and `connector/`, a stdlib Python prototype of the SharePoint connector that enforces the approval rules. See `order-review/README.md`.
 - `output/comment_triage.csv`: committed output of the script on the sample data.
 - `docs/img/`: diagrams referenced by the spec.
 
@@ -24,7 +25,22 @@ python3 tools/triage_comments.py path/to/impact-labs-december-2026/data output/c
 
 The input data is not in this repo. It comes from `Houston-Claude-Community/impact-labs-december-2026` on GitHub (`data/p3_orders.csv`, `data/p3_order_lines.csv`, `data/p3_available_food_list.csv`). After changing rules, rerun and diff `output/comment_triage.csv` to see the effect.
 
+## Running the connector tests
+
+```bash
+python3 -m unittest discover -s order-review/connector/tests
+ORDER_REVIEW_DATA=path/to/impact-labs-december-2026/data python3 -m unittest discover -s order-review/connector/tests
+```
+
+The evals in `evals/` (separate PR) import `order_review.tools` from `order-review/connector`; keep its function names and return shapes stable, or update the evals with them.
+
+## How the approval rules are enforced
+
+`order_review/workingfile.py` holds the working file. Change statuses: `auto` (Tier 1, applied, needs the batch `acknowledge_auto`), `acknowledged`, `proposed` (not applied), `approved`, `rejected`, `deferred`. `approve_working_file` needs the token from `request_signoff` for the current state; any edit changes the state token and so clears approval. Sync, receipts and pick lists require a current approval; pick lists also require `sync_check`. Don't add a code path that writes to Primarius or applies a non-Tier-1 change without `approve_change`.
+
 ## How the triage works
+
+The logic lives in `order-review/connector/order_review/triage.py`.
 
 `main()` loads the three CSVs, runs `detect()` on each order's comment, then `apply_impact()`, then sorts rows by tier, requested date, order number.
 

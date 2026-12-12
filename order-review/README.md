@@ -1,0 +1,82 @@
+# order-review plugin
+
+The Claude plugin from [`docs/problem-3-spec.md`](../docs/problem-3-spec.md): one
+skill, `review-orders`, plus a SharePoint connector. The facilitator runs
+`/order-review:review-orders` (or asks Claude to "review today's orders") and
+the whole review happens in the conversation.
+
+```text
+order-review/
+├── .claude-plugin/plugin.json
+├── .mcp.json                      SharePoint connector, by URL
+├── skills/review-orders/
+│   ├── SKILL.md                   playbook: three phases, hard rules
+│   └── references/                rules.md, items.md, formats.md
+└── connector/                     prototype of the connector (not shipped in the plugin zip)
+    ├── order_review/
+    │   ├── triage.py              keyword triage, R1 to R8 and R11
+    │   ├── export.py              reads the export, drops contact details
+    │   ├── workingfile.py         working file, approval rules, sync check (R4 to R12)
+    │   ├── outputs.py             receipts, to-do list, change log, pick lists
+    │   ├── tools.py               one function per tool (what the evals import)
+    │   └── mcp_server.py          MCP server, stdio or HTTP
+    └── tests/                     unit tests and a small fixture export
+```
+
+## Approval rules, enforced in code
+
+The skill tells Claude the rules, and the connector refuses calls that break them,
+so a misread prompt cannot get past them:
+
+| Rule | Enforced by |
+| --- | --- |
+| Nothing changes an order without staff (R9) | Tier 1 lines are applied with status `auto` and block sign-off until the facilitator acknowledges them in one batch (`acknowledge_auto`). Every other change is `proposed` and leaves the order untouched until `approve_change`. |
+| Sign-off just before sync | `request_signoff` returns a summary and a token for that exact state; `approve_working_file` needs the token and the facilitator's name. Any later edit clears the approval. |
+| Only approved files sync (R12) | `sync_check`, `build_sync_file`, receipts and pick lists raise `ApprovalError` without a current approval. Orders changed in Primarius since the export, or already picked, are held. Stock is rechecked against the fresh export. |
+| No invented items, no guessed quantities (R5, R6) | `propose_change` raises `RuleViolation` for items off the available-food list and for missing, zero or fractional cases. |
+| Check before changing (R4) | `remove` and `set_cases` need the line on the order. |
+| Inventory gates (R8) | Stock is a hard gate. Agency limit and partner cost can be proposed but need an `override_reason` to apply. |
+| Source on every change (R10) | Empty `source_text` is refused. |
+| No partner contact details | Contact-like columns are dropped on load; phone numbers and emails in comments are redacted. |
+| Claude never writes Primarius | There is no Primarius write path. `build_sync_file` writes an import file to the working folder for staff to load. |
+
+## Tools
+
+| Tool | What it does |
+| --- | --- |
+| `read_export` | Read the export folder, triage every comment, start the working file |
+| `list_requests`, `show_order` | Look at requests and orders |
+| `apply_tier1` | Apply Tier 1 as `auto` lines |
+| `acknowledge_auto` | Batch acknowledgement (all, a list, or all except) |
+| `propose_change` | add, remove or set_cases, with source and source text |
+| `approve_change`, `reject_change`, `defer_change` | Facilitator decisions on a change |
+| `close_request` | Close a request with no change: rejected, deferred, closed (no-op), routed |
+| `request_signoff`, `approve_working_file` | Two-step sign-off |
+| `sync_check`, `build_sync_file` | R12 check against a fresh export, then the import file |
+| `write_receipts`, `write_todo`, `change_log`, `pick_lists` | Session outputs |
+
+In Python, `from order_review import tools` gives the same functions with the
+working file as the first argument (see `tools.py`).
+
+## Run it locally
+
+```bash
+# tests (standard library only)
+python3 -m unittest discover -s order-review/connector/tests
+ORDER_REVIEW_DATA=path/to/impact-labs-december-2026/data \
+  python3 -m unittest discover -s order-review/connector/tests   # also checks the full sample
+
+# the connector, with a local folder standing in for the SharePoint site
+mkdir -p site && cp -r path/to/impact-labs-december-2026/data site/export
+cd order-review/connector
+python3 -m order_review.mcp_server --root ../../site --http 8765     # http://127.0.0.1:8765/mcp
+```
+
+`.mcp.json` points the plugin at `${ORDER_REVIEW_CONNECTOR_URL}`, defaulting to
+`http://127.0.0.1:8765/mcp`. Then load the plugin in Claude Code with
+`claude --plugin-dir order-review` and run `/order-review:review-orders`.
+
+For a pilot, the connector runs as a remote MCP server behind the food bank's
+SharePoint (or is replaced by their Microsoft 365 connector plus these checks),
+and `ORDER_REVIEW_CONNECTOR_URL` points at it. That choice is an open decision
+in the spec.

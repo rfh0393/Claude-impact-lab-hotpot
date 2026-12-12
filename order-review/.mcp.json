@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sharepoint": {
+      "type": "http",
+      "url": "${ORDER_REVIEW_CONNECTOR_URL:-http://127.0.0.1:8765/mcp}"
+    }
+  }
+}

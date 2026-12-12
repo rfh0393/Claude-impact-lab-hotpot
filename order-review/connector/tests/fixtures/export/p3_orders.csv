@@ -1,0 +1,9 @@
+order_no,partner_id,placed_at,requested_date,delivery_or_pickup,time_partner_chose,status,comment_box,lines,total_cases_ordered,approx_lbs_ordered,contact_phone
+SO1,P-001,2026-11-30 08:00,2026-12-07,Delivery,08:30,Confirmed,"Need 8 gallons of milk, 10 boxes produce",2,9,322,713-555-0101
+SO2,P-002,2026-11-30 09:00,2026-12-07,Pickup,09:00,Entered,Need eggs,1,2,50,713-555-0102
+SO3,P-003,2026-11-30 10:00,2026-12-08,Pickup,10:00,Reviewed,Can we swap the rice for pasta?,1,4,96,713-555-0103
+SO4,P-004,2026-11-30 11:00,2026-12-08,Delivery,11:00,Confirmed,Cancel the oats line please,1,1,25,713-555-0104
+SO5,P-005,2026-11-30 12:00,2026-12-03,Pickup,12:00,Picked,leche 6 galones,1,1,25,713-555-0105
+SO6,P-006,2026-11-30 13:00,2026-12-09,Delivery,13:00,Confirmed,Call me before delivery at 713-555-1234 or ops@example.org,1,1,25,713-555-0106
+SO7,P-007,2026-11-30 14:00,2026-12-09,Pickup,14:00,Confirmed,Any turkeys left?,1,1,900,713-555-0107
+SO8,P-008,2026-11-30 15:00,2026-12-09,Pickup,15:00,Confirmed,,1,1,25,713-555-0108

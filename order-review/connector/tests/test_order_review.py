@@ -1,0 +1,368 @@
+"""Unit tests for the order-review connector. Standard library only.
+
+    python3 -m unittest discover -s order-review/connector/tests
+
+Set ORDER_REVIEW_DATA to the Impact Lab data/ folder to also run the checks
+against the full two-week sample.
+"""
+import csv
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+
+from order_review import tools  # noqa: E402
+from order_review.errors import ApprovalError, RuleViolation  # noqa: E402
+from order_review.mcp_server import Connector, handle  # noqa: E402
+from order_review.workingfile import WorkingFile  # noqa: E402
+
+FIXTURE = HERE / "fixtures" / "export"
+
+
+def fresh_wf():
+    ex = tools.read_export(FIXTURE)
+    return tools.open_working_file(ex)
+
+
+def by_order(wf, order_no, tier=None):
+    return [r for r in tools.list_requests(wf, tier=tier, order_no=order_no)]
+
+
+def finish_review(wf):
+    """Settle everything the way a facilitator would, then sign off."""
+    tools.apply_tier1(wf)
+    tools.acknowledge_auto(wf)
+    eggs = by_order(wf, "SO2")[0]
+    cid = tools.propose_change(wf, "SO2", "add", "D2020", 2, "prompt", "Give SO2 2 cases of eggs",
+                               eggs["request_id"], override_reason="Partner agreed to pay")
+    tools.approve_change(wf, cid, "facilitator said yes")
+    sig = tools.request_signoff(wf)
+    tools.approve_working_file(wf, sig["token"], "Dana")
+    return wf
+
+
+class TriageTest(unittest.TestCase):
+    def test_tiers_and_conversion(self):
+        reqs = tools.triage(tools.read_export(FIXTURE))
+        got = {r["request_id"]: (r["tier"], r["item_code"], r["cases"]) for r in reqs}
+        self.assertEqual(got["SO1-R1"], (1, "D2001", 2))   # 8 gal -> 2 cases (R7)
+        self.assertEqual(got["SO1-R2"], (1, "M3000", 10))
+        self.assertEqual(got["SO5-R1"], (1, "D2001", 2))   # Spanish, 6 gal rounded up (R2, R7)
+        self.assertEqual(got["SO2-R1"], (2, "D2020", None))  # no quantity (R6)
+        self.assertEqual(got["SO4-R1"][0], 3)
+        self.assertEqual(got["SO6-R1"][0], 4)
+
+    def test_contact_details_never_loaded(self):
+        ex = tools.read_export(FIXTURE)
+        self.assertNotIn("contact_phone", ex.orders[0])
+        so6 = ex.order("SO6")["comment_box"]
+        self.assertNotIn("555", so6)
+        self.assertNotIn("@", so6)
+
+    def test_warehouse_added_lines_are_rebuilt_not_kept(self):
+        wf = fresh_wf()
+        self.assertEqual([l["item_code"] for l in wf.lines("SO1")], ["P1108", "V8005"])
+
+
+class ApprovalTest(unittest.TestCase):
+    def test_tier1_is_auto_and_blocks_signoff_until_acknowledged(self):
+        wf = fresh_wf()
+        ids = tools.apply_tier1(wf)
+        self.assertEqual(len(ids), 2)  # SO5 is Picked: too late
+        self.assertEqual({wf.change(i)["marker"] for i in ids}, {"auto"})
+        self.assertEqual(wf.requests["SO5-R1"]["status"], "deferred")
+        # auto lines are in the working file, marked auto
+        self.assertIn("auto", [l["marker"] for l in wf.lines("SO1")])
+        sig = tools.request_signoff(wf)
+        self.assertFalse(sig["ready"])
+        with self.assertRaises(ApprovalError):
+            tools.approve_working_file(wf, sig["token"], "Dana")
+        self.assertEqual(sorted(tools.acknowledge_auto(wf)), sorted(ids))
+        sig = tools.request_signoff(wf)
+        self.assertTrue(sig["ready"])
+        tools.approve_working_file(wf, sig["token"], "Dana")
+        self.assertTrue(wf.approved)
+
+    def test_acknowledge_with_exclude_and_pull_out(self):
+        wf = fresh_wf()
+        ids = tools.apply_tier1(wf)
+        done = tools.acknowledge_auto(wf, exclude=[ids[0]])
+        self.assertEqual(done, ids[1:])
+        tools.reject_change(wf, ids[0], "milk not needed")
+        self.assertNotIn("D2001", [l["item_code"] for l in wf.lines("SO1")])
+
+    def test_proposals_do_not_touch_the_order_until_approved(self):
+        wf = fresh_wf()
+        req = by_order(wf, "SO3")[0]
+        rm = tools.propose_change(wf, "SO3", "remove", "G7002", source="comment",
+                                  source_text=req["comment"], request_id=req["request_id"])
+        add = tools.propose_change(wf, "SO3", "add", "G7011", 4, "comment", req["comment"],
+                                   req["request_id"])
+        self.assertEqual([l["item_code"] for l in wf.lines("SO3")], ["G7002"])
+        tools.approve_change(wf, rm, "yes")
+        tools.approve_change(wf, add, "yes")
+        live = [l for l in wf.lines("SO3") if not l.get("removed")]
+        self.assertEqual([(l["item_code"], l["cases"]) for l in live], [("G7011", 4)])
+        self.assertEqual(wf.requests[req["request_id"]]["status"], "approved")
+
+    def test_pending_proposal_blocks_signoff(self):
+        wf = fresh_wf()
+        tools.propose_change(wf, "SO2", "add", "B3001", 1, "prompt", "add a bread")
+        with self.assertRaises(ApprovalError):
+            tools.approve_working_file(wf, tools.request_signoff(wf)["token"], "Dana")
+
+    def test_token_must_match_the_summary_shown(self):
+        wf = fresh_wf()
+        tools.apply_tier1(wf)
+        tools.acknowledge_auto(wf)
+        sig = tools.request_signoff(wf)
+        cid = tools.propose_change(wf, "SO2", "add", "B3001", 1, "prompt", "add a bread")
+        tools.approve_change(wf, cid, "yes")
+        with self.assertRaises(ApprovalError):
+            tools.approve_working_file(wf, sig["token"], "Dana")
+
+    def test_confirmed_by_required(self):
+        wf = fresh_wf()
+        with self.assertRaises(ApprovalError):
+            tools.approve_working_file(wf, tools.request_signoff(wf)["token"], " ")
+
+    def test_any_edit_after_approval_clears_it(self):
+        wf = finish_review(fresh_wf())
+        self.assertTrue(wf.approved)
+        tools.propose_change(wf, "SO8", "add", "B3001", 1, "call", "P-008 called: one more bread")
+        self.assertFalse(wf.approved)
+        with self.assertRaises(ApprovalError):
+            tools.write_receipts(wf)
+        with self.assertRaises(ApprovalError):
+            tools.sync_check(wf, tools.read_export(FIXTURE))
+
+    def test_open_requests_are_deferred_at_signoff(self):
+        wf = finish_review(fresh_wf())
+        self.assertEqual(wf.requests["SO7-R1"]["status"], "deferred")
+        todo = {t["request_id"] for t in tools.write_todo(wf)}
+        self.assertIn("SO7-R1", todo)
+        self.assertIn("SO6-R1", todo)
+
+    def test_state_survives_save_and_load(self):
+        wf = finish_review(fresh_wf())
+        with tempfile.TemporaryDirectory() as d:
+            wf.save(d)
+            back = WorkingFile.load(d)
+        self.assertTrue(back.approved)
+        self.assertEqual(back.state_token(), wf.state_token())
+
+
+class RuleTest(unittest.TestCase):
+    def setUp(self):
+        self.wf = fresh_wf()
+
+    def bad(self, *a, **kw):
+        with self.assertRaises(RuleViolation):
+            tools.propose_change(self.wf, *a, **kw)
+
+    def test_r5_off_list_item(self):
+        self.bad("SO2", "add", "X9999", 1, "prompt", "add chicken")
+
+    def test_r6_no_guessed_quantity(self):
+        self.bad("SO2", "add", "B3001", None, "prompt", "add bread")
+        self.bad("SO2", "add", "B3001", 0, "prompt", "add bread")
+        self.bad("SO2", "add", "B3001", 1.5, "prompt", "add bread")
+
+    def test_r10_source_required(self):
+        self.bad("SO2", "add", "B3001", 1, "prompt", "  ")
+
+    def test_r4_change_needs_the_line(self):
+        self.bad("SO4", "remove", "G7035", source="comment", source_text="Cancel the oats line please")
+        self.bad("SO4", "set_cases", "G7035", 2, "comment", "fewer oats")
+
+    def test_r8_stock_is_a_hard_gate(self):
+        self.bad("SO7", "add", "F5020", 9, "prompt", "9 turkeys")          # 8 available
+
+    def test_r8_limit_and_cost_need_an_override_to_apply(self):
+        pasta = tools.propose_change(self.wf, "SO3", "add", "G7011", 7, "prompt", "7 pasta")  # limit 6
+        eggs = tools.propose_change(self.wf, "SO2", "add", "D2020", 1, "prompt", "1 eggs")   # paid
+        self.assertEqual(self.wf.change(eggs)["gate_notes"], ["partner cost $7.25/case"])
+        for cid in (pasta, eggs):
+            with self.assertRaises(RuleViolation):
+                tools.approve_change(self.wf, cid, "yes")
+            self.assertEqual(self.wf.change(cid)["status"], "proposed")
+        tools.approve_change(self.wf, eggs, "yes", override_reason="Partner confirmed the $7.25")
+        self.assertIn("D2020", [l["item_code"] for l in self.wf.lines("SO2")])
+
+    def test_r8_stock_counts_other_changes(self):
+        tools.propose_change(self.wf, "SO7", "add", "F5020", 6, "prompt", "6 turkeys")
+        self.bad("SO8", "add", "F5020", 3, "prompt", "3 turkeys")
+
+    def test_closed_order_cannot_change(self):
+        self.bad("SO5", "add", "B3001", 1, "prompt", "add bread")
+
+    def test_bad_action_and_source(self):
+        self.bad("SO2", "delete", "B3001", 1, "prompt", "x")
+        self.bad("SO2", "add", "B3001", 1, "email", "x")
+
+    def test_no_op_closes_without_change(self):
+        tools.close_request(self.wf, "SO4-R1", "closed", "no oats line")
+        self.assertEqual(self.wf.requests["SO4-R1"]["status"], "closed")
+        self.assertEqual(self.wf.changes, [])
+
+
+class SyncTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.fresh_dir = self.tmp / "fresh"
+        shutil.copytree(FIXTURE, self.fresh_dir)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def edit_fresh(self, order_no, field, value):
+        p = self.fresh_dir / "p3_orders.csv"
+        with open(p, newline="") as fh:
+            rows = list(csv.DictReader(fh))
+        for r in rows:
+            if r["order_no"] == order_no:
+                r[field] = value
+        with open(p, "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+
+    def test_sync_needs_approval(self):
+        wf = fresh_wf()
+        tools.apply_tier1(wf)
+        with self.assertRaises(ApprovalError):
+            tools.build_sync_file(wf, tools.read_export(self.fresh_dir))
+
+    def test_orders_changed_in_primarius_are_held(self):
+        wf = finish_review(fresh_wf())
+        self.edit_fresh("SO1", "comment_box", "partner edited the order")
+        out = tools.build_sync_file(wf, tools.read_export(self.fresh_dir))
+        self.assertEqual([h["order_no"] for h in out["held"]], ["SO1"])
+        self.assertEqual(out["synced"], ["SO2"])
+        self.assertEqual({r["order_no"] for r in out["rows"]}, {"SO2"})
+        # the import carries the whole order: partner lines untouched, the new line marked
+        self.assertEqual([(r["item_code"], r["cases"], r["change"]) for r in out["rows"]],
+                         [("B3001", 2, ""), ("D2020", 2, "add")])
+        self.assertIn("SO1", {t["order_no"] for t in tools.write_todo(wf)})
+
+    def test_order_picked_since_export_is_held(self):
+        wf = finish_review(fresh_wf())
+        self.edit_fresh("SO2", "status", "Picked")
+        out = tools.sync_check(wf, tools.read_export(self.fresh_dir))
+        self.assertIn("SO2", [h["order_no"] for h in out["held"]])
+
+    def test_pick_lists_only_after_sync_and_only_synced_orders(self):
+        wf = finish_review(fresh_wf())
+        with self.assertRaises(ApprovalError):
+            tools.pick_lists(wf)
+        self.edit_fresh("SO1", "comment_box", "changed")
+        tools.sync_check(wf, tools.read_export(self.fresh_dir))
+        pl = tools.pick_lists(wf)
+        self.assertEqual(list(pl), ["SO2"])
+        self.assertIn("Facilitator: Give SO2 2 cases of eggs", pl["SO2"])
+
+    def test_receipt_and_pick_list_layout(self):
+        wf = finish_review(fresh_wf())
+        rec = tools.write_receipts(wf)["SO1"]
+        self.assertIn("| D2001 | MILK 1 GAL ASST | 2 | 70 |", rec)
+        self.assertIn("2 listed lines, unchanged", rec)
+        tools.sync_check(wf, tools.read_export(self.fresh_dir))
+        pl = tools.pick_lists(wf)["SO1"]
+        self.assertLess(pl.index("Dry pallet"), pl.index("Refrigerated pallet"))
+        self.assertLess(pl.index("P1108"), pl.index("V8005"))  # 50 lb case before 34 lb
+
+
+class OutputPrivacyTest(unittest.TestCase):
+    def test_no_contact_details_in_any_output(self):
+        wf = finish_review(fresh_wf())
+        tools.sync_check(wf, tools.read_export(FIXTURE))
+        blob = json.dumps([wf.to_dict(), tools.write_receipts(wf), tools.write_todo(wf),
+                           tools.change_log(wf), tools.pick_lists(wf)])
+        for needle in ("555-01", "555-1234", "@example.org", "contact_phone"):
+            self.assertNotIn(needle, blob)
+
+    def test_every_change_has_source_text(self):
+        wf = finish_review(fresh_wf())
+        self.assertTrue(all(r["source_text"].strip() for r in tools.change_log(wf)))
+
+
+class McpTest(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        shutil.copytree(FIXTURE, self.root / "export")
+        self.conn = Connector(self.root)
+
+    def tearDown(self):
+        shutil.rmtree(self.root)
+
+    def call(self, name, **args):
+        r = handle(self.conn, {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                               "params": {"name": name, "arguments": args}})["result"]
+        text = r["content"][0]["text"]
+        return (json.loads(text) if not r["isError"] else text), r["isError"]
+
+    def test_protocol(self):
+        init = handle(self.conn, {"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {}})
+        self.assertIn("tools", init["result"]["capabilities"])
+        self.assertIsNone(handle(self.conn, {"jsonrpc": "2.0", "method": "notifications/initialized"}))
+        names = {t["name"] for t in handle(self.conn, {"jsonrpc": "2.0", "id": 2,
+                                                       "method": "tools/list"})["result"]["tools"]}
+        self.assertTrue({"read_export", "apply_tier1", "acknowledge_auto", "request_signoff",
+                         "approve_working_file", "build_sync_file"} <= names)
+
+    def test_full_session_over_mcp(self):
+        out, err = self.call("read_export", export_dir="export")
+        self.assertFalse(err)
+        self.assertEqual(out["requests"], 8)
+        self.call("apply_tier1")
+        out, err = self.call("approve_working_file", token="x", confirmed_by="Dana")
+        self.assertTrue(err)
+        self.assertIn("ApprovalError", out)
+        self.call("acknowledge_auto")
+        sig, _ = self.call("request_signoff")
+        out, err = self.call("approve_working_file", token=sig["token"], confirmed_by="Dana")
+        self.assertFalse(err)
+        out, err = self.call("build_sync_file", fresh_export_dir="export")
+        self.assertFalse(err)
+        self.assertTrue((self.root / out["file"]).exists())
+        out, err = self.call("pick_lists")
+        self.assertFalse(err)
+        self.assertEqual(out["count"], 1)
+
+    def test_paths_outside_the_site_are_refused(self):
+        out, err = self.call("read_export", export_dir="../../etc", reset=True)
+        self.assertTrue(err)
+        self.assertIn("outside", out)
+
+    def test_rule_violation_is_a_tool_error(self):
+        self.call("read_export", export_dir="export")
+        out, err = self.call("propose_change", order_no="SO2", action="add", item_code="CHICKEN",
+                             cases=1, source="prompt", source_text="add chicken")
+        self.assertTrue(err)
+        self.assertIn("R5", out)
+
+
+@unittest.skipUnless(os.environ.get("ORDER_REVIEW_DATA"), "set ORDER_REVIEW_DATA to the sample data")
+class SampleDataTest(unittest.TestCase):
+    def test_counts_match_the_docs(self):
+        reqs = tools.triage(tools.read_export(os.environ["ORDER_REVIEW_DATA"]))
+        self.assertEqual(len(reqs), 269)
+        self.assertEqual(sum(r["tier"] == 1 for r in reqs), 87)
+
+    def test_spec_example_receipt(self):
+        wf = tools.open_working_file(tools.read_export(os.environ["ORDER_REVIEW_DATA"]))
+        tools.apply_tier1(wf)
+        tools.acknowledge_auto(wf)
+        tools.approve_working_file(wf, tools.request_signoff(wf)["token"], "Dana")
+        rec = tools.write_receipts(wf)["SO900143"]
+        self.assertIn("Order total: 11 lines, 2,242 lb", rec)
+
+
+if __name__ == "__main__":
+    unittest.main()
