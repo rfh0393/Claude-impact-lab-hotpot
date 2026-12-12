@@ -63,7 +63,7 @@ Claude turns each freehand comment into proposed order lines checked against inv
 
 **Inputs**
 
-- Exported order data: each order, its listed order lines, its freehand comments, and the partner's contact details (contact name, phone and email). SharePoint was mentioned as a possible drop location.
+- Exported order data: each order, its listed order lines, and its freehand comments. No partner contact details; Claude does not need them. SharePoint was mentioned as a possible drop location.
 - The current available-food inventory list.
 
 **Outputs, per order**
@@ -71,7 +71,7 @@ Claude turns each freehand comment into proposed order lines checked against inv
 - The original order lines, unchanged.
 - A proposed line for each request found in a comment, with: the original comment text, the matched inventory item, a suggested quantity (or blank), and a short reason.
 - A flag on any request that needs clarification, with the question staff should resolve.
-- For each open question, the partner's contact name, phone and email next to the flag, so staff can call right away.
+- For each open question, a suggestion to call the partner, so staff follow up quickly. Claude names the partner agency but shows no contact details; staff look those up in their usual system.
 
 **Comment types and priority**
 
@@ -81,7 +81,7 @@ Claude sorts what it finds in each comment into three types and returns them in 
 | --- | --- | --- | --- |
 | 1 | Request | "I want chicken" | Proposes a new line, using the categories below. |
 | 2 | Swap | "Instead of the green beans, can we get corn?" | Proposes replacing the named original line with a new item, showing both side by side. |
-| 3 | Open question | "Do you have anything gluten-free?" | Flags it with the question staff should answer and shows the partner's contact name, phone and email so staff can call; adds no line until it is resolved. |
+| 3 | Open question | "Do you have anything gluten-free?" | Flags it with the question staff should answer and suggests calling the partner; adds no line until it is resolved. |
 
 Why this order: requests are the most common type and add to the order without changing it, so clearing them first moves the most lines onto the packing list. Swaps come next because they change a line the partner already chose, so staff need to confirm the right line is replaced. Open questions come last because nothing can be added until staff get an answer.
 
@@ -101,6 +101,7 @@ Why this order: requests are the most common type and add to the order without c
 - Never fill in a quantity the partner did not state; leave it for staff.
 - Never edit or drop the partner's original order lines. A swap is only a proposal; the original line stays until staff approve the swap.
 - Keep the original comment next to every proposed line, so staff can check the reading.
+- Never show partner contact details such as names, phone numbers or emails, to keep personal information out of the review.
 
 ## Staff review and approval
 
@@ -123,7 +124,7 @@ Three decisions block a pilot: where printing happens, what the approval rule is
 - [ ] **Approval rule.** Do clear matches need one-by-one approval, or can staff approve them in bulk while reviewing uncertain ones individually?
 - [ ] **Staff effort.** How do we avoid adding steps? Options to explore: automate the export, or fold review into a step staff already do.
 - [ ] **Data handoff.** Is SharePoint the place for the exported orders and inventory list? Who owns keeping the inventory current?
-- [ ] **Clarification loop.** Claude shows the partner's contact details with each open question, but does the order export include them, and are they kept current? What happens if there is no answer before packing?
+- [ ] **Clarification loop.** Claude suggests a call for each open question but shows no contact details. Where do staff look up the partner's contact, and what happens if there is no answer before packing?
 - [ ] **Open question lead time.** Open questions are reviewed last, but they are the only type that needs a reply from the partner. Should staff send those follow-ups as soon as Claude flags them, so the answer arrives before packing?
 - [ ] **Timing.** How long before packing does the review need to finish?
 
