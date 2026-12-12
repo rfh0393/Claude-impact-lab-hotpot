@@ -39,13 +39,13 @@ Dry: 1 pallet (estimate), 8 lines, 1,016 lb
 | Done | Layer | Item | Description | Cases | lb per case | Line lb | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | ☐ | base | P1104 | POTATOES RUSSET 50# | 5 | 50 | 250 |  |
-| ☐ | base | P1185 | SWEET POTATOES | 6 | 40 | 240 |  |
 | ☐ | base | V8001 | WATER 24PK | 1 | 27 | 27 |  |
-| ☐ | base | G7011 | PASTA ASST | 6 | 20 | 120 | From comment: No rice this time - pasta instead please |
 | ☐ | base | G7055 | TUNA CAN 5 OZ | 8 | 15 | 120 |  |
+| ☐ | middle | P1185 | SWEET POTATOES | 6 | 40 | 240 |  |
 | ☐ | middle | G7061 | FOOD DRIVE ASST | 6 | 30 | 180 |  |
-| ☐ | middle | N9010 | HYGIENE ASST | 3 | 18 | 54 |  |
+| ☐ | middle | G7011 | PASTA ASST | 6 | 20 | 120 | From comment: No rice this time - pasta instead please |
 | ☐ | top | B3001 | BREAD ASST | 1 | 25 | 25 |  |
+| ☐ | non-food | N9010 | HYGIENE ASST | 3 | 18 | 54 |  |
 
 Cooler: 1 pallet (estimate), 4 lines, 268 lb
 
@@ -77,8 +77,8 @@ Dry: 1 pallet (estimate), 5 lines, 483 lb
 | ☐ | base | G7001 | RICE LONG GRAIN 2# | 8 | 24 | 192 |  |
 | ☐ | base | G7050 | SOUP ASST CAN | 5 | 17 | 85 |  |
 | ☐ | base | G7055 | TUNA CAN 5 OZ | 4 | 15 | 60 |  |
-| ☐ | middle | N9005 | DIAPERS ASST | 6 | 22 | 132 |  |
-| ☐ | middle | G7030 | CEREAL ASST | 1 | 14 | 14 |  |
+| ☐ | top | G7030 | CEREAL ASST | 1 | 14 | 14 |  |
+| ☐ | non-food | N9005 | DIAPERS ASST | 6 | 22 | 132 |  |
 
 Cooler: 1 pallet (estimate), 3 lines, 419 lb
 
@@ -124,7 +124,7 @@ Cooler: 3 pallets, 6 lines, 1,242 lb
 | ☐ | top | L4005 | SANDWICHES/SALADS RTE | 6 | 15 | 90 |  |
 | ☐ | top | P1171 | BERRIES ASST CLAMSHELL | 2 | 10 | 20 |  |
 
-Freezer: 1 pallet (estimate), 1 lines, 288 lb
+Freezer: 1 pallet (delivery sheet says 0: tell Transportation), 1 lines, 288 lb
 
 | Done | Layer | Item | Description | Cases | lb per case | Line lb | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- |

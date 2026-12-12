@@ -13,7 +13,10 @@ This skill only lays out the list. It never changes an order: cases, items
 and lines come from the `pick_lists` tool, which requires a current approval
 and `sync_check` (see `review-orders`). Never add, drop or resize a line here.
 
-Use `references/layers.md` to place each item.
+Use `references/layers.md` to place each item. The connector's
+`pick_list_data` reads the same table, so the data the printout is filled from
+(`pick_lists.json`, see `ui-contract/README.md`) already carries each line's
+layer and zone, in this order.
 
 ## 1. Walk order: one section per temperature zone
 

@@ -65,23 +65,26 @@ carries what the people picking and loading need, not the review details.
 | `time` | string | Only when `window` is empty: "Time chosen 08:30 (no driver window yet)" |
 | `pallets[]` | list | One block per zone, in print order |
 | `pallets[].zone` | `Dry`, `Refrigerated`, `Frozen`, `Forklift` | Refrigerated may print as Cooler, Frozen as Freezer |
-| `pallets[].pallet_count`, `pallet_count_source` | int, string | "3 pallets". Source is `delivery_sheet`, `estimate` (1,500 lb or 60 cases a pallet, at least 1) or `whole_pallets` (forklift) |
+| `pallets[].pallet_count`, `pallet_count_source` | int, string | "3 pallets". Source is `delivery_sheet`, `sheet_says_0` (print a warning), `estimate` (no sheet: 1,500 lb or 60 cases a pallet, at least 1) or `whole_pallets` (forklift) |
 | `pallets[].line_count`, `cases`, `lb` | int | Optional zone subtotals |
 | `pallets[].lines[]` | list | Already in stacking order: base, middle, top, heaviest case first |
-| `lines[].layer` | `base`, `middle`, `top`, null | Group heading. null on the forklift. |
+| `lines[].layer` | `base`, `middle`, `top`, `non-food`, null | Group heading. null on the forklift. |
 | `lines[].item_code`, `description`, `cases` | | One row each, with an empty tick box and a "Got" blank |
 | `lines[].change`, `marker`, `note` | | Mark added or changed lines (a star is fine); the note is optional on paper |
 | `lines[].whole_pallet`, `lb_per_case`, `line_lb`, `done` | | Available; `done` is always false |
 | `totals.cases`, `totals.lb` | int | "73 cs · 4,346 lb" |
 | `comment`, `contact_redacted`, `approval`, `sync`, `totals.from_comments_lb` | | In the data for staff tools; not needed on the printout |
 
-**Stacking layers** (a quick rule in `outputs.py`, easy to tune with the
-warehouse): top is crushable (bakery, deli and ready-to-eat, berries, bagged
-salad, eggs); middle is boxes, totes and light goods (fruit, yogurt and cheese,
-cereal, mac and cheese, frozen meals and veg, non-food); base is everything
-dense (cans, rice, beans, sacks of onions or potatoes, cabbage, milk, juice,
-water, frozen meat). Whole-pallet items (packing "1 PALLET", such as N9001)
-go on the forklift.
+**Stacking layers** come from the `stack-pallets` skill's table,
+`order-review/skills/stack-pallets/references/layers.md` (the warehouse
+corrects them there): base is dense and square (cans, 2 lb bags, oats, flour,
+oil, juice, water, 50 lb sacks, milk, cabbage, frozen meat), middle is boxes,
+totes and soft bags (pasta, peanut butter, sweet potatoes, apples, yogurt), top
+is light or crushable (bread, tortillas, cereal, bananas, eggs, berries, deli,
+fish fillets, frozen veg), and non-food (diapers, hygiene) is its own layer.
+Whole-pallet items (N9001, U9900, M5500) go on the forklift. A delivery sheet
+that says 0 pallets for a zone with lines gives `sheet_says_0`: plan 1 pallet
+and tell Transportation.
 
 ## To-do (`todo.json`)
 

@@ -124,10 +124,11 @@
         "pallet_count_source": {
          "enum": [
           "delivery_sheet",
+          "sheet_says_0",
           "estimate",
           "whole_pallets"
          ],
-         "description": "delivery_sheet: the count on the printed delivery sheet. estimate: 1,500 lb or 60 cases per pallet, at least 1. whole_pallets: one per case on the forklift."
+         "description": "delivery_sheet: the count on the printed delivery sheet. sheet_says_0: the sheet says 0 for a zone that has lines (added after the sheet was made), so plan 1 and tell Transportation. estimate: no sheet has the order; 1,500 lb or 60 cases a pallet, at least 1. whole_pallets: one per case on the forklift."
         },
         "line_count": {
          "type": "integer",
@@ -179,9 +180,10 @@
              "base",
              "middle",
              "top",
+             "non-food",
              null
             ],
-            "description": "Stacking layer: base (cans, sacks, liquids, frozen meat), middle (boxes, totes, fruit, light goods), top (bread, deli, berries, eggs). null on the forklift."
+            "description": "Stacking layer from order-review/skills/stack-pallets/references/layers.md: base, middle, top, or non-food (its own layer, never mixed into food). null on the forklift."
            },
            "marker": {
             "enum": [
