@@ -105,7 +105,7 @@ The solution is a [Claude plugin](https://code.claude.com/docs/en/plugins/overvi
 
 ## Team
 
-- [Karrie](https://www.linkedin.com/in/karrie-c-8a059b1a/)
-- [Sarang](https://www.linkedin.com/in/sarangpatel1/), workflow spec
-- [Tanya](https://www.linkedin.com/in/tanya-sokhina-86b702229/)
-- [Ray](https://www.linkedin.com/in/ray-hernandez-2013a092/)
+- [Karrie Cheng](https://www.linkedin.com/in/karrie-c-8a059b1a/)
+- [Sarang Patel](https://www.linkedin.com/in/sarangpatel1/), workflow spec
+- [Tanya Sokhina](https://www.linkedin.com/in/tanya-sokhina-86b702229/)
+- [Ray Hernandez](https://www.linkedin.com/in/ray-hernandez-2013a092/)

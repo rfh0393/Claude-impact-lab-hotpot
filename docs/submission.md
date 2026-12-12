@@ -6,7 +6,7 @@ Form: https://forms.gle/TWQzDJJZhM32Wtwo8 (closes 3:30 PM; the latest submission
 
 **Team name:** Hotpot
 
-**Team members:** Karrie, Sarang Patel, Tanya Sokhina, Ray Hernandez (fill in any missing last names)
+**Team members:** Karrie Cheng, Sarang Patel, Tanya Sokhina, Ray Hernandez
 
 **LinkedIn:**
 - https://www.linkedin.com/in/karrie-c-8a059b1a/
