@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick tickets SO900143 (58mm)</title>
+<style>
+  /* 58mm thermal roll, about 48mm printable. One ticket per pallet. Black only. */
+  @page { size: 58mm auto; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e6e9ed; color: #000; font: 8pt/1.25 "Arial Narrow", Arial, Helvetica, sans-serif; }
+
+  /* ---- screen only: toolbar and zoomed preview ---- */
+  .toolbar { position: sticky; top: 0; z-index: 5; background: #17324d; color: #fff; padding: .6rem 1rem; font: 16px/1.4 system-ui, sans-serif; }
+  .toolbar-row { display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .toolbar button { font: inherit; font-weight: 700; padding: .55rem 1.2rem; border-radius: 8px; border: 2px solid #fff; background: #fff; color: #17324d; cursor: pointer; min-height: 44px; }
+  .toolbar button:focus-visible { outline: 3px solid #ffd54a; outline-offset: 2px; }
+  .toolbar details { margin-top: .4rem; font-size: .9rem; }
+  .toolbar summary { cursor: pointer; }
+  .toolbar summary:focus-visible { outline: 3px solid #ffd54a; outline-offset: 2px; }
+  .toolbar ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+  .skip { position: absolute; left: -999px; top: 0; background: #fff; color: #000; padding: .5rem 1rem; z-index: 10; }
+  .skip:focus { left: 0; }
+  .tickets { display: flex; flex-wrap: wrap; gap: 2rem; justify-content: center; align-items: flex-start; padding: 1.5rem 1rem 3rem; }
+  .ticket { zoom: 2.2; box-shadow: 0 1px 8px rgba(0,0,0,.25); }
+  .probe { position: absolute; left: -9999px; top: 0; visibility: hidden; }
+  .probe .ticket { zoom: 1; box-shadow: none; }
+
+  /* ---- the ticket ---- */
+  .ticket { width: 58mm; background: #fff; padding: 3mm 5mm 6mm; }
+  .id { text-align: center; font-size: 15pt; font-weight: 900; letter-spacing: .02em; line-height: 1.1; }
+  .pallet-bar { margin: 1.5mm 0; background: #000; color: #fff; text-align: center; padding: 1mm 0; font-weight: 900; font-size: 12pt; letter-spacing: .04em;
+                display: flex; align-items: center; justify-content: center; gap: 1.5mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pallet-bar small { display: block; font-size: 7pt; font-weight: 700; letter-spacing: .08em; }
+  .pallet-bar svg { flex: none; }
+  .meta { display: flex; justify-content: space-between; font-weight: 700; font-size: 8pt; }
+  .rule { border: 0; border-top: 1px dashed #000; margin: 1.5mm 0; }
+  .rule.solid { border-top: 2px solid #000; }
+  .rule.double { border-top: 3px double #000; }
+  .instr { font-weight: 800; font-size: 8pt; text-align: center; }
+  .cold { text-align: center; font-weight: 900; font-size: 9pt; border: 2px solid #000; padding: .5mm 0; margin: 1.5mm 0; }
+  ol.lines { list-style: none; margin: 0; padding: 0; }
+  ol.lines li { display: grid; grid-template-columns: 5mm 1fr; column-gap: 1.2mm; padding: 1.4mm 0; border-bottom: 1px dotted #000; break-inside: avoid; }
+  ol.lines li:last-child { border-bottom: 0; }
+  .box { width: 4.2mm; height: 4.2mm; border: 1.4px solid #000; margin-top: .6mm; }
+  .top { display: flex; align-items: baseline; gap: 1.5mm; }
+  .qty { font-size: 15pt; font-weight: 900; line-height: 1; white-space: nowrap; }
+  .qty small { font-size: 7pt; font-weight: 800; margin-left: .3mm; }
+  .desc { font-size: 9pt; font-weight: 800; line-height: 1.1; }
+  .sub { font-size: 7pt; display: flex; justify-content: space-between; gap: 1mm; margin-top: .4mm; }
+  .sub .code { font-family: "Courier New", monospace; font-weight: 700; }
+  .sub .lb { font-weight: 800; }
+  .flag { margin-top: .6mm; font-size: 7pt; font-weight: 700; }
+  .tag { display: inline-block; border: 1.4px solid #000; padding: 0 1mm; font-weight: 900; font-size: 6.5pt; letter-spacing: .06em; margin-right: 1mm; }
+  .tag.inv { background: #000; color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .foot p { margin: 0; }
+  .expect { font-size: 9pt; font-weight: 800; display: flex; justify-content: space-between; }
+  .write { margin-top: 3mm; font-weight: 700; font-size: 8pt; display: flex; align-items: flex-end; gap: 1mm; }
+  .write .line { flex: 1; border-bottom: 1.4px solid #000; height: 1em; }
+  .order-line { font-size: 7pt; text-align: center; margin-top: 2.5mm; }
+  .tid { text-align: center; font-family: "Courier New", monospace; font-weight: 900; font-size: 10pt; letter-spacing: .06em; margin-top: 1mm; }
+  .cut { text-align: center; font-size: 6.5pt; letter-spacing: .12em; margin-top: 3mm; }
+
+  @media print {
+    body { background: #fff; }
+    .toolbar, .skip, .screen-only { display: none !important; }
+    .tickets { display: block; padding: 0; }
+    .ticket { zoom: 1; box-shadow: none; break-after: page; page-break-after: always; }
+    .ticket:last-child { break-after: auto; page-break-after: auto; }
+    .cut { display: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#tickets">Skip to tickets</a>
+<div class="toolbar">
+  <div class="toolbar-row">
+    <span><strong>2 pick tickets</strong> for SO900143, 58mm roll. Shown enlarged on screen; prints at true size.</span>
+    <button type="button" id="print">Print tickets</button>
+  </div>
+  <details>
+    <summary>Print settings</summary>
+    <ul>
+      <li>Pick the printer's <strong>58mm</strong> paper size.</li>
+      <li>Margins: <strong>None</strong>. Scale: <strong>100%</strong>. Turn off headers and footers.</li>
+      <li>Each pallet prints as its own ticket, so the printer can cut between them.</li>
+    </ul>
+  </details>
+</div>
+
+<main class="tickets" id="tickets">
+  <noscript><p>This page needs JavaScript to build the tickets.</p></noscript>
+</main>
+
+<script>
+  const ORDER = { id: 'SO900143', partner: 'P-035', date: 'Dec 7, 2026', time: '08:30', method: 'DELIVERY' };
+
+  // Each pallet is already sorted heaviest case first (lb per case), per the spec.
+  const PALLETS = [
+    { key: 'DRY', cold: false,
+      icon: '<path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/>',
+      lines: [
+        { code: 'P1108', desc: 'ONIONS YELLOW 50#',      cases: 1,  per: 50, bottom: true },
+        { code: 'V8005', desc: 'JUICE ASST',             cases: 8,  per: 34 },
+        { code: 'G7040', desc: 'CANNED VEG ASST',        cases: 8,  per: 24 },
+        { code: 'G7041', desc: 'TEFAP GREEN BEANS CAN',  cases: 1,  per: 22 },
+      ] },
+    { key: 'REFRIGERATED', cold: true,
+      icon: '<path d="M12 2v20M4.9 7l14.2 10M19.1 7L4.9 17"/>',
+      lines: [
+        { code: 'M5500', desc: 'PRODUCE MIXED PALLET',   cases: 1,  per: 900, bottom: true, note: 'Full pallet. Load as is.' },
+        { code: 'P1160', desc: 'CABBAGE',                cases: 2,  per: 50 },
+        { code: 'P1120', desc: 'APPLES ASST',            cases: 5,  per: 40 },
+        { code: 'D2001', desc: 'MILK 1 GAL ASST',        cases: 2,  per: 35, isNew: true, note: 'From comment: 8 gal' },
+        { code: 'M3000', desc: 'MIXED PRODUCE BOX',      cases: 10, per: 30, isNew: true, note: 'From comment: 10 boxes' },
+        { code: 'B3010', desc: 'TORTILLAS ASST',         cases: 2,  per: 18 },
+        { code: 'P1171', desc: 'BERRIES ASST CLAMSHELL', cases: 10, per: 10 },
+      ] },
+  ];
+
+  const fmt = n => n.toLocaleString('en-US');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const lineLb = l => l.cases * l.per;
+  const palletLb = p => p.lines.reduce((s, l) => s + lineLb(l), 0);
+  const orderLb = PALLETS.reduce((s, p) => s + palletLb(p), 0);
+  const orderLines = PALLETS.reduce((s, p) => s + p.lines.length, 0);
+
+  function ticket(p, i) {
+    const n = i + 1, total = PALLETS.length;
+    const items = p.lines.map(l => `
+      <li>
+        <span class="box" aria-hidden="true"></span>
+        <div>
+          <div class="top"><span class="qty">${l.cases}<small>${l.cases === 1 ? 'CASE' : 'CASES'}</small></span><span class="desc">${esc(l.desc)}</span></div>
+          <div class="sub"><span class="code">${l.code}</span><span>${l.per} lb ea</span><span class="lb">${fmt(lineLb(l))} lb</span></div>
+          ${(l.bottom || l.isNew || l.note) ? `<div class="flag">${l.bottom ? '<span class="tag">BOTTOM</span>' : ''}${l.isNew ? '<span class="tag inv">NEW</span>' : ''}${l.note ? esc(l.note) : ''}</div>` : ''}
+        </div>
+      </li>`).join('');
+    return `
+    <article class="ticket" aria-label="Pallet ${n} of ${total}: ${p.key.toLowerCase()}">
+      <div class="id">${ORDER.id}</div>
+      <div class="pallet-bar">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${p.icon}</svg>
+        <span><small>PALLET ${n} OF ${total}</small>${p.key}</span>
+      </div>
+      <div class="meta"><span>${ORDER.partner}</span><span>${ORDER.method}</span></div>
+      <div class="meta"><span>${ORDER.date}</span><span>Leaves ${ORDER.time}</span></div>
+      <hr class="rule double">
+      <div class="instr">Heaviest first = bottom</div>
+      ${p.cold ? '<div class="cold">KEEP COLD. LOAD LAST.</div>' : ''}
+      <hr class="rule">
+      <ol class="lines" aria-label="Items to pick, tick each when done">${items}
+      </ol>
+      <hr class="rule double">
+      <div class="foot">
+        <p class="expect"><span>EXPECT</span><span>${fmt(palletLb(p))} lb</span></p>
+        <p class="write">Scale: <span class="line"></span> lb</p>
+        <p class="write">Picked by: <span class="line"></span></p>
+        <p class="write">Time: <span class="line"></span></p>
+        <p class="order-line">Order: ${total} pallets, ${orderLines} lines, ${fmt(orderLb)} lb</p>
+        <p class="tid">${ORDER.id}-P${n}</p>
+        <p class="cut" aria-hidden="true">- - - - cut - - - -</p>
+      </div>
+    </article>`;
+  }
+
+  const host = document.getElementById('tickets');
+  host.innerHTML = PALLETS.map(ticket).join('');
+
+  // Browsers ignore "size: 58mm auto", so measure each ticket at true size and give
+  // it its own named page of exactly 58mm x its height (no wasted paper).
+  const probe = document.createElement('div');
+  probe.className = 'probe';
+  probe.innerHTML = PALLETS.map(ticket).join('');
+  document.body.appendChild(probe);
+  const rules = [...probe.querySelectorAll('.ticket')].map((t, i) => {
+    const mm = Math.ceil(t.getBoundingClientRect().height * 25.4 / 96) + 1;
+    host.querySelectorAll('.ticket')[i].style.page = 'pt' + i;
+    return `@page pt${i} { size: 58mm ${mm}mm; margin: 0; }`;
+  });
+  probe.remove();
+  const sheet = document.createElement('style');
+  sheet.textContent = rules.join('\n');
+  document.head.appendChild(sheet);
+
+  document.getElementById('print').addEventListener('click', () => window.print());
+</script>
+</body>
+</html>
