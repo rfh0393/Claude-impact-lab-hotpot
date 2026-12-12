@@ -1,0 +1,217 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Order review receipts (receipts.json)",
+ "type": "object",
+ "additionalProperties": false,
+ "properties": {
+  "schema_version": {
+   "const": "1"
+  },
+  "kind": {
+   "const": "receipts"
+  },
+  "receipts": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "schema_version": {
+      "const": "1"
+     },
+     "kind": {
+      "const": "receipt"
+     },
+     "order_no": {
+      "type": "string",
+      "pattern": "^SO\\d+$"
+     },
+     "partner_id": {
+      "type": "string",
+      "pattern": "^P-\\d+$"
+     },
+     "delivery_or_pickup": {
+      "enum": [
+       "delivery",
+       "pickup"
+      ]
+     },
+     "requested_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     },
+     "time": {
+      "type": "string",
+      "pattern": "^\\d{2}:\\d{2}$",
+      "description": "The time the partner chose"
+     },
+     "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "status": {
+        "const": "approved"
+       },
+       "approved_by": {
+        "type": "string",
+        "minLength": 1
+       },
+       "approved_at": {
+        "type": "string",
+        "description": "ISO 8601 time of the facilitator's sign-off"
+       }
+      },
+      "required": [
+       "status",
+       "approved_by",
+       "approved_at"
+      ],
+      "description": "Facilitator sign-off on the working file. Receipts and pick lists only exist after it."
+     },
+     "sync_status": {
+      "enum": [
+       "synced",
+       "held",
+       "not_checked"
+      ],
+      "description": "synced: in the Primarius import file. held: changed in Primarius since the export, not synced (see held_reason and the to-do list). not_checked: sync_check has not run since sign-off."
+     },
+     "held_reason": {
+      "type": "string",
+      "description": "Why the order was held at sync; empty unless sync_status is held"
+     },
+     "changed_lines": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "item_code": {
+         "type": "string"
+        },
+        "description": {
+         "type": "string"
+        },
+        "change": {
+         "enum": [
+          "added",
+          "changed",
+          "removed"
+         ]
+        },
+        "cases": {
+         "type": "integer",
+         "minimum": 0,
+         "description": "Cases after the change (0 when removed)"
+        },
+        "cases_before": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "description": "Cases before; null for an added line"
+        },
+        "line_lb": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "marker": {
+         "enum": [
+          "partner",
+          "auto",
+          "comment",
+          "prompt",
+          "call"
+         ],
+         "description": "Where the change came from. auto: Tier 1 from the comment, acknowledged in one batch. comment: from the comment, approved one by one. prompt: the facilitator asked. call: a call-in."
+        },
+        "source_label": {
+         "type": "string",
+         "description": "Ready-made label: From comment, Facilitator, From a call, Changed from N cases, Removed"
+        },
+        "source_text": {
+         "type": "string",
+         "minLength": 1,
+         "description": "The comment or note behind the change (R10), already redacted"
+        },
+        "change_id": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "item_code",
+        "description",
+        "change",
+        "cases",
+        "cases_before",
+        "line_lb",
+        "marker",
+        "source_label",
+        "source_text",
+        "change_id"
+       ]
+      }
+     },
+     "unchanged": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "lines": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "lb": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "required": [
+       "lines",
+       "lb"
+      ],
+      "description": "The partner's own lines that did not change, summed"
+     },
+     "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "lines": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "lb": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "required": [
+       "lines",
+       "lb"
+      ],
+      "description": "Lines and pounds on the order after the changes"
+     }
+    },
+    "required": [
+     "schema_version",
+     "kind",
+     "order_no",
+     "partner_id",
+     "delivery_or_pickup",
+     "requested_date",
+     "time",
+     "approval",
+     "sync_status",
+     "held_reason",
+     "changed_lines",
+     "unchanged",
+     "totals"
+    ]
+   }
+  }
+ },
+ "required": [
+  "schema_version",
+  "kind",
+  "receipts"
+ ]
+}

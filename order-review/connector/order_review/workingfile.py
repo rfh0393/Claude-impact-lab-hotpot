@@ -23,6 +23,7 @@ from pathlib import Path
 
 from .errors import ApprovalError, OrderReviewError, RuleViolation
 from .export import OPEN_STATUSES
+from .redact import redact_text
 
 ACTIONS = {"add", "remove", "set_cases"}
 SOURCES = {"comment", "prompt", "call"}
@@ -234,6 +235,9 @@ class WorkingFile:
 
     def _new_change(self, order_no, action, item_code, cases, source, source_text, status,
                     marker, request_id=None, override_reason=""):
+        # A call note or prompt can carry a phone number or email; void it like the export.
+        source_text = redact_text(source_text or "")[0]
+        override_reason = redact_text(override_reason or "")[0]
         issues, before = self._check(order_no, action, item_code, cases, source, source_text,
                                      override_reason, enforce_gates=status in APPLIED)
         if request_id is not None and request_id not in self.requests:

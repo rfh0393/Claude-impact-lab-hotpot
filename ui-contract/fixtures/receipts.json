@@ -1,0 +1,194 @@
+{
+ "schema_version": "1",
+ "kind": "receipts",
+ "receipts": [
+  {
+   "schema_version": "1",
+   "kind": "receipt",
+   "order_no": "SO900143",
+   "partner_id": "P-035",
+   "delivery_or_pickup": "delivery",
+   "requested_date": "2026-12-07",
+   "time": "08:30",
+   "approval": {
+    "status": "approved",
+    "approved_by": "Dana",
+    "approved_at": "2026-12-12T15:00:00+00:00"
+   },
+   "sync_status": "synced",
+   "held_reason": "",
+   "changed_lines": [
+    {
+     "item_code": "V8005",
+     "description": "JUICE ASST",
+     "change": "changed",
+     "cases": 6,
+     "cases_before": 8,
+     "line_lb": 204,
+     "marker": "call",
+     "source_label": "Changed from 8 cases",
+     "source_text": "Partner called from [phone removed]: only 6 cases of juice this week",
+     "change_id": "C0076"
+    },
+    {
+     "item_code": "D2001",
+     "description": "MILK 1 GAL ASST",
+     "change": "added",
+     "cases": 2,
+     "cases_before": null,
+     "line_lb": 70,
+     "marker": "auto",
+     "source_label": "From comment",
+     "source_text": "Need 8 gallons of milk, 10 boxes produce",
+     "change_id": "C0001"
+    },
+    {
+     "item_code": "M3000",
+     "description": "MIXED PRODUCE BOX",
+     "change": "added",
+     "cases": 10,
+     "cases_before": null,
+     "line_lb": 300,
+     "marker": "auto",
+     "source_label": "From comment",
+     "source_text": "Need 8 gallons of milk, 10 boxes produce",
+     "change_id": "C0002"
+    }
+   ],
+   "unchanged": {
+    "lines": 8,
+    "lb": 1600
+   },
+   "totals": {
+    "lines": 11,
+    "lb": 2174
+   }
+  },
+  {
+   "schema_version": "1",
+   "kind": "receipt",
+   "order_no": "SO900261",
+   "partner_id": "P-054",
+   "delivery_or_pickup": "pickup",
+   "requested_date": "2026-12-04",
+   "time": "08:30",
+   "approval": {
+    "status": "approved",
+    "approved_by": "Dana",
+    "approved_at": "2026-12-12T15:00:00+00:00"
+   },
+   "sync_status": "synced",
+   "held_reason": "",
+   "changed_lines": [
+    {
+     "item_code": "G7002",
+     "description": "TEFAP RICE 2#",
+     "change": "removed",
+     "cases": 0,
+     "cases_before": 6,
+     "line_lb": 0,
+     "marker": "comment",
+     "source_label": "Removed",
+     "source_text": "No rice this time - pasta instead please",
+     "change_id": "C0073"
+    },
+    {
+     "item_code": "G7011",
+     "description": "PASTA ASST",
+     "change": "added",
+     "cases": 6,
+     "cases_before": null,
+     "line_lb": 120,
+     "marker": "comment",
+     "source_label": "From comment",
+     "source_text": "No rice this time - pasta instead please",
+     "change_id": "C0074"
+    }
+   ],
+   "unchanged": {
+    "lines": 13,
+    "lb": 1381
+   },
+   "totals": {
+    "lines": 14,
+    "lb": 1501
+   }
+  },
+  {
+   "schema_version": "1",
+   "kind": "receipt",
+   "order_no": "SO900659",
+   "partner_id": "P-088",
+   "delivery_or_pickup": "delivery",
+   "requested_date": "2026-12-14",
+   "time": "08:00",
+   "approval": {
+    "status": "approved",
+    "approved_by": "Dana",
+    "approved_at": "2026-12-12T15:00:00+00:00"
+   },
+   "sync_status": "synced",
+   "held_reason": "",
+   "changed_lines": [
+    {
+     "item_code": "G7035",
+     "description": "OATS QUICK 42 OZ",
+     "change": "removed",
+     "cases": 0,
+     "cases_before": 1,
+     "line_lb": 0,
+     "marker": "comment",
+     "source_label": "Removed",
+     "source_text": "Cancel oats line",
+     "change_id": "C0075"
+    }
+   ],
+   "unchanged": {
+    "lines": 9,
+    "lb": 998
+   },
+   "totals": {
+    "lines": 9,
+    "lb": 998
+   }
+  },
+  {
+   "schema_version": "1",
+   "kind": "receipt",
+   "order_no": "SO900269",
+   "partner_id": "P-040",
+   "delivery_or_pickup": "pickup",
+   "requested_date": "2026-12-08",
+   "time": "08:30",
+   "approval": {
+    "status": "approved",
+    "approved_by": "Dana",
+    "approved_at": "2026-12-12T15:00:00+00:00"
+   },
+   "sync_status": "held",
+   "held_reason": "order changed in Primarius since the export; not overwritten",
+   "changed_lines": [
+    {
+     "item_code": "D2001",
+     "description": "MILK 1 GAL ASST",
+     "change": "added",
+     "cases": 2,
+     "cases_before": null,
+     "line_lb": 70,
+     "marker": "auto",
+     "source_label": "From comment",
+     "source_text": "Leche 6 galones. Muchas gracias",
+     "change_id": "C0024"
+    }
+   ],
+   "unchanged": {
+    "lines": 7,
+    "lb": 1447
+   },
+   "totals": {
+    "lines": 8,
+    "lb": 1517
+   }
+  }
+ ]
+}

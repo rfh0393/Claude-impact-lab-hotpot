@@ -54,7 +54,8 @@ so a misread prompt cannot get past them:
 | `close_request` | Close a request with no change: rejected, deferred, closed (no-op), routed |
 | `request_signoff`, `approve_working_file` | Two-step sign-off |
 | `sync_check`, `build_sync_file` | R12 check against a fresh export, then the import file |
-| `write_receipts`, `write_todo`, `change_log`, `pick_lists` | Session outputs |
+| `write_receipts`, `write_todo`, `change_log`, `pick_lists` | Session outputs (markdown or CSV, plus `receipts.json`, `todo.json`, `pick_lists.json` for the printed UI) |
+| `receipt_data`, `pick_list_data` | The same receipts and pick lists as structured data; the contract is in `../ui-contract/` |
 
 In Python, `from order_review import tools` gives the same functions with the
 working file as the first argument (see `tools.py`).

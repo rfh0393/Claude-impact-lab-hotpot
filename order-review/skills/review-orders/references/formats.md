@@ -21,6 +21,9 @@ for sync?"
 
 ## Receipt (one per approved order)
 
+Also written as `receipts.json` for the printed receipt; the fields are in
+`ui-contract/README.md`. Pick lists and the to-do list have JSON versions too.
+
 **Receipt: SO900143 (P-035, delivery 2026-12-07, 08:30)**
 
 | Item | Description | Cases | Line lb | Source |

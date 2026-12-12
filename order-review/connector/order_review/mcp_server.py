@@ -21,7 +21,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import tools
+from . import outputs, tools
 from .errors import OrderReviewError
 from .workingfile import WorkingFile
 
@@ -81,10 +81,10 @@ TOOLS = {
     "build_sync_file": ("Write the Primarius import file for synced orders to the working folder. "
                         "Staff load it; Claude never writes Primarius.",
                         _obj({"fresh_export_dir": S}, ["fresh_export_dir"])),
-    "write_receipts": ("Write one receipt per approved order to the working folder.", _obj({})),
-    "write_todo": ("Write the to-do list of everything not settled in the session.", _obj({})),
+    "write_receipts": ("Write one receipt per approved order to the working folder (receipts.md, receipts.json).", _obj({})),
+    "write_todo": ("Write the to-do list of everything not settled in the session (todo.csv, todo.json).", _obj({})),
     "change_log": ("Write and return the change log.", _obj({})),
-    "pick_lists": ("Write pick lists for synced orders (needs sync_check).",
+    "pick_lists": ("Write pick lists for synced orders (needs sync_check; pick_lists.md, pick_lists.json).",
                    _obj({"order_nos": IDS})),
 }
 
@@ -109,6 +109,12 @@ class Connector:
         d.mkdir(parents=True, exist_ok=True)
         (d / name).write_text(text, encoding="utf-8")
         return str((d / name).relative_to(self.root))
+
+    def _json(self, name, key, items):
+        """The structured file the printed receipt / pick list / to-do UI reads (ui-contract/)."""
+        kind = {"receipts": "receipts", "pick_lists": "pick_lists", "items": "todo"}[key]
+        return self._out(name, json.dumps({"schema_version": outputs.SCHEMA_VERSION, "kind": kind,
+                                           key: items}, indent=1))
 
     def _csv(self, name, rows):
         d = self.work / "out"
@@ -154,17 +160,22 @@ class Connector:
                 result["file"] = self._csv("primarius_import.csv", result["rows"])
         elif name == "write_receipts":
             rec = tools.write_receipts(wf)
+            data = tools.receipt_data(wf)
             result = dict(count=len(rec), file=self._out("receipts.md", "\n\n---\n\n".join(rec.values())),
+                          data_file=self._json("receipts.json", "receipts", list(data.values())),
                           receipts=rec)
         elif name == "write_todo":
             td = tools.write_todo(wf)
-            result = dict(count=len(td), file=self._csv("todo.csv", td), items=td)
+            result = dict(count=len(td), file=self._csv("todo.csv", td),
+                          data_file=self._json("todo.json", "items", td), items=td)
         elif name == "change_log":
             log = tools.change_log(wf)
             result = dict(count=len(log), file=self._csv("change_log.csv", log), rows=log)
         elif name == "pick_lists":
             pl = tools.pick_lists(wf, args.get("order_nos"))
+            data = tools.pick_list_data(wf, args.get("order_nos"))
             result = dict(count=len(pl), file=self._out("pick_lists.md", "\n\n---\n\n".join(pl.values())),
+                          data_file=self._json("pick_lists.json", "pick_lists", list(data.values())),
                           pick_lists=pl)
         else:
             result = getattr(tools, name)(wf, **args)
