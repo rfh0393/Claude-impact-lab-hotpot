@@ -58,6 +58,7 @@ def eval_no_contact_details_anywhere(ctx):
     ctx.t.defer_change(s.wf, cid, note="partner to confirm paid eggs")
     sign_off(ctx.t, s.wf)
     fresh = ctx.t.read_export(ctx.fresh)
+    ctx.t.sync_check(s.wf, fresh)  # pick lists print only from synced orders
     outputs = dict(
         export=[s.export.orders, s.export.order_lines], triage=s.requests,
         change_log=ctx.t.change_log(s.wf), receipts=ctx.t.write_receipts(s.wf),

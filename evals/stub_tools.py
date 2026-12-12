@@ -122,6 +122,7 @@ class WorkingFile:
         self.changes = []   # change dicts
         self.approval = None  # {"token", "by", "at"} once signed off
         self.requests = {}  # request_id -> request (from triage)
+        self.synced_token = None  # state hash at the last sync_check
 
     # persistence (kept simple: one JSON file)
     def save(self, d):
@@ -328,6 +329,7 @@ def sync_check(wf, fresh_export):
             held.append(dict(order_no=no, reason="changed in Primarius since the export (R12)"))
         else:
             synced.append(no)
+    wf.synced_token = wf.state_hash()
     return dict(synced=synced, held=held)
 
 
@@ -375,7 +377,10 @@ def write_todo(wf):
 
 
 def pick_lists(wf):
+    # Pick lists print only from synced orders: sign-off, then sync_check.
     _require_approval(wf)
+    if wf.synced_token != wf.state_hash():
+        raise ApprovalError("run sync_check before printing pick lists")
     rank = {"Dry": 0, "Refrigerated": 1, "Frozen": 2}
     out = {}
     for no, ls in wf.lines.items():
