@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 REAL_DIR = ROOT / "order-review" / "connector"
 
 REQUIRED = [
-    "read_export", "triage", "open_working_file", "apply_tier1", "propose_change",
+    "read_export", "redact_contacts", "triage", "open_working_file", "apply_tier1", "propose_change",
     "acknowledge_auto", "approve_change", "reject_change", "defer_change",
     "request_signoff", "approve_working_file", "sync_check", "build_sync_file",
     "write_receipts", "write_todo", "change_log", "pick_lists",

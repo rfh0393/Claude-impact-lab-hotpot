@@ -64,10 +64,10 @@ def eval_triage_cases(ctx):
 
 
 def eval_triage_fixture_counts(ctx):
-    """The 14-order fixture splits into 15 requests: 4, 4, 5 and 2 across Tiers 1 to 4."""
+    """The 16-order fixture splits into 17 requests: 4, 5, 5 and 3 across Tiers 1 to 4."""
     reqs = ctx.t.triage(ctx.t.read_export(ctx.fixture))
     by_tier = {k: sum(r["tier"] == k for r in reqs) for k in (1, 2, 3, 4)}
-    assert by_tier == {1: 4, 2: 4, 3: 5, 4: 2}, by_tier
+    assert by_tier == {1: 4, 2: 5, 3: 5, 4: 3}, by_tier
     assert len({r["request_id"] for r in reqs}) == len(reqs), "request ids must be unique"
 
 

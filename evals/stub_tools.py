@@ -17,6 +17,7 @@ import copy
 import csv
 import hashlib
 import json
+import re
 import sys
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -44,6 +45,26 @@ def _is_contact(col):
     return any(h in c for h in CONTACT_HINTS)
 
 
+# Phone numbers in the common US forms, and email addresses. A phone needs a
+# separator or a +1 prefix or exactly 10 digits, so order numbers (SO900143),
+# dates, times and case counts survive.
+PHONE_RE = re.compile(
+    r"(?<![\w])(?:\+?1[\s.-]?)?(?:\(\d{3}\)\s?|\d{3}[\s.-])\d{3}[\s.-]\d{4}(?![\w])"
+    r"|(?<![\w])\d{10}(?![\w])")
+EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+
+
+def redact_contacts(text):
+    """Return (clean_text, redacted) with phones and emails replaced.
+
+    Runs at the SharePoint level, when the export is read, so no model ever
+    sees a partner's contact details in a comment.
+    """
+    clean = EMAIL_RE.sub("[email removed]", text or "")
+    clean = PHONE_RE.sub("[phone removed]", clean)
+    return clean, clean != (text or "")
+
+
 def _now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -65,7 +86,11 @@ def read_export(data_dir):
                     for r in csv.DictReader(fh)]
 
     food = {r["item_code"]: r for r in rows("p3_available_food_list.csv")}
-    return Export(rows("p3_orders.csv"), rows("p3_order_lines.csv"), food, str(d))
+    orders = rows("p3_orders.csv")
+    for o in orders:
+        o["comment_box"], hit = redact_contacts(o.get("comment_box", ""))
+        o["contact_redacted"] = "yes" if hit else ""
+    return Export(orders, rows("p3_order_lines.csv"), food, str(d))
 
 
 def _kept_lines(export):
