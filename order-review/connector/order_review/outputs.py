@@ -3,6 +3,8 @@
 Formats follow skills/review-orders/references/formats.md. No output carries
 partner contact details; the partner is named by partner ID only.
 """
+from pathlib import Path
+
 from .workingfile import APPLIED, _int
 
 STORAGE_ORDER = ["Dry", "Refrigerated", "Frozen"]
@@ -30,7 +32,7 @@ def _sync_state(wf, no):
 
 def _whole_pallet(wf, code):
     """A case that is a whole pallet (packing "1 PALLET"): picked by forklift."""
-    return "PALLET" in wf.food.get(code, {}).get("packing", "").upper()
+    return LAYER_OF.get(code) == "forklift" or "PALLET" in wf.food.get(code, {}).get("packing", "").upper()
 
 
 def _order_header(wf, o):
@@ -169,40 +171,60 @@ def change_log(wf):
     return rows
 
 
-# Stacking layers (a quick rule, tune with the warehouse): crushable on top,
-# boxed or light mixed goods in the middle, dense cans, sacks, liquids and frozen
-# meat at the base. Whole-pallet items go on the forklift, not a mixed pallet.
-TOP_CATEGORIES = {"Bakery", "Deli / prepared"}
-TOP_ITEMS = {"P1152", "P1171", "D2020"}            # bagged salad, berries, eggs
-MIDDLE_CATEGORIES = {"Non-food / mixed goods", "Unsorted", "Frozen prepared"}
-MIDDLE_ITEMS = {"P1120", "P1131", "P1140",           # apples, oranges, bananas
-                "D2010", "D2014", "D2031",           # yogurt, cheese
-                "G7030", "G7070"}                    # cereal, mac and cheese boxes
-LAYERS = ["base", "middle", "top"]
+# Stacking layers come from the stack-pallets skill's table
+# (skills/stack-pallets/references/layers.md), the one place the warehouse
+# corrects them. Items not in the table fall back to that skill's rule: cans and
+# 2 lb bags at the base, totes and boxes in the middle, crushable on top.
+LAYERS = ["base", "middle", "top", "non-food"]
 ZONES = ["Dry", "Refrigerated", "Frozen", "Forklift"]
 SHEET_COLUMN = {"Dry": "pallets_dry", "Refrigerated": "pallets_refrigerated",
                 "Frozen": "pallets_frozen"}
-PALLET_MAX_LB, PALLET_MAX_CASES = 1500, 60   # estimate when no delivery sheet says
+PALLET_MAX_LB, PALLET_MAX_CASES = 1500, 60   # estimate when no delivery sheet has the order
+LAYER_TABLE = Path(__file__).resolve().parents[2] / "skills" / "stack-pallets" / "references" / "layers.md"
+TOP_CATEGORIES = {"Bakery", "Deli / prepared"}
+
+
+def _layer_table(path=LAYER_TABLE):
+    """item_code -> base, middle, top, non-food or forklift, from the skill's table."""
+    out = {}
+    if not path.exists():
+        return out
+    for row in path.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in row.strip().strip("|").split("|")]
+        if len(cells) >= 3 and cells[1] and cells[1] != "Layer" and not cells[1].startswith("-"):
+            out[cells[2]] = cells[1].lower()
+    return out
+
+
+LAYER_OF = _layer_table()
 
 
 def layer(wf, code):
+    if code in LAYER_OF and LAYER_OF[code] != "forklift":
+        return LAYER_OF[code]
     f = wf.food.get(code, {})
     packing = f.get("packing", "").upper()
-    if f.get("category") in TOP_CATEGORIES or code in TOP_ITEMS:
+    if f.get("category", "").startswith("Non-food"):
+        return "non-food"
+    if f.get("category") in TOP_CATEGORIES:
         return "top"
-    if (f.get("category") in MIDDLE_CATEGORIES or code in MIDDLE_ITEMS
-            or "TOTE" in packing or "BOX" in packing):
+    if "TOTE" in packing or "BOX" in packing or packing.startswith("1 CS"):
         return "middle"
-    return "base"
+    if packing.startswith(("24/", "48/", "12/2 LB", "8/", "9/", "4/1 GAL", "1/")):
+        return "base"
+    return "middle"
 
 
 def pallet_count(wf, no, zone, cases, lb):
-    """(count, source): the delivery sheet's count when it has one, else an estimate."""
+    """(count, source). The delivery sheet's count when it has one. A sheet that says 0
+    for a zone with lines (a line added after the sheet was made) means plan 1 and
+    tell Transportation; no sheet at all means an estimate."""
     if zone == "Forklift":
         return cases, "whole_pallets"
-    sheet = _int((wf.delivery.get(no) or {}).get(SHEET_COLUMN[zone]))
-    if sheet > 0:
-        return sheet, "delivery_sheet"
+    sheet = wf.delivery.get(no)
+    if sheet is not None:
+        n = _int(sheet.get(SHEET_COLUMN[zone]))
+        return (n, "delivery_sheet") if n > 0 else (1, "sheet_says_0")
     return max(1, -(-lb // PALLET_MAX_LB), -(-cases // PALLET_MAX_CASES)), "estimate"
 
 
@@ -290,6 +312,8 @@ def pick_lists(wf, order_nos=None):
                 unit = f"{n} whole pallet{'s' if n != 1 else ''}"
             elif p["pallet_count_source"] == "estimate":
                 unit += " (estimate)"
+            elif p["pallet_count_source"] == "sheet_says_0":
+                unit += " (delivery sheet says 0: tell Transportation)"
             rows = [f"| ☐ | {r['layer'] or 'forklift'} | {r['item_code']} | {r['description']} | "
                     f"{r['cases']} | {r['lb_per_case']} | {r['line_lb']:,} | {r['note']} |"
                     for r in p["lines"]]

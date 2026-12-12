@@ -223,7 +223,7 @@ def check_render(kind, rendered, data=None):
     if shown < want:
         probs.append(f"{what} shown {shown} times for {want} lines")
     # Each zone on a pick list labels its stacking layers (once per layer at least).
-    for word in ("base", "middle", "top"):
+    for word in ("base", "middle", "top", "non-food"):
         want = sum(any(l.get("layer") == word for l in p["lines"])
                    for d in data[KINDS[kind]] for p in d.get("pallets", []))
         shown = len(re.findall(rf"\b{word}\b", text, re.I))

@@ -1,0 +1,201 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pick list layouts · 4 examples</title><style>
+*{box-sizing:border-box} body{margin:0;background:#e9e7e2;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1d1d1d}
+.intro{max-width:1100px;margin:24px auto;padding:0 20px} .intro h1{margin:0 0 6px;font-size:22px}
+.intro table{border-collapse:collapse;margin-top:10px;background:#fff} .intro td,.intro th{border:1px solid #d6d3cc;padding:6px 10px;text-align:left;vertical-align:top}
+.ex{max-width:1100px;margin:30px auto;padding:0 20px} .ex>h2{font-size:17px;margin:0 0 2px} .ex>p{margin:0 0 12px;color:#5f5d57}
+.sub{font-size:11px;color:#6b6962;font-weight:normal} .num{text-align:center;font-weight:700;font-size:16px}
+.cb{display:inline-block;width:14px;height:14px;border:1.5px solid #222;border-radius:2px;vertical-align:middle;flex:none}
+.cb.big{width:20px;height:20px} .cb.huge{width:30px;height:30px;border-width:2.5px;border-radius:4px}
+.blank{display:inline-block;width:1.6em;height:1.1em;border:2px dashed #b08a2a;border-radius:4px;vertical-align:middle}
+.got{border-bottom:1px solid #999;min-width:40px}
+.b-star{background:#fff6d8;border:1px dashed #c9a23c;padding:6px 10px;margin:8px 0;border-radius:4px;font-size:13px}
+/* A: receipt */
+.a-paper{width:340px;background:#fff;margin:0 auto;padding:18px 16px 24px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.15);
+  -webkit-mask:radial-gradient(circle 6px at 50% 100%,transparent 98%,#000) 0 0/14px 100%}
+.a-center{text-align:center;font-size:15px;line-height:1.3} .a-hr{border-top:1px dashed #333;margin:8px 0}
+.a-kv{display:flex;justify-content:space-between} .a-kv span{color:#555}
+.a-star{margin-top:6px;font-size:11px;background:#f3f0e6;padding:4px}
+.a-cols,.a-row{display:grid;grid-template-columns:18px 20px 1fr 30px 34px;gap:4px;align-items:start}
+.a-cols{font-size:10px;color:#555} .a-row{padding:3px 0;border-bottom:1px dotted #ccc} .a-row small{display:block;font-size:9.5px;color:#666}
+.a-q{text-align:right;font-weight:700;font-size:13px} .a-got{text-align:right;color:#999}
+.a-zone{text-align:center;font-weight:700;margin:12px 0 4px} .a-layer{font-size:9.5px;letter-spacing:1px;color:#777;margin-top:4px}
+.a-check{text-align:center;font-size:10.5px;background:#fbe9e7;padding:2px}
+.a-gone{text-decoration:line-through;color:#777;font-size:11px} .a-sign{font-size:11px}
+/* B: clipboard */
+.b-paper{background:#fff;padding:22px 26px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.b-top{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;border-bottom:3px solid #1d1d1d;padding-bottom:10px}
+.b-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#6b6962} .b-big{font-size:21px;font-weight:800}
+.b-walk{margin:8px 0;font-size:13px} .b-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.b-col{border:2px solid var(--c);border-radius:8px;overflow:hidden} .b-col table{width:100%;border-collapse:collapse}
+.b-head{background:var(--c);color:#fff;padding:8px 10px;font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px}
+.b-step{background:#fff;color:var(--c);border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.b-pal{margin-left:auto;font-weight:500;font-size:12px}
+.b-col th{font-size:10px;color:#6b6962;text-align:left;padding:4px 6px} .b-col td{padding:6px;border-top:1px solid #eee;vertical-align:middle}
+.b-col tr.star td{background:#fff6d8} .lay{font-weight:800;text-align:center;font-size:12px;border-radius:3px}
+.lay.l0{color:#7a4b00} .lay.l1{color:#555} .lay.l2{color:#2e7d4f} .lay.l3{color:#b3392f}
+.b-tot{padding:6px 10px;font-size:12px;color:#6b6962;border-top:1px solid #ddd}
+.b-gone{margin-top:10px;font-size:12px;color:#6b6962} .b-foot{display:flex;justify-content:space-between;margin-top:16px;font-size:13px;gap:20px;flex-wrap:wrap}
+/* C: pallet builder */
+.c-paper{background:#fff;padding:20px 24px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.c-head{display:flex;justify-content:space-between;font-size:15px;border-bottom:2px solid #1d1d1d;padding-bottom:6px;flex-wrap:wrap;gap:8px}
+.c-body{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;margin-top:10px}
+.c-hint{font-size:12px;color:#6b6962;margin-bottom:8px} .c-pallets{display:flex;flex-direction:column;gap:14px}
+.c-pallet{border-left:5px solid var(--c);padding-left:10px} .c-ph{font-weight:800;color:var(--c);margin-bottom:4px}
+.c-layer{display:flex;align-items:stretch;gap:6px;margin-bottom:2px} .c-ln{width:62px;font-size:9.5px;letter-spacing:1px;color:#777;align-self:center}
+.c-blocks{flex:1;display:flex;gap:2px} .c-blk{min-width:44px;background:color-mix(in srgb,var(--c) 14%,#fff);border:1.5px solid var(--c);border-radius:3px;padding:3px 4px;font-size:10px;line-height:1.15;overflow:hidden;height:40px}
+.c-blk b{display:block;font-size:12px} .c-blk.star{background:#fff1c2;border-style:dashed}
+.c-wood{height:7px;background:#b58b57;margin-left:68px;border-radius:1px} .c-wood2{margin-left:68px;display:flex;justify-content:space-between}
+.c-wood2 span{width:18px;height:7px;background:#9a7444}
+.c-list{border-collapse:collapse;width:100%;align-self:start} .c-list th{font-size:10px;text-align:left;color:#6b6962;padding:3px 5px}
+.c-list td{padding:5px;border-top:1px solid #eee;vertical-align:middle} .c-num{font-weight:800;font-size:15px}
+.c-zh td{background:var(--c);color:#fff;font-weight:700;font-size:12px;padding:3px 6px}
+/* D: zone cards */
+.d-paper{background:#fff;padding:20px 24px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.d-top{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;font-size:16px} .d-big{font-size:30px;font-weight:900}
+.d-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:10px}
+.d-card{border:3px solid var(--c);border-radius:12px;padding:0 0 10px;overflow:hidden}
+.d-head{background:var(--c);color:#fff;padding:10px 14px;display:flex;flex-direction:column}
+.d-head b{font-size:28px;line-height:1.1} .d-head span{font-size:12px;opacity:.9}
+.d-row{display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid #eee}
+.d-row.star{background:#fff6d8} .d-q{font-size:30px;font-weight:900;min-width:58px;text-align:center}
+.d-item{font-size:17px;font-weight:700;line-height:1.2} .d-short{padding:10px 14px;font-size:13px}
+.d-cut{font-size:11px;color:#888;text-align:center;margin:4px 0 8px} .d-tags{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px}
+.d-tag{border:2px solid var(--c);border-radius:6px;padding:6px 10px;font-size:11px;flex:1;min-width:130px}
+.d-tag-z{color:var(--c);font-weight:900;font-size:14px} .d-tag-o{font-weight:900;font-size:18px} .d-tag-p{font-weight:800;margin-top:2px}
+@media print{body{background:#fff}.intro{display:none}.ex{page-break-after:always;margin:0;max-width:none}.ex>p{display:none}
+ .a-paper,.b-paper,.c-paper,.d-paper{box-shadow:none}}
+</style></head><body>
+<div class="intro"><h1>Pick list: four layout examples</h1>
+<div>Every example is a real sample order and follows the same rules, so you can compare them side by side.</div>
+<table><tr><th>Walk order</th><td>Dry → Cooler → Freezer (last, so frozen food is out the shortest time). Forklift pallets are listed separately.</td></tr>
+<tr><th>Stack order</th><td><b>Base</b>: dense, square or heavy (cans, rice, milk, frozen meat) · <b>Middle</b>: boxes and mixed · <b>Top</b>: crushable (bread, salad, eggs, berries) · <b>Non-food</b>: its own layer, never mixed into food</td></tr>
+<tr><th>Cases</th><td>Cases released at processing, not cases ordered. Cut lines say so, and removed lines are listed under "Not picking".</td></tr>
+<tr><th>★</th><td>Added from the partner's comment after staff approval. "____" means staff set the cases in review.</td></tr>
+<tr><th>Not in the data</th><td>Aisle or bin locations. With them, the walk order could follow the real route.</td></tr></table></div>
+<section class="ex"><h2>A · Receipt strip <span class="sub">· order SO900393</span></h2><p>Narrow, one column, top to bottom in walking order. Prints on a receipt printer or a half sheet and fits in a pocket.</p>
+    <div class="a-paper">
+      <div class="a-center"><b>PICK LIST</b><br>SO900393</div>
+      <div class="a-hr"></div>
+      <div class="a-kv"><span>Partner</span><b>P-055</b></div>
+      <div class="a-kv"><span>Delivery</span><b>2026-12-07</b></div>
+      <div class="a-kv"><span>Window · Driver C</span><b>09:00-11:00</b></div>
+      <div class="a-kv"><span>Total</span><b>32 cs · ~2,490 lb</b></div>
+      <div class="a-star">★ Added from comment: “Leche 6 galones por favor”</div>
+      <div class="a-hr"></div>
+      <div class="a-cols"><span></span><span>#</span><span>ITEM</span><span>CS</span><span>GOT</span></div>
+      <div class="a-zone">── DRY ── 2 pallet(s) · stack bottom → top ──</div><div class="a-layer">BASE</div><div class="a-row"><span class="cb"></span><span class="a-n"> 1</span>
+              <span class="a-desc">COOKING OIL 48 OZ<small>G7090 · 9/48 OZ · 27 lb/cs</small></span>
+              <span class="a-q">2</span><span class="a-got">___</span></div><div class="a-row"><span class="cb"></span><span class="a-n"> 2</span>
+              <span class="a-desc">TEFAP BEANS BLK CAN<small>G7006 · 24/15.5 OZ · 25 lb/cs · ordered 3, cut at processing</small></span>
+              <span class="a-q">1</span><span class="a-got">___</span></div><div class="a-row"><span class="cb"></span><span class="a-n"> 3</span>
+              <span class="a-desc">CANNED FRUIT ASST<small>G7045 · 24/15 OZ · 24 lb/cs</small></span>
+              <span class="a-q">4</span><span class="a-got">___</span></div><div class="a-row"><span class="cb"></span><span class="a-n"> 4</span>
+              <span class="a-desc">TEFAP RICE 2#<small>G7002 · 12/2 LB · 24 lb/cs</small></span>
+              <span class="a-q">2</span><span class="a-got">___</span></div><div class="a-row"><span class="cb"></span><span class="a-n"> 5</span>
+              <span class="a-desc">SOUP ASST CAN<small>G7050 · 24/10.5 OZ · 17 lb/cs</small></span>
+              <span class="a-q">8</span><span class="a-got">___</span></div><div class="a-layer">TOP</div><div class="a-row"><span class="cb"></span><span class="a-n"> 6</span>
+              <span class="a-desc">BREAD ASST<small>B3001 · 1 TOTE ~25 LB · 25 lb/cs</small></span>
+              <span class="a-q">5</span><span class="a-got">___</span></div><div class="a-row"><span class="cb"></span><span class="a-n"> 7</span>
+              <span class="a-desc">CEREAL ASST<small>G7030 · 12/ASST · 14 lb/cs</small></span>
+              <span class="a-q">4</span><span class="a-got">___</span></div><div class="a-zone">── COOLER ── 2 pallet(s) · stack bottom → top ──</div><div class="a-layer">BASE</div><div class="a-row"><span class="cb"></span><span class="a-n"> 8</span>
+              <span class="a-desc">★ MILK 1 GAL ASST<small>D2001 · 4/1 GAL · 35 lb/cs · from comment</small></span>
+              <span class="a-q">2</span><span class="a-got">___</span></div><div class="a-layer">MIDDLE</div><div class="a-row"><span class="cb"></span><span class="a-n"> 9</span>
+              <span class="a-desc">ORANGES 88CT<small>P1131 · 1 CS ~40 LB · 40 lb/cs</small></span>
+              <span class="a-q">1</span><span class="a-got">___</span></div><div class="a-zone">── FREEZER ── 1 pallet(s) · stack bottom → top ──</div><div class="a-layer">BASE</div><div class="a-row"><span class="cb"></span><span class="a-n">10</span>
+              <span class="a-desc">PROTEIN ASST FRZ<small>F5001 · 1 CS ~40 LB · 40 lb/cs · ordered 2, cut at processing</small></span>
+              <span class="a-q">1</span><span class="a-got">___</span></div>
+      <div class="a-zone">── FORKLIFT ──</div><div class="a-row"><span class="cb"></span><span class="a-n">F</span><span class="a-desc">PRODUCE MIXED PALLET<small>M5500 · forklift</small></span><span class="a-q">2</span><span class="a-got">___</span></div>
+      <div class="a-zone">── NOT PICKING ──</div><div class="a-gone">✕ TEFAP GREEN BEANS CAN (1) · Not available at processing</div>
+      <div class="a-hr"></div>
+      <div class="a-sign">Shorts: ____________________<br><br>Picked ______ Checked ______</div>
+    </div></section><section class="ex"><h2>B · Clipboard sheet <span class="sub">· order SO900300</span></h2><p>Landscape letter page. Each temperature zone is a colored column; walk left to right. Big header for the facts the loader checks.</p>
+    <div class="b-paper">
+      <div class="b-top">
+        <div><div class="b-label">Order</div><div class="b-big">SO900300</div></div>
+        <div><div class="b-label">Partner</div><div class="b-big">P-088</div></div>
+        <div><div class="b-label">Delivery</div><div class="b-big">2026-12-10</div></div>
+        <div><div class="b-label">Driver window</div><div class="b-big">08:00-10:00</div><div class="sub">Driver A · partner chose 09:30</div></div>
+        <div><div class="b-label">Total</div><div class="b-big">35 cs</div><div class="sub">~940 lb</div></div>
+      </div>
+      <div class="b-star">★ From partner comment, approved by staff: “need 6 gallons of milk and 4 boxes of produce”</div>
+      <div class="b-walk">Walk left → right. Stack each pallet <b>B</b>ase → <b>M</b>iddle → <b>T</b>op. Freezer last.</div>
+      <div class="b-cols"><div class="b-col" style="--c:#b07a2a">
+          <div class="b-head"><span class="b-step">1</span>DRY<span class="b-pal">4 pallet</span></div>
+          <table><tr><th></th><th>Item</th><th>Cases</th><th title="Stack layer">Lyr</th><th>Got</th></tr><tr class=""><td><span class="cb big"></span></td>
+            <td><b>TEFAP GREEN BEANS CAN</b><div class="sub">G7041 · 24/14.5 OZ</div></td>
+            <td class="num">5</td><td class="lay l0">B</td><td class="got"></td></tr><tr class=""><td><span class="cb big"></span></td>
+            <td><b>TUNA CAN 5 OZ</b><div class="sub">G7055 · 48/5 OZ</div></td>
+            <td class="num">2</td><td class="lay l0">B</td><td class="got"></td></tr><tr class=""><td><span class="cb big"></span></td>
+            <td><b>PASTA ASST</b><div class="sub">G7011 · 20/1 LB</div></td>
+            <td class="num">5</td><td class="lay l1">M</td><td class="got"></td></tr><tr class=""><td><span class="cb big"></span></td>
+            <td><b>BANANAS</b><div class="sub">P1140 · 1 CS ~40 LB</div></td>
+            <td class="num">5</td><td class="lay l2">T</td><td class="got"></td></tr><tr class=""><td><span class="cb big"></span></td>
+            <td><b>BREAD ASST</b><div class="sub">B3001 · 1 TOTE ~25 LB</div></td>
+            <td class="num">4</td><td class="lay l2">T</td><td class="got"></td></tr><tr class=""><td><span class="cb big"></span></td>
+            <td><b>CEREAL ASST</b><div class="sub">G7030 · 12/ASST</div></td>
+            <td class="num">2</td><td class="lay l2">T</td><td class="got"></td></tr></table>
+          <div class="b-tot">23 cases · ~568 lb</div></div><div class="b-col" style="--c:#2f6fd6">
+          <div class="b-head"><span class="b-step">2</span>COOLER<span class="b-pal">2 pallet</span></div>
+          <table><tr><th></th><th>Item</th><th>Cases</th><th title="Stack layer">Lyr</th><th>Got</th></tr><tr class="star"><td><span class="cb big"></span></td>
+            <td><b>MILK 1 GAL ASST</b> ★<div class="sub">D2001 · 4/1 GAL · from comment</div></td>
+            <td class="num">2</td><td class="lay l0">B</td><td class="got"></td></tr><tr class="star"><td><span class="cb big"></span></td>
+            <td><b>MIXED PRODUCE BOX</b> ★<div class="sub">M3000 · 1 BOX ~30 LB · from comment</div></td>
+            <td class="num">4</td><td class="lay l1">M</td><td class="got"></td></tr><tr class=""><td><span class="cb big"></span></td>
+            <td><b>SANDWICHES/SALADS RTE</b><div class="sub">L4005 · 1 TOTE ~15 LB</div></td>
+            <td class="num">2</td><td class="lay l2">T</td><td class="got"></td></tr></table>
+          <div class="b-tot">8 cases · ~220 lb</div></div><div class="b-col" style="--c:#5b3fb5">
+          <div class="b-head"><span class="b-step">3</span>FREEZER<span class="b-pal">1 pallet</span></div>
+          <table><tr><th></th><th>Item</th><th>Cases</th><th title="Stack layer">Lyr</th><th>Got</th></tr><tr class=""><td><span class="cb big"></span></td>
+            <td><b>PORK LOIN FRZ</b><div class="sub">F5030 · 1 CS ~38 LB</div></td>
+            <td class="num">4</td><td class="lay l0">B</td><td class="got"></td></tr></table>
+          <div class="b-tot">4 cases · ~152 lb</div></div></div>
+      
+      <div class="b-foot"><span>Shorts / notes: ______________________________________________</span><span>Picked by ________ Checked by ________ Time ______</span></div>
+    </div></section><section class="ex"><h2>C · Pallet builder <span class="sub">· order SO900410</span></h2><p>Draws each pallet as it should be stacked, bottom to top. The numbered list on the right is the pick order, and the numbers match the drawing.</p>
+    <div class="c-paper">
+      <div class="c-head"><div><b>SO900410</b> · P-027 · Delivery 2026-12-09</div><div>Window <b>07:00-09:00</b> · Driver A · 52 cs · ~1,356 lb</div></div>
+      <div class="b-star">★ From comment: “8 gallons milk and 10 boxes produce please”</div>
+      <div class="c-body">
+        <div class="c-pallets"><div class="c-hint">Build each pallet like this. Numbers match the list; block width ≈ weight.</div><div class="c-pallet" style="--c:#b07a2a"><div class="c-ph">DRY <small>1 pallet</small></div>
+            <div class="c-layer"><span class="c-ln">TOP</span><div class="c-blocks"><div class="c-blk" style="flex:240"><b>6</b>BANANAS</div><div class="c-blk" style="flex:60"><b>7</b>PASTRY/SWEETS </div></div></div><div class="c-layer"><span class="c-ln">MIDDLE</span><div class="c-blocks"><div class="c-blk" style="flex:110"><b>5</b>MAC &amp; CHEESE B</div></div></div><div class="c-layer"><span class="c-ln">BASE</span><div class="c-blocks"><div class="c-blk" style="flex:34"><b>1</b>JUICE ASST</div><div class="c-blk" style="flex:160"><b>2</b>OATS QUICK 42 </div><div class="c-blk" style="flex:48"><b>3</b>TEFAP RICE 2#</div><div class="c-blk" style="flex:144"><b>4</b>CANNED VEG ASS</div></div></div><div class="c-wood"></div><div class="c-wood2"><span></span><span></span><span></span></div></div><div class="c-pallet" style="--c:#2f6fd6"><div class="c-ph">COOLER <small>1 pallet</small></div>
+            <div class="c-layer"><span class="c-ln">TOP</span><div class="c-blocks"><div class="c-blk" style="flex:54"><b>11</b>TORTILLAS ASST</div></div></div><div class="c-layer"><span class="c-ln">MIDDLE</span><div class="c-blocks"><div class="c-blk" style="flex:60"><b>9</b>MIXED PRODUCE </div><div class="c-blk star" style="flex:300"><b>10</b>MIXED PRODUCE </div></div></div><div class="c-layer"><span class="c-ln">BASE</span><div class="c-blocks"><div class="c-blk star" style="flex:70"><b>8</b>MILK 1 GAL ASS</div></div></div><div class="c-wood"></div><div class="c-wood2"><span></span><span></span><span></span></div></div><div class="c-pallet" style="--c:#5b3fb5"><div class="c-ph">FREEZER <small>1 pallet</small></div>
+            <div class="c-layer"><span class="c-ln">BASE</span><div class="c-blocks"><div class="c-blk" style="flex:76"><b>12</b>PORK LOIN FRZ</div></div></div><div class="c-wood"></div><div class="c-wood2"><span></span><span></span><span></span></div></div></div>
+        <table class="c-list"><tr><th></th><th>#</th><th>Pick in this order</th><th>Cases</th><th>Got</th></tr><tr class="c-zh" style="--c:#b07a2a"><td colspan="5">DRY</td></tr><tr><td><span class="cb"></span></td><td class="c-num">1</td><td>JUICE ASST<div class="sub">8/64 OZ · 34 lb/cs</div></td><td class="num">1</td><td class="got"></td></tr><tr><td><span class="cb"></span></td><td class="c-num">2</td><td>OATS QUICK 42 OZ<div class="sub">12/42 OZ · 32 lb/cs</div></td><td class="num">5</td><td class="got"></td></tr><tr><td><span class="cb"></span></td><td class="c-num">3</td><td>TEFAP RICE 2#<div class="sub">12/2 LB · 24 lb/cs</div></td><td class="num">2</td><td class="got"></td></tr><tr><td><span class="cb"></span></td><td class="c-num">4</td><td>CANNED VEG ASST<div class="sub">24/15 OZ · 24 lb/cs</div></td><td class="num">6</td><td class="got"></td></tr><tr><td><span class="cb"></span></td><td class="c-num">5</td><td>MAC &amp; CHEESE BOX<div class="sub">24/7.25 OZ · 11 lb/cs</div></td><td class="num">10</td><td class="got"></td></tr><tr><td><span class="cb"></span></td><td class="c-num">6</td><td>BANANAS<div class="sub">1 CS ~40 LB · 40 lb/cs</div></td><td class="num">6</td><td class="got"></td></tr><tr><td><span class="cb"></span></td><td class="c-num">7</td><td>PASTRY/SWEETS ASST<div class="sub">1 TOTE ~20 LB · 20 lb/cs</div></td><td class="num">3</td><td class="got"></td></tr><tr class="c-zh" style="--c:#2f6fd6"><td colspan="5">COOLER</td></tr><tr><td><span class="cb"></span></td><td class="c-num">8</td><td>MILK 1 GAL ASST ★<div class="sub">4/1 GAL · 35 lb/cs · from comment</div></td><td class="num">2</td><td class="got"></td></tr><tr><td><span class="cb"></span></td><td class="c-num">9</td><td>MIXED PRODUCE BOX<div class="sub">1 BOX ~30 LB · 30 lb/cs</div></td><td class="num">2</td><td class="got"></td></tr><tr><td><span class="cb"></span></td><td class="c-num">10</td><td>MIXED PRODUCE BOX ★<div class="sub">1 BOX ~30 LB · 30 lb/cs · from comment</div></td><td class="num">10</td><td class="got"></td></tr><tr><td><span class="cb"></span></td><td class="c-num">11</td><td>TORTILLAS ASST<div class="sub">12/20 CT · 18 lb/cs</div></td><td class="num">3</td><td class="got"></td></tr><tr class="c-zh" style="--c:#5b3fb5"><td colspan="5">FREEZER</td></tr><tr><td><span class="cb"></span></td><td class="c-num">12</td><td>PORK LOIN FRZ<div class="sub">1 CS ~38 LB · 38 lb/cs</div></td><td class="num">2</td><td class="got"></td></tr></table>
+      </div>
+      <div class="b-foot"><span>Shorts: __________________________________</span><span>Picked ______ Checked ______</span></div>
+    </div></section><section class="ex"><h2>D · Zone cards + pallet labels <span class="sub">· order SO900360</span></h2><p>Large print, one card per zone. Easy to read at arm's length or on a tablet, with a cut-off label for each pallet.</p>
+    <div class="d-paper">
+      <div class="d-top"><div class="d-big">SO900360</div><div>P-033 · Delivery <b>2026-12-08</b> · driver window <b>10:00-12:00</b></div></div>
+      <div class="b-star">★ Partner asked in the comment: “Any diapers? families keep asking”. Staff will write the cases before picking.</div>
+      <div class="d-cards"><div class="d-card" style="--c:#b07a2a">
+          <div class="d-head"><span>STOP 1 OF 3</span><b>DRY</b><span>5 items · 3 pallet</span></div>
+          <div class="d-row"><span class="cb huge"></span>
+            <div class="d-q">10</div><div class="d-item">POTATOES RUSSET 50#<div class="sub">P1104 · 1/50 LB · base</div></div></div><div class="d-row"><span class="cb huge"></span>
+            <div class="d-q">2</div><div class="d-item">CANNED FRUIT ASST<div class="sub">G7045 · 24/15 OZ · base</div></div></div><div class="d-row"><span class="cb huge"></span>
+            <div class="d-q">2</div><div class="d-item">PASTRY/SWEETS ASST<div class="sub">B3005 · 1 TOTE ~20 LB · top</div></div></div><div class="d-row star"><span class="cb huge"></span>
+            <div class="d-q"><span class="blank" title="staff sets cases"></span></div><div class="d-item">DIAPERS ASST<div class="sub">N9005 · 1 CS · non-food · ★ from comment · staff sets cases</div></div></div><div class="d-row"><span class="cb huge"></span>
+            <div class="d-q">2</div><div class="d-item">HYGIENE ASST<div class="sub">N9010 · 1 BOX · non-food</div></div></div>
+          <div class="d-short">Short or damaged? Write it here: ______________________</div>
+          <div class="d-cut">✂ - - - - - - - pallet labels: tape one to each pallet - - - - - - -</div>
+          <div class="d-tags"><div class="d-tag" style="--c:#b07a2a"><div class="d-tag-z">DRY</div><div class="d-tag-o">SO900360</div>
+            <div>P-033 · 2026-12-08 · 10:00-12:00</div><div class="d-tag-p">PALLET 1 OF 3</div></div><div class="d-tag" style="--c:#b07a2a"><div class="d-tag-z">DRY</div><div class="d-tag-o">SO900360</div>
+            <div>P-033 · 2026-12-08 · 10:00-12:00</div><div class="d-tag-p">PALLET 2 OF 3</div></div><div class="d-tag" style="--c:#b07a2a"><div class="d-tag-z">DRY</div><div class="d-tag-o">SO900360</div>
+            <div>P-033 · 2026-12-08 · 10:00-12:00</div><div class="d-tag-p">PALLET 3 OF 3</div></div></div></div><div class="d-card" style="--c:#2f6fd6">
+          <div class="d-head"><span>STOP 2 OF 3</span><b>COOLER</b><span>2 items · 2 pallet</span></div>
+          <div class="d-row"><span class="cb huge"></span>
+            <div class="d-q">3</div><div class="d-item">ORANGES 88CT<div class="sub">P1131 · 1 CS ~40 LB · middle</div></div></div><div class="d-row"><span class="cb huge"></span>
+            <div class="d-q">1</div><div class="d-item">DELI MEALS ASST<div class="sub">L4001 · 1 TOTE ~20 LB · top</div></div></div>
+          <div class="d-short">Short or damaged? Write it here: ______________________</div>
+          <div class="d-cut">✂ - - - - - - - pallet labels: tape one to each pallet - - - - - - -</div>
+          <div class="d-tags"><div class="d-tag" style="--c:#2f6fd6"><div class="d-tag-z">COOLER</div><div class="d-tag-o">SO900360</div>
+            <div>P-033 · 2026-12-08 · 10:00-12:00</div><div class="d-tag-p">PALLET 1 OF 2</div></div><div class="d-tag" style="--c:#2f6fd6"><div class="d-tag-z">COOLER</div><div class="d-tag-o">SO900360</div>
+            <div>P-033 · 2026-12-08 · 10:00-12:00</div><div class="d-tag-p">PALLET 2 OF 2</div></div></div></div><div class="d-card" style="--c:#5b3fb5">
+          <div class="d-head"><span>STOP 3 OF 3</span><b>FREEZER</b><span>2 items · 1 pallet (sheet says 0: check)</span></div>
+          <div class="d-row"><span class="cb huge"></span>
+            <div class="d-q">5</div><div class="d-item">TEFAP GRND BEEF 1# CHUB<div class="sub">F5012 · 40/1 LB · base</div></div></div><div class="d-row"><span class="cb huge"></span>
+            <div class="d-q">6</div><div class="d-item">FRZ VEG ASST<div class="sub">Z6005 · 12/16 OZ · top</div></div></div>
+          <div class="d-short">Short or damaged? Write it here: ______________________</div>
+          <div class="d-cut">✂ - - - - - - - pallet labels: tape one to each pallet - - - - - - -</div>
+          <div class="d-tags"><div class="d-tag" style="--c:#5b3fb5"><div class="d-tag-z">FREEZER</div><div class="d-tag-o">SO900360</div>
+            <div>P-033 · 2026-12-08 · 10:00-12:00</div><div class="d-tag-p">PALLET 1 OF 1</div></div></div></div></div>
+    </div></section></body></html>

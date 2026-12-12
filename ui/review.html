@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comment review · staff approve every line</title>
+<style>
+  :root {
+    --ink: #1f1f1f; --muted: #66645e; --line: #d6d3cc; --bg: #f7f6f3; --card: #fff;
+    --blue: #2f6fd6; --blue-bg: #e6eefb; --green: #2e7d4f; --green-bg: #e5f3ea;
+    --red: #b3392f; --red-bg: #fbe9e7; --amber: #9a6400; --amber-bg: #fdf2dc;
+    --grey-bg: #efeeea;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--card); border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 18px; margin: 0; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  .progress { flex: 1; min-width: 220px; }
+  .bar { height: 8px; background: var(--grey-bg); border-radius: 4px; overflow: hidden; display: flex; }
+  .bar span { display: block; height: 100%; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, .btn { font: inherit; border: 1px solid var(--line); background: var(--card); border-radius: 6px; padding: 5px 11px; cursor: pointer; color: var(--ink); white-space: nowrap; }
+  button:hover:not(:disabled) { border-color: #9c998f; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  button.ok { color: var(--green); } button.ok.on { background: var(--green); border-color: var(--green); color: #fff; }
+  button.no { color: var(--red); } button.no.on { background: var(--red); border-color: var(--red); color: #fff; }
+  button.ask { color: var(--amber); } button.ask.on { background: var(--amber); border-color: var(--amber); color: #fff; }
+  button.small { padding: 2px 8px; font-size: 12px; }
+  nav { display: flex; gap: 4px; padding: 12px 24px 0; flex-wrap: wrap; }
+  nav button { border-radius: 6px 6px 0 0; border-bottom: none; padding: 8px 14px; }
+  nav button.active { background: var(--card); font-weight: 600; box-shadow: inset 0 3px 0 var(--blue); }
+  nav .count { color: var(--muted); font-weight: normal; margin-left: 4px; }
+  main { background: var(--card); margin: 0 24px 40px; border: 1px solid var(--line); border-radius: 0 8px 8px 8px; padding: 16px 20px; }
+  .tierhelp { background: var(--blue-bg); border-radius: 6px; padding: 10px 14px; margin-bottom: 12px; }
+  .tierhelp b { display: block; margin-bottom: 2px; }
+  .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+  .toolbar input[type=search] { padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; width: 260px; font: inherit; }
+  .toolbar label { color: var(--muted); display: flex; gap: 5px; align-items: center; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); padding: 6px 8px; position: sticky; top: 66px; background: var(--card); z-index: 1; }
+  td { border-bottom: 1px solid var(--grey-bg); padding: 9px 8px; vertical-align: top; }
+  tr.decided td { background: #fbfbf9; }
+  tr.locked td { color: var(--muted); }
+  tr.group td { background: var(--grey-bg); font-weight: 600; padding: 7px 8px; }
+  .order b { font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+  .meta { color: var(--muted); font-size: 12px; }
+  .comment { background: #faf8f2; border-left: 3px solid #cfc6ad; padding: 4px 8px; font-style: italic; border-radius: 0 4px 4px 0; max-width: 320px; }
+  .code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; background: var(--grey-bg); padding: 1px 5px; border-radius: 4px; }
+  .pill { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; background: var(--grey-bg); color: var(--muted); margin: 2px 4px 0 0; }
+  .pill.warn { background: var(--amber-bg); color: var(--amber); }
+  .pill.bad { background: var(--red-bg); color: var(--red); }
+  .pill.good { background: var(--green-bg); color: var(--green); }
+  .pill.blue { background: var(--blue-bg); color: var(--blue); }
+  .edit { display: flex; gap: 6px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+  .edit select { max-width: 230px; font: inherit; font-size: 13px; padding: 3px; }
+  .edit input[type=number] { width: 64px; font: inherit; padding: 3px 5px; }
+  .note { width: 100%; margin-top: 6px; font: inherit; font-size: 12px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; }
+  .decision { display: flex; gap: 4px; flex-wrap: wrap; min-width: 190px; }
+  .existing { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .existing .hit { color: var(--ink); font-weight: 600; }
+  .empty { padding: 40px; text-align: center; color: var(--muted); }
+  .loader { max-width: 640px; margin: 40px auto; text-align: center; }
+  .drop { border: 2px dashed var(--line); border-radius: 10px; padding: 30px; margin: 20px 0; }
+  .drop.over { border-color: var(--blue); background: var(--blue-bg); }
+  .filelist { text-align: left; display: inline-block; margin-top: 10px; }
+  .filelist div { margin: 3px 0; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .card h3 { margin: 0 0 4px; font-size: 14px; }
+  .meter { height: 10px; background: var(--grey-bg); border-radius: 5px; overflow: hidden; margin: 8px 0 4px; }
+  .meter span { display: block; height: 100%; background: var(--blue); }
+  .meter span.over { background: var(--red); }
+  .pack { border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin-bottom: 14px; page-break-inside: avoid; }
+  .pack h3 { margin: 0; font-size: 16px; }
+  .pack table td, .pack table th { position: static; padding: 4px 8px; }
+  .pack tr.added td { background: var(--green-bg); }
+  .pack tr.removed td { text-decoration: line-through; color: var(--muted); }
+  .box { width: 16px; height: 16px; border: 1.5px solid var(--ink); display: inline-block; border-radius: 2px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 16px; border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: .92; }
+  @media print {
+    header, nav, .toolbar, .tierhelp, .noprint, .toast { display: none !important; }
+    body { background: #fff; }
+    main { border: none; margin: 0; padding: 0; }
+    .pack { border: none; page-break-after: always; padding: 0; }
+    .pack tr.added td { background: none; font-weight: 600; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Comment review</h1>
+    <div class="sub">Claude proposes · staff decide every line · nothing reaches the packing list until approved</div>
+  </div>
+  <div class="progress" id="progress"></div>
+  <div class="actions" id="topActions"></div>
+</header>
+<nav id="tabs"></nav>
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+
+<!-- A build script can drop the exports in here so the page opens pre-loaded. -->
+<script id="embedded" type="application/json">null</script>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- constants
+const OPEN = new Set(["Entered", "Reviewed", "Confirmed"]); // warehouse has not processed yet
+const STORE_KEY = "p3-comment-review-v1";
+const TIERS = {
+  1: { name: "Ready to approve", help: "Item, number and stock all clear. Check the reading against the partner's comment, then approve in bulk." },
+  2: { name: "One staff input", help: "Set the cases, or pick the item, then approve. Requests for the same item are ranked by pounds ordered (largest first) so scarce stock goes where it feeds the most people." },
+  3: { name: "Change an existing line", help: "Swaps, cancels, repeats and storage conflicts. Check the existing order lines shown under each request. Many point at a line that isn't on the order: close those with no change." },
+  4: { name: "Route, no order line", help: "Delivery notes go to Transportation, questions go to the facilitator. Mark Done once routed, or Clarify to call the partner. Look up contacts in your usual system; this page never shows them." },
+};
+const DECISIONS = {
+  approved: { label: "Approved", cls: "good" },
+  edited:   { label: "Edited + approved", cls: "good" },
+  rejected: { label: "Rejected", cls: "bad" },
+  clarify:  { label: "Held: clarify with partner", cls: "warn" },
+  done:     { label: "Routed / closed", cls: "blue" },
+};
+
+// ---------------------------------------------------------------- state
+let S = { triage: [], food: {}, orders: {}, lines: {}, files: {} };
+let saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); // id -> decision record
+let view = { tab: "1", q: "", showLocked: false, hideDecided: false, packDate: "", editing: new Set() };
+
+// ---------------------------------------------------------------- helpers
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const tierOf = r => r.tier.trim()[0];
+const lbs = n => Number(n || 0).toLocaleString() + " lb";
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
+
+function parseCSV(text) {
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; }
+      else f += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(f); f = ""; rows.push(row); row = [];
+    } else f += c;
+  }
+  if (f !== "" || row.length) { row.push(f); rows.push(row); }
+  const head = rows.shift() || [];
+  return rows.filter(r => r.length > 1 || r[0]).map(r => Object.fromEntries(head.map((h, i) => [h.trim(), r[i] ?? ""])));
+}
+function toCSV(rows, cols) {
+  const cell = v => { v = String(v ?? ""); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  return [cols.join(","), ...rows.map(r => cols.map(c => cell(r[c])).join(","))].join("\n") + "\n";
+}
+function download(name, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+const today = () => new Date().toISOString().slice(0, 10);
+
+// ---------------------------------------------------------------- loading
+// Each export is recognised by its columns, so file names don't matter.
+const KINDS = {
+  triage: { label: "Comment triage (output/comment_triage.csv)", need: ["comment", "tier", "proposed_action"], required: true },
+  food:   { label: "Available Food List (p3_available_food_list.csv)", need: ["item_code", "cases_available", "no_cost_to_partner"] },
+  orders: { label: "Orders (p3_orders.csv)", need: ["order_no", "comment_box", "approx_lbs_ordered"] },
+  lines:  { label: "Order lines (p3_order_lines.csv)", need: ["order_no", "item_code", "cases_ordered", "line_result"] },
+};
+function ingest(name, text) {
+  const rows = parseCSV(text);
+  const cols = Object.keys(rows[0] || {});
+  const kind = Object.keys(KINDS).find(k => KINDS[k].need.every(c => cols.includes(c)));
+  if (!kind) { toast(`${name}: columns not recognised`); return; }
+  S.files[kind] = `${name} (${rows.length} rows)`;
+  if (kind === "triage") {
+    // Stable id per request: order + position of that request within the order.
+    const seen = {};
+    S.triage = rows.map(r => { seen[r.order_no] = (seen[r.order_no] || 0) + 1; return { ...r, id: `${r.order_no}#${seen[r.order_no]}` }; });
+  }
+  if (kind === "food") S.food = Object.fromEntries(rows.map(r => [r.item_code, r]));
+  if (kind === "orders") S.orders = Object.fromEntries(rows.map(r => [r.order_no, r]));
+  if (kind === "lines") {
+    S.lines = {};
+    for (const r of rows) {
+      // Lines staff keyed in from comments are what this review replaces.
+      if (/^(added by warehouse|placeholder)/.test(r.line_result)) continue;
+      (S.lines[r.order_no] ||= []).push(r);
+    }
+  }
+}
+async function loadFiles(files) {
+  for (const f of files) ingest(f.name, await f.text());
+  render();
+}
+function loadEmbedded() {
+  const data = JSON.parse($("#embedded").textContent);
+  if (!data) return;
+  for (const [name, text] of Object.entries(data)) ingest(name, text);
+}
+
+// ---------------------------------------------------------------- decision logic
+const isLocked = r => !OPEN.has(r.status);
+// R4: the request points at a line that isn't on the order, so there is nothing to approve.
+const noOp = r => /^No /.test(r.proposed_action);
+const dec = r => saved[r.id] || null;
+const codesIn = s => [...new Set((s.match(/\b[A-Z]\d{4}\b/g) || []))];
+
+// Final item and cases for a row: staff edits win over Claude's proposal.
+function finalLine(r) {
+  const d = dec(r) || {};
+  return { code: d.code ?? r.item_code, cases: d.cases ?? r.proposed_cases };
+}
+// What the row does to the order once approved: lists of adds and removes.
+function effects(r) {
+  const d = dec(r);
+  if (!d || !["approved", "edited"].includes(d.decision)) return { add: [], remove: [] };
+  const a = r.proposed_action, { code, cases } = finalLine(r);
+  const add = [], remove = [];
+  let m;
+  if ((m = a.match(/^Remove (\w+) x(\d+); add (\w+) x(\d+)/))) {            // swap
+    remove.push({ code: m[1], cases: +m[2] }); add.push({ code, cases: +cases });
+  } else if (/^Remove line/.test(a)) {                                         // cancel
+    remove.push({ code: r.item_code, cases: null });
+  } else if ((m = a.match(/^Hold frozen lines: (.*)/))) {                      // storage conflict
+    for (const p of m[1].split(", ")) { const [c, n] = p.split(" x"); remove.push({ code: c, cases: +n }); }
+  } else if ((m = a.match(/^Copy lines from (\w+)/))) {                        // repeat
+    for (const l of S.lines[m[1]] || []) add.push({ code: l.item_code, cases: +l.cases_ordered, desc: l.description });
+  } else if (/^(Add|Suggest)/.test(a) && code && cases !== "" && +cases > 0) {
+    add.push({ code, cases: +cases });
+  }
+  return { add, remove };
+}
+// Cases already promised per item by approved additions on open orders.
+function committed(exceptId) {
+  const out = {};
+  for (const r of S.triage) {
+    if (r.id === exceptId || isLocked(r)) continue;
+    for (const e of effects(r).add) out[e.code] = (out[e.code] || 0) + e.cases;
+  }
+  return out;
+}
+// R8 + check 7: warnings for a proposed item and quantity, live.
+function gateWarnings(r, used) {
+  const { code, cases } = finalLine(r);
+  const item = S.food[code];
+  if (!code || !item || !/^(Add|Suggest|Remove G)/.test(r.proposed_action)) return [];
+  const w = [];
+  const n = +cases || 0, avail = +item.cases_available || 0, left = avail - (used[code] || 0);
+  if (n > left) w.push(["bad", `only ${Math.max(left, 0)} of ${avail} cases left`]);
+  if (item.limit_per_agency_cases && n > +item.limit_per_agency_cases) w.push(["bad", `over agency limit ${item.limit_per_agency_cases}`]);
+  if (item.no_cost_to_partner !== "yes") w.push(["warn", `partner pays $${item.price_per_case}/case`]);
+  if (item.storage === "Frozen") w.push(["", "frozen"]);
+  return w;
+}
+function needsInput(r) {
+  const t = tierOf(r);
+  if (t !== "2" && t !== "3") return false;
+  if (!/^(Add|Suggest)/.test(r.proposed_action)) return false;
+  const { cases } = finalLine(r);
+  return !(+cases > 0);
+}
+function setDecision(id, decision, patch = {}) {
+  const prev = saved[id] || {};
+  if (decision && prev.decision === decision && !Object.keys(patch).length) { delete prev.decision; delete prev.at; }
+  else if (decision) Object.assign(prev, { decision, at: new Date().toISOString() });
+  Object.assign(prev, patch);
+  saved[id] = prev;
+  localStorage.setItem(STORE_KEY, JSON.stringify(saved));
+}
+
+// ---------------------------------------------------------------- rendering
+function render() {
+  if (!S.triage.length) return renderLoader();
+  renderHeader(); renderTabs();
+  const t = view.tab;
+  if ("1234".includes(t)) renderTier(t);
+  else if (t === "follow") renderFollowups();
+  else if (t === "stock") renderStock();
+  else if (t === "pack") renderPacking();
+}
+
+function renderLoader() {
+  $("#progress").innerHTML = ""; $("#tabs").innerHTML = ""; $("#topActions").innerHTML = "";
+  $("#main").innerHTML = `
+    <div class="loader">
+      <h2>Load this cycle's exports</h2>
+      <p class="meta">Everything stays on this computer. Nothing is sent anywhere, and no order changes until you key approved lines into Primarius.</p>
+      <div class="drop" id="drop">
+        Drop the CSV files here, or <label class="btn">choose files<input type="file" id="pick" multiple accept=".csv" hidden></label>
+        <div class="filelist">${Object.entries(KINDS).map(([k, v]) =>
+          `<div>${S.files[k] ? "✅" : v.required ? "⬜️ <b>required</b> ·" : "⬜️ optional ·"} ${esc(v.label)}${S.files[k] ? ` <span class="meta">${esc(S.files[k])}</span>` : ""}</div>`).join("")}</div>
+      </div>
+      <p class="meta">The food list adds stock and limit checks; orders and order lines add existing lines and packing lists.</p>
+    </div>`;
+  const drop = $("#drop");
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+  drop.ondragleave = () => drop.classList.remove("over");
+  drop.ondrop = e => { e.preventDefault(); loadFiles(e.dataTransfer.files); };
+  $("#pick").onchange = e => loadFiles(e.target.files);
+}
+
+function renderHeader() {
+  const open = S.triage.filter(r => !isLocked(r));
+  const n = k => open.filter(r => dec(r)?.decision && (k ? k.includes(dec(r).decision) : true)).length;
+  const total = open.length, done = n();
+  const seg = (k, color) => `<span style="width:${100 * n(k) / total}%;background:${color}"></span>`;
+  $("#progress").innerHTML = `
+    <div class="meta" style="margin-bottom:4px"><b style="color:var(--ink)">${done} of ${total}</b> requests on open orders decided ·
+      ${n(["approved", "edited"])} approved · ${n(["rejected"])} rejected · ${n(["clarify"])} held · ${n(["done"])} routed</div>
+    <div class="bar">${seg(["approved", "edited"], "var(--green)")}${seg(["done"], "var(--blue)")}${seg(["clarify"], "var(--amber)")}${seg(["rejected"], "var(--red)")}</div>`;
+  $("#topActions").innerHTML = `
+    <button onclick="exportDecisions()">Download decisions log</button>
+    <button class="primary" onclick="exportChanges()">Download changes for Primarius</button>
+    <button onclick="resetAll()" title="Clear saved decisions on this computer">Reset</button>`;
+}
+
+function renderTabs() {
+  const open = r => !isLocked(r);
+  const pending = t => S.triage.filter(r => tierOf(r) === t && open(r) && !dec(r)?.decision).length;
+  const held = S.triage.filter(r => dec(r)?.decision === "clarify").length;
+  const tabs = [
+    ...["1", "2", "3", "4"].map(t => [t, `Tier ${t} · ${TIERS[t].name}`, pending(t) + " to do"]),
+    ["follow", "Partner follow-ups", held + " held"],
+    ["stock", "Stock", ""],
+    ["pack", "Packing lists", ""],
+  ];
+  $("#tabs").innerHTML = tabs.map(([k, label, c]) =>
+    `<button class="${view.tab === k ? "active" : ""}" onclick="go('${k}')">${esc(label)}<span class="count">${c}</span></button>`).join("");
+}
+function go(t) { view.tab = t; render(); window.scrollTo(0, 0); }
+
+function filtered(t) {
+  const q = view.q.toLowerCase();
+  return S.triage.filter(r => tierOf(r) === t
+    && (view.showLocked || !isLocked(r))
+    && (!view.hideDecided || !dec(r)?.decision)
+    && (!q || [r.order_no, r.partner_id, r.comment, r.item, r.item_code, r.category].join(" ").toLowerCase().includes(q)));
+}
+
+function toolbar(t, rows) {
+  const bulk = t === "1" ? `<button class="primary" onclick="bulkApprove()" ${rows.some(r => !isLocked(r) && !dec(r)?.decision) ? "" : "disabled"}>
+      Approve all ${rows.filter(r => !isLocked(r) && !dec(r)?.decision).length} shown</button>` : "";
+  return `<div class="toolbar">
+    <input type="search" placeholder="Search order, partner, item, comment…" value="${esc(view.q)}" oninput="view.q=this.value;renderBody()">
+    <label><input type="checkbox" ${view.hideDecided ? "checked" : ""} onchange="view.hideDecided=this.checked;renderBody()"> Hide decided</label>
+    <label><input type="checkbox" ${view.showLocked ? "checked" : ""} onchange="view.showLocked=this.checked;renderBody()"> Show orders the warehouse already processed</label>
+    <span style="flex:1"></span>${bulk}</div>`;
+}
+
+function renderTier(t) {
+  $("#main").innerHTML = `<div class="tierhelp"><b>Tier ${t} · ${TIERS[t].name}</b>${esc(TIERS[t].help)}</div><div id="tb"></div><div id="body"></div>`;
+  renderBody();
+}
+function renderBody() {
+  const t = view.tab;
+  if (!"1234".includes(t)) return render();
+  let rows = filtered(t);
+  // Tier 1 and 2: group by item and order by impact rank, as in R11.
+  const rank = r => +(r.impact_rank.split(" ")[0]) || 999;
+  if (t === "1" || t === "2") rows.sort((a, b) => (a.item_code + a.category).localeCompare(b.item_code + b.category) || rank(a) - rank(b));
+  else rows.sort((a, b) => a.category.localeCompare(b.category) || a.requested_date.localeCompare(b.requested_date));
+  $("#tb").innerHTML = toolbar(t, rows);
+  if (!rows.length) { $("#body").innerHTML = `<div class="empty">Nothing here${view.hideDecided ? " left to decide" : ""}.</div>`; renderHeader(); renderTabs(); return; }
+  const used = committed();
+  let html = `<table><thead><tr><th>Order</th><th>Partner's comment</th><th>Claude proposes</th><th>Impact</th><th>Staff decides</th><th>Decision</th></tr></thead><tbody>`;
+  let group = null;
+  for (const r of rows) {
+    const g = (t === "1" || t === "2") ? `${r.item || "No item"} · ${r.category}` : r.category;
+    if (g !== group) {
+      group = g;
+      const fill = t === "2" && r.item_code && S.food[r.item_code] && /cases blank/.test(r.proposed_action)
+        ? ` <span class="noprint" style="font-weight:normal;margin-left:10px">Fill by impact: <input type="number" min="1" style="width:52px" id="fill-${esc(r.item_code)}" placeholder="cases"> each <button class="small" onclick="fillByImpact('${esc(r.item_code)}', '${esc(r.category)}')">Fill</button></span>` : "";
+      html += `<tr class="group"><td colspan="6">${esc(g)} <span class="meta">(${rows.filter(x => ((t === "1" || t === "2") ? `${x.item || "No item"} · ${x.category}` : x.category) === g).length})</span>${fill}</td></tr>`;
+    }
+    html += rowHTML(r, used);
+  }
+  $("#body").innerHTML = html + "</tbody></table>";
+  renderHeader(); renderTabs();
+}
+
+function rowHTML(r, used) {
+  const d = dec(r), locked = isLocked(r), t = tierOf(r);
+  const o = S.orders[r.order_no];
+  const { code, cases } = finalLine(r);
+  const editable = !locked && code && !noOp(r) && /^(Add|Suggest|Remove G)/.test(r.proposed_action);
+  const editing = editable && (view.editing.has(r.id) || (needsInput(r) && !d?.decision));
+  const warns = gateWarnings(r, committed(r.id));
+  const edited = d && (d.code != null && d.code !== r.item_code || d.cases != null && String(d.cases) !== r.proposed_cases);
+
+  // Options for the item picker: Claude's candidates first (largest case weight first, R11), then the rest of the list.
+  let picker = "";
+  if (editing && Object.keys(S.food).length) {
+    const cands = codesIn(r.proposed_action).filter(c => S.food[c]).sort((a, b) => S.food[b].weight_per_case_lb - S.food[a].weight_per_case_lb);
+    const opt = c => { const f = S.food[c]; return `<option value="${c}" ${c === code ? "selected" : ""}>${c} ${esc(f.description)} · ${f.weight_per_case_lb} lb/cs · ${f.cases_available} left${f.limit_per_agency_cases ? " · limit " + f.limit_per_agency_cases : ""}${f.no_cost_to_partner === "yes" ? "" : " · $" + f.price_per_case}</option>`; };
+    const rest = Object.keys(S.food).filter(c => !cands.includes(c)).sort((a, b) => S.food[a].description.localeCompare(S.food[b].description));
+    picker = `<select onchange="edit('${r.id}', {code:this.value})">
+      ${cands.length ? `<optgroup label="Claude's candidates">${cands.map(opt).join("")}</optgroup>` : ""}
+      <optgroup label="Available Food List">${rest.map(opt).join("")}</optgroup></select>`;
+  }
+  const editBox = editing ? `<div class="edit">${picker || `<span class="code">${esc(code)}</span>`}
+      <input type="number" min="0" value="${esc(cases)}" placeholder="cases" onchange="edit('${r.id}', {cases:this.value})"> cases
+      ${needsInput(r) ? `<span class="pill warn">set cases to approve</span>` : ""}</div>` : "";
+
+  // Tier 3: show what is actually on the order so staff can check R4.
+  let existing = "";
+  if (t === "3" && S.lines[r.order_no]) {
+    const touched = new Set(codesIn(r.proposed_action));
+    existing = `<div class="existing">On this order: ${S.lines[r.order_no].map(l =>
+      `<span class="${touched.has(l.item_code) || (/oats/i.test(r.comment) && l.item_code === "G7035") ? "hit" : ""}">${esc(l.description)} ×${esc(l.cases_ordered)}</span>`).join(" · ")}</div>`;
+  }
+
+  const btn = (k, cls, label, dis = false) =>
+    `<button class="${cls} ${d?.decision === k ? "on" : ""}" ${locked || dis ? "disabled" : ""} onclick="decide('${r.id}','${k}')">${label}</button>`;
+  const buttons = t === "4"
+    ? btn("done", "ok", "Done") + btn("clarify", "ask", "Clarify") + btn("rejected", "no", "Ignore")
+    : noOp(r) ? btn("done", "ok", "Close, no change") + btn("clarify", "ask", "Clarify")
+    : btn(edited ? "edited" : "approved", "ok", edited ? "Approve edit" : "Approve", needsInput(r))
+      + (editable && !editing ? `<button onclick="toggleEdit('${r.id}')" ${locked ? "disabled" : ""}>Edit</button>` : "")
+      + btn("rejected", "no", "Reject") + btn("clarify", "ask", "Clarify");
+
+  const callHint = (t === "4" && /Facilitator|partner/i.test(r.staff_decides)) || d?.decision === "clarify"
+    ? `<div class="meta">Suggest a call to <b>${esc(r.partner_id)}</b>. Contact details are in your usual system.</div>` : "";
+
+  return `<tr class="${d?.decision ? "decided" : ""} ${locked ? "locked" : ""}">
+    <td class="order"><b>${esc(r.order_no)}</b><div class="meta">${esc(r.partner_id)} · ${esc(r.requested_date)}${o ? " · " + esc(o.delivery_or_pickup) : ""}</div>
+      <span class="pill ${locked ? "" : "blue"}">${esc(r.status)}${locked ? " · processed" : ""}</span></td>
+    <td><div class="comment">“${esc(r.comment)}”</div></td>
+    <td>${esc(r.proposed_action)}${r.item ? `<div class="meta"><span class="code">${esc(r.item_code)}</span> ${esc(r.item)}</div>` : ""}
+      ${warns.map(([c, w]) => `<span class="pill ${c}">${esc(w)}</span>`).join("")}${editBox}${existing}</td>
+    <td>${r.impact_rank ? `<b>#${esc(r.impact_rank.split(" ")[0])}</b> <span class="meta">${esc(r.impact_rank.replace(/^\d+ /, ""))}</span><div class="meta">${lbs(r.approx_lbs_ordered)} on order</div>` : `<span class="meta">${lbs(r.approx_lbs_ordered)}</span>`}</td>
+    <td>${esc(r.staff_decides)}${callHint}</td>
+    <td><div class="decision">${buttons}</div>
+      ${d?.decision ? `<span class="pill ${DECISIONS[d.decision].cls}">${DECISIONS[d.decision].label}</span>` : ""}
+      ${!locked && (d?.decision && d.decision !== "approved" || d?.note) ? `<input class="note" placeholder="Note (why, what the partner said…)" value="${esc(d?.note || "")}" onchange="note('${r.id}', this.value)">` : ""}</td>
+  </tr>`;
+}
+
+// ---------------------------------------------------------------- actions
+function decide(id, k) {
+  const r = S.triage.find(x => x.id === id);
+  if (["approved", "edited"].includes(k)) {
+    const w = gateWarnings(r, committed(id)).filter(x => x[0] === "bad");
+    if (w.length && !confirm(`${r.order_no}: ${w.map(x => x[1]).join("; ")}.\nApprove anyway?`)) return;
+  }
+  setDecision(id, k); view.editing.delete(id); renderBody();
+}
+function edit(id, patch) {
+  const r = S.triage.find(x => x.id === id), d = saved[id];
+  if (patch.cases != null) patch.cases = patch.cases === "" ? "" : String(Math.max(0, Math.round(+patch.cases)));
+  // Changing an approved line turns it back into a pending decision.
+  if (d && ["approved", "edited"].includes(d.decision)) { delete d.decision; delete d.at; }
+  setDecision(id, null, patch); view.editing.add(id); renderBody();
+}
+function toggleEdit(id) { view.editing.has(id) ? view.editing.delete(id) : view.editing.add(id); renderBody(); }
+function note(id, v) { setDecision(id, null, { note: v }); }
+function bulkApprove() {
+  const rows = filtered("1").filter(r => !isLocked(r) && !dec(r)?.decision);
+  if (!confirm(`Approve ${rows.length} Tier 1 lines exactly as proposed?\nEach keeps the partner's comment on record.`)) return;
+  for (const r of rows) setDecision(r.id, "approved");
+  toast(`${rows.length} lines approved`); renderBody();
+}
+// Spec, "Breaking ties by impact": give N cases each, largest orders first, until stock runs out.
+function fillByImpact(code, category) {
+  const n = +$("#fill-" + code).value;
+  if (!(n > 0)) return toast("Enter cases per order first");
+  const rows = S.triage.filter(r => r.item_code === code && r.category === category && !isLocked(r) && !dec(r)?.decision)
+    .sort((a, b) => (+a.impact_rank.split(" ")[0] || 999) - (+b.impact_rank.split(" ")[0] || 999));
+  let left = (+S.food[code]?.cases_available || 0) - (committed()[code] || 0), short = 0;
+  for (const r of rows) {
+    const give = Math.max(0, Math.min(n, left)); left -= give;
+    if (give < n) short++;
+    setDecision(r.id, null, { cases: String(give) });
+  }
+  toast(`Filled ${rows.length} requests by impact${short ? `, ${short} short` : ""}. Review, then approve each.`);
+  renderBody();
+}
+function resetAll() {
+  if (!confirm("Clear every decision saved on this computer?")) return;
+  saved = {}; localStorage.removeItem(STORE_KEY); render();
+}
+
+// ---------------------------------------------------------------- other views
+function renderFollowups() {
+  const held = S.triage.filter(r => dec(r)?.decision === "clarify");
+  const by = {};
+  for (const r of held) (by[r.partner_id] ||= []).push(r);
+  $("#main").innerHTML = `<div class="tierhelp"><b>Partner follow-ups</b>One call per partner covers every held request. Call these early: they are the only requests that need a reply before packing. Contact details are in your usual system.</div>` +
+    (held.length ? `<div class="cards">${Object.entries(by).sort().map(([p, rs]) => `<div class="card"><h3>${esc(p)} <span class="meta">${rs.length} question${rs.length > 1 ? "s" : ""}</span></h3>
+      ${rs.map(r => `<div style="margin-top:8px"><b class="code">${esc(r.order_no)}</b> <span class="meta">${esc(r.requested_date)}</span>
+        <div class="comment">“${esc(r.comment)}”</div><div class="meta">${esc(r.staff_decides)}</div>
+        ${dec(r).note ? `<div class="meta">Note: ${esc(dec(r).note)}</div>` : ""}
+        <div class="decision" style="margin-top:4px"><button class="small" onclick="reopen('${r.id}')">Answered: back to review</button></div></div>`).join("")}</div>`).join("")}</div>`
+    : `<div class="empty">No requests are held for clarification.</div>`);
+}
+function reopen(id) { setDecision(id, null); delete saved[id].decision; localStorage.setItem(STORE_KEY, JSON.stringify(saved)); const r = S.triage.find(x => x.id === id); toast(`${r.order_no} is back in Tier ${tierOf(r)}`); render(); }
+
+function renderStock() {
+  if (!Object.keys(S.food).length) { $("#main").innerHTML = `<div class="empty">Load the Available Food List to see stock.</div>`; return; }
+  const used = committed();
+  const asked = {};
+  for (const r of S.triage) if (!isLocked(r) && r.item_code && "12".includes(tierOf(r)) && /^(Add|Suggest)/.test(r.proposed_action)) asked[r.item_code] = (asked[r.item_code] || 0) + 1;
+  const codes = Object.keys(asked).sort((a, b) => asked[b] - asked[a]);
+  $("#main").innerHTML = `<div class="tierhelp"><b>Stock for requested items</b>Cases left are after open orders. The bar fills as you approve lines from comments (check 7).</div>
+    <div class="cards">${codes.map(c => { const f = S.food[c], a = +f.cases_available, u = used[c] || 0;
+      return `<div class="card"><h3>${esc(f.description)} <span class="code">${c}</span></h3>
+        <div class="meta">${asked[c]} requests on open orders · ${f.weight_per_case_lb} lb/case · ${f.storage}${f.limit_per_agency_cases ? " · limit " + f.limit_per_agency_cases : ""}${f.no_cost_to_partner === "yes" ? " · free" : " · $" + f.price_per_case + "/case"}</div>
+        <div class="meter"><span class="${u > a ? "over" : ""}" style="width:${Math.min(100, 100 * u / (a || 1))}%"></span></div>
+        <div><b>${u}</b> of ${a} cases approved · <b>${a - u}</b> left</div></div>`; }).join("")}</div>`;
+}
+
+function packingOrders() {
+  const ids = new Set(S.triage.filter(r => !isLocked(r)).map(r => r.order_no));
+  return [...ids].filter(o => S.triage.some(r => r.order_no === o && effects(r).add.length + effects(r).remove.length));
+}
+function renderPacking() {
+  if (!Object.keys(S.lines).length) { $("#main").innerHTML = `<div class="empty">Load the orders and order lines exports to build packing lists.</div>`; return; }
+  const orders = packingOrders().map(o => ({ o, req: S.orders[o]?.requested_date || S.triage.find(r => r.order_no === o).requested_date })).sort((a, b) => a.req.localeCompare(b.req) || a.o.localeCompare(b.o));
+  const dates = [...new Set(orders.map(x => x.req))];
+  if (!dates.includes(view.packDate)) view.packDate = dates[0] || "";
+  const shown = orders.filter(x => x.req === view.packDate);
+  $("#main").innerHTML = `<div class="tierhelp"><b>Regenerated packing lists</b>Only orders with an approved change are shown. The partner's original lines are kept; approved additions are marked, and approved removals are struck through. Lines held, rejected or still pending are not on the list.</div>
+    <div class="toolbar">Requested date <select onchange="view.packDate=this.value;renderPacking()">${dates.map(d => `<option ${d === view.packDate ? "selected" : ""}>${d}</option>`).join("")}</select>
+      <span class="meta">${shown.length} orders</span><span style="flex:1"></span><button class="primary" onclick="window.print()">Print packing lists</button></div>
+    ${shown.length ? shown.map(x => packHTML(x.o)).join("") : `<div class="empty">No approved changes yet. Approve lines in the tiers first.</div>`}`;
+}
+function packHTML(no) {
+  const o = S.orders[no] || {}, rows = S.triage.filter(r => r.order_no === no);
+  const removed = {}, added = [];
+  for (const r of rows) { const e = effects(r); e.remove.forEach(x => removed[x.code] = r); e.add.forEach(x => added.push({ ...x, r })); }
+  const base = S.lines[no] || [];
+  const desc = c => S.food[c]?.description || base.find(l => l.item_code === c)?.description || "";
+  const stor = c => S.food[c]?.storage || base.find(l => l.item_code === c)?.storage || "";
+  const sorted = (a) => a.sort((x, y) => (stor(x.item_code || x.code)).localeCompare(stor(y.item_code || y.code)));
+  return `<div class="pack"><h3>Packing list · ${esc(no)}</h3>
+    <div class="meta">${esc(o.partner_id || rows[0].partner_id)} · ${esc(o.delivery_or_pickup || "")} ${esc(o.requested_date || rows[0].requested_date)} · regenerated ${today()} after staff review</div>
+    <div class="comment" style="max-width:none;margin:8px 0">Partner comment: “${esc(rows[0].comment)}”</div>
+    <table><thead><tr><th></th><th>Item</th><th>Description</th><th>Storage</th><th>Cases</th><th>Note</th></tr></thead><tbody>
+    ${sorted([...base]).map(l => `<tr class="${removed[l.item_code] ? "removed" : ""}"><td><span class="box"></span></td><td><span class="code">${esc(l.item_code)}</span></td><td>${esc(l.description)}</td><td>${esc(l.storage)}</td><td>${esc(l.cases_ordered)}</td><td class="meta">${removed[l.item_code] ? "removed: staff approved partner's comment" : ""}</td></tr>`).join("")}
+    ${added.map(a => `<tr class="added"><td><span class="box"></span></td><td><span class="code">${esc(a.code)}</span></td><td>${esc(a.desc || desc(a.code))}</td><td>${esc(stor(a.code))}</td><td>${a.cases}</td><td class="meta">added from comment · approved</td></tr>`).join("")}
+    </tbody></table></div>`;
+}
+
+// ---------------------------------------------------------------- exports
+function exportDecisions() {
+  const rows = S.triage.map(r => { const d = dec(r) || {}, f = finalLine(r);
+    return { ...r, decision: d.decision || (isLocked(r) ? "already processed" : "pending"), final_item_code: f.code, final_cases: f.cases, staff_note: d.note || "", decided_at: d.at || "" }; });
+  const cols = ["order_no", "partner_id", "requested_date", "status", "comment", "tier", "category", "proposed_action", "item_code", "proposed_cases", "impact_rank", "approx_lbs_ordered", "decision", "final_item_code", "final_cases", "staff_note", "decided_at"];
+  download(`comment_review_decisions_${today()}.csv`, toCSV(rows, cols));
+}
+function exportChanges() {
+  const out = [];
+  for (const r of S.triage) {
+    if (isLocked(r)) continue;
+    const e = effects(r);
+    for (const x of e.remove) out.push({ order_no: r.order_no, partner_id: r.partner_id, requested_date: r.requested_date, change: "remove", item_code: x.code, description: S.food[x.code]?.description || "", cases: x.cases ?? "all", partner_comment: r.comment, approved_at: dec(r).at });
+    for (const x of e.add) out.push({ order_no: r.order_no, partner_id: r.partner_id, requested_date: r.requested_date, change: "add", item_code: x.code, description: x.desc || S.food[x.code]?.description || "", cases: x.cases, partner_comment: r.comment, approved_at: dec(r).at });
+  }
+  if (!out.length) return toast("No approved changes yet");
+  download(`approved_order_changes_${today()}.csv`, toCSV(out, ["order_no", "partner_id", "requested_date", "change", "item_code", "description", "cases", "partner_comment", "approved_at"]));
+}
+
+loadEmbedded();
+render();
+</script>
+</body>
+</html>
