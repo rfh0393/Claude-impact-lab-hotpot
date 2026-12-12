@@ -4,11 +4,11 @@ Dec 12, 2026 · Sarang Patel
 
 ## Summary
 
-Add an AI-assisted review step between order submission and printing the warehouse packing list, so freehand partner requests become approved order lines instead of getting lost. This is a workflow proposal, not a finalized implementation.
+A Claude skill, run by the facilitator, turns partner order comments into order changes in a SharePoint copy of the orders. That copy syncs back to Primarius and prints as a warehouse pick list. This is a workflow proposal, not a finalized implementation.
 
-**Problem.** Partners order by selecting listed items, and use a freehand comment for anything they cannot find, such as "I want chicken." Those comments often have no quantity and no exact inventory match. Today they sit outside the structured order, so they either need manual interpretation by staff or never reach the packing list that warehouse volunteers work from.
+**Problem.** Partners order in Primarius by selecting listed items, and type anything they cannot find into a comment box, such as "I want chicken." Comments often have no quantity and no exact match, so most never become order lines: only 35 of 112 item requests did.
 
-**Proposal in one line.** Claude reads each comment against the available-food inventory and proposes structured order lines; program staff approve, reject or clarify each one; the approved lines are included in the regenerated packing list.
+**Proposal.** The orders and the available-food list are exported from Primarius to SharePoint. A Claude skill connected to SharePoint sorts every comment request into four tiers, applies the clear ones (Tier 1) to a working copy of the orders, and makes the other changes when the facilitator asks. Once the facilitator approves, the working copy syncs back to Primarius, and each order prints as a pick list laid out for building pallets.
 
 ## How comments are handled today
 
@@ -27,73 +27,84 @@ Source: [p3\_orders.csv](https://github.com/Houston-Claude-Community/impact-labs
 
 ## Goals and non-goals
 
-The step succeeds if freehand requests reliably reach the warehouse as clear order lines, with a person making every final call.
+The step succeeds if comment requests reach the warehouse as correct order lines before processing, 48 hours out, with the facilitator signing off on every change.
 
 **Goals**
 
-- Turn each freehand comment into one or more proposed order lines, matched to available inventory.
-- Flag requests that are vague or unavailable, instead of guessing an item or quantity.
-- Keep program staff as the decision maker for every added line.
-- Produce a printable packing list that includes approved additions.
-- Add as few steps as possible to the staff workflow.
+- Turn each comment request into a proposed order line, matched to the available-food list.
+- Apply clear requests (Tier 1) without manual keying.
+- Let the facilitator make every other change, including call-in changes and cancels, by prompting Claude.
+- Sync the approved orders back to Primarius, so it stays the system of record.
+- Print a pick list per order that volunteers can pick from and build pallets with, in one pass.
+- Add no steps for partners and as few as possible for staff.
 
 **Non-goals**
 
-- Claude does not approve, submit or change orders on its own.
+- Claude never writes to Primarius directly; it edits only the SharePoint working file.
 - No change to how partners place orders or to the order form.
-- No replacement of the existing ordering system (Primarius) in this phase.
-- No automated communication with partners; clarifications go through staff.
+- No replacement of Primarius.
+- No automated messages to partners; follow-ups go through staff.
+- No partner contact details in the review.
 
 ## Terms and roles
 
 | Term or role | Meaning in this spec |
 | --- | --- |
-| Order | A partner's overall request for one pickup or delivery. |
-| Order line | One item within an order, with an item name and quantity. |
-| Freehand comment | Free text a partner adds for items they could not find in the list. |
-| Proposed line | An order line Claude suggests from a comment. Not on the packing list until approved. |
-| Request | A comment asking to add an item that is not on the order. |
-| Swap | A comment asking to replace an item on the order with a different one. |
-| Open question | A comment asking something or too unclear to act on; it needs a staff answer before any line exists. |
-| Partner | The agency submitting the order. |
-| Program staff (facilitator) | Exports orders, runs the review, and approves, rejects or clarifies proposed lines. |
-| Warehouse volunteers | Pick and pack from the printed packing list. |
-| Claude | Interprets comments and drafts proposed lines and the regenerated list. Makes no final decisions. |
+| Primarius | The ordering system partners use. The system of record for orders. |
+| Order | A partner's request for one pickup or delivery. |
+| Order line | One item on an order, with a quantity in cases. |
+| Comment request | One ask found in an order's comment box. A comment can hold several. |
+| Request, swap, open question | A comment that adds an item, replaces an item on the order, or needs a staff answer first. |
+| SharePoint export | The orders, order lines and available-food list copied out of Primarius, by the facilitator or a scheduled bot. |
+| Working file | Claude's editable copy of the orders in SharePoint. All changes land here first. |
+| Change log | One row per change Claude makes to the working file: what, why, from which comment or prompt. |
+| Sync back | Loading the approved working file into Primarius. |
+| Pick list | The printed sheet volunteers pick from, one per order. |
+| Claude skill | Claude with the triage rules loaded and a connection to SharePoint. |
+| Facilitator (program staff) | Runs the skill, prompts changes, takes call-ins, and approves the working file before sync. |
+| Warehouse volunteers | Pick from the pick list and build the pallets. |
 
-## Proposed workflow
+## System and data flow
 
-![Proposed workflow: 6 steps, 1 clarification loop](img/problem-3-workflow.png)
+![System and data flow: 5 lanes, 9 steps](img/problem-3-workflow.png)
 
-Claude drafts and regenerates; staff decide. Unclear requests loop through the partner before the line can be approved.
+Orders move from Primarius to SharePoint, where Claude and the facilitator change them, and back to Primarius only after the facilitator approves. The pick list prints from the approved orders.
 
-1. **Partner submits an order.** They select listed items and add a freehand comment for anything they cannot find.
-2. **Program staff export the order data** and give it to Claude with the available-food inventory.
-3. **Claude proposes structured additions,** matching each comment to inventory and flagging what needs clarification.
-4. **Program staff make the call** on each proposed line: approve, reject or clarify.
-5. **Claude regenerates the orders** with approved lines included, and the packing list is printed for warehouse volunteers.
+1. **Partners order in Primarius.** They select listed items and use the comment box for anything else.
+2. **Orders are exported to SharePoint.** The facilitator, or a scheduled bot, exports the orders, order lines and the available-food list.
+3. **Claude triages the comments.** It splits each comment into requests and sorts them through the seven checks into four tiers.
+4. **Claude applies Tier 1 to the working file.** Clear requests become order lines, each logged with the comment it came from.
+5. **The facilitator prompts the rest.** Tier 2 quantities, Tier 3 swaps and cancels, and changes partners call in. Claude makes each edit and logs it.
+6. **The facilitator approves, and the file syncs back.** The approved working file is loaded into Primarius.
+7. **Pick lists print.** One per order, grouped by pallet, for volunteers to pick and build pallets.
 
-## Claude review step
+## The Claude skill
 
-Claude turns each freehand comment into proposed order lines checked against inventory, and asks for clarification rather than assuming.
+The skill is Claude with the triage rules loaded and a SharePoint connection. It reads the export, writes only the working file and the change log, and never touches Primarius.
 
-**Inputs**
+**Reads from SharePoint**
 
-- Exported order data: each order, its listed order lines, its freehand comments, and each order's approximate pounds (used to break ties by impact). No partner contact details; Claude does not need them. SharePoint was mentioned as a possible drop location.
-- The current available-food inventory list.
+- Orders: one row per order, with status, requested date, the comment box and approximate pounds.
+- Order lines: the items and cases on each order, with storage (dry, refrigerated or frozen).
+- Available-food list: cases left after open orders, pounds per case, agency limits and cost to the partner.
+- No partner contact details; Claude does not need them.
 
-**Outputs, per order**
+**Writes to SharePoint**
 
-- The original order lines, unchanged.
-- A proposed line for each request found in a comment, with: the original comment text, the matched inventory item, a suggested quantity (or blank), and a short reason.
-- A flag on any request that needs clarification, with the question staff should resolve. For each question (Tier 4), a suggestion to call the partner so staff follow up quickly; Claude names the partner agency but shows no contact details, and staff look those up in their usual system.
+- **Working file:** the orders with Tier 1 lines applied and every prompted change made. Original lines are kept; added lines are marked as from a comment or a call.
+- **Review queue:** Tier 2 and Tier 3 requests with the proposed line, the original comment, the impact rank and what staff need to decide.
+- **Routing list:** Tier 4 delivery notes for the delivery sheet, and questions for the facilitator, each with a suggestion to call the partner agency.
+- **Change log:** one row per change, with the order, the line before and after, the rule or prompt behind it, and the time.
+- **Pick lists:** one per approved order, laid out as in the pick list section below.
 
 **Behavior rules**
 
-- Never invent an item that is not on the inventory list.
+- Never write to Primarius; changes reach it only through the approved sync.
+- Never invent an item that is not on the available-food list.
 - Never fill in a quantity the partner did not state; leave it for staff.
-- Never edit or drop the partner's original order lines. A swap is only a proposal; the original line stays until staff approve the swap.
-- Keep the original comment next to every proposed line, so staff can check the reading.
-- Never show partner contact details such as names, phone numbers or emails, to keep personal information out of the review.
+- Never drop a partner's original line. A swap or cancel stays a proposal until the facilitator approves it.
+- Keep the original comment, or the facilitator's prompt, beside every change.
+- Never show partner contact details such as names, phone numbers or emails.
 
 ## How each request is sorted
 
@@ -101,7 +112,7 @@ Every request is split and normalized (R1, R2), then goes through the same seven
 
 ![Request sorting: 7 checks, 4 tiers](img/problem-3-request-sorting.png)
 
-Check 5 is a conversion, not a gate: milk comes 4 gallons to a case, so 6 gallons becomes 2 cases (8 gallons). Nothing changes an order without staff approval, and each proposed line keeps the partner's original comment beside it so staff can check the reading.
+Check 5 is a conversion, not a gate: milk comes 4 gallons to a case, so 6 gallons becomes 2 cases (8 gallons). Tier 1 lines go straight into the working file; nothing reaches Primarius or the pick list until the facilitator approves the file.
 
 The tiers follow the review order of requests, then swaps, then open questions. Tiers 1 and 2 are requests, Tier 3 holds swaps and other changes to existing lines, and Tier 4 holds questions and delivery notes. Requests come first because they add lines without changing what the partner already chose.
 
@@ -128,7 +139,7 @@ Row-by-row output, with each request's pounds and impact rank: [`output/comment_
 
 ## Business rules
 
-The seven checks run on eleven rules: R1 to R10 come from the comment triage rules, and R11 adds the impact tie-break. Claude does the reading (R1, R2, R5) so new phrasings work; the gates (R4, R6, R7, R8, R11) stay fixed checks against the exports.
+The seven checks run on twelve rules: R1 to R10 come from the comment triage rules, R11 adds the impact tie-break, and R12 covers sync. Claude does the reading (R1, R2, R5) so new phrasings work; the gates (R4, R6, R7, R8, R11) stay fixed checks against the export.
 
 | # | Rule | What it does | Where in the flow |
 | --- | --- | --- | --- |
@@ -136,13 +147,14 @@ The seven checks run on eleven rules: R1 to R10 come from the comment triage rul
 | R2 | Normalize | Map Spanish and shorthand to one vocabulary: leche to milk, galones to gal, bxs to boxes. 23 milk requests are in Spanish. | Before check 1 |
 | R3 | Route non-order text first | Delivery instructions go to the delivery sheet; questions go to the facilitator. No order line. | Check 1 |
 | R4 | Check before changing | A swap, cancel or "no frozen" request becomes a proposal only if the line it refers to is on the order; otherwise it is flagged as a no-op. | Check 2 |
-| R5 | Match to one listed item | Match only to the Available Food List. One match: propose it. Several: rank candidates by impact (R11) for staff. None: not available. | Check 3 |
+| R5 | Match to one listed item | Match only to the available-food list. One match: propose it. Several: rank candidates by impact (R11) for staff. None: not available. | Check 3 |
 | R6 | Never guess a quantity | Use the number the partner wrote. None, or a need like "120 families": leave cases blank for staff. | Check 4 |
 | R7 | Convert to cases, round up | Milk is 4 x 1 gal a case, so 6 gal becomes 2 cases (8 gal). Show the conversion on the line. | Check 5 |
 | R8 | Inventory gates | The line must fit cases available and the agency limit, and be free to the partner; otherwise Tier 2 with the reason. | Check 6 |
-| R9 | Staff approve everything | Claude proposes; staff approve, edit, reject or clarify. | Every tier |
-| R10 | Keep the comment on every line | The original comment rides with each proposed line for a fast check and an audit trail. | Every tier |
+| R9 | Facilitator signs off | Claude applies Tier 1 and makes prompted changes in the working file; the facilitator approves the whole file before sync. | Before sync |
+| R10 | Keep the source on every change | The original comment, or the facilitator's prompt, rides with each change in the change log. | Every change |
 | R11 | Break ties by impact | When requests compete for scarce stock, or one request matches similar items, favor the one that feeds more people, using pounds as the proxy. | Checks 3 and 7 |
+| R12 | Write back only by sync | Claude never writes to Primarius. The approved working file is loaded in one sync, and orders changed in Primarius since the export are flagged, not overwritten. | Sync back |
 
 Full rule text and counts: [`comment-triage-rules.md`](comment-triage-rules.md).
 
@@ -188,45 +200,94 @@ Turkey requests ranked by impact (top and bottom of 20):
 - Equal pounds: the earlier-placed order goes first.
 - Ranking only compares requests for the same item or item group; it never changes what a partner asked for.
 
-## Staff review and approval
+## Facilitator prompts and sync back
 
-The facilitator decides on every proposed line before anything reaches the packing list, working through requests first, then swaps, then open questions.
+The facilitator works the review queue in tier order by prompting Claude in plain language, then approves the working file for sync. Tier 1 can be checked in one pass; Tier 2 needs one field; Tier 3 needs the existing line checked; Tier 4 is routed, not added to the order.
 
-| Action | Result |
-| --- | --- |
-| Approve | The line is added to the order as proposed. |
-| Edit and approve | Staff change the item or quantity, then add it. |
-| Reject | No line is added; the comment stays on record. |
-| Clarify | Staff follow up with the partner; the line is held until resolved. |
+| What comes up | Example prompt | What Claude does |
+| --- | --- | --- |
+| Check Tier 1 | "Show me the Tier 1 lines you added today." | Lists each added line beside its comment, for a quick scan. |
+| Tier 2: set a quantity | "Give SO900399 6 cases of turkey." | Adds the line, rechecks stock and impact rank, and logs it. |
+| Tier 3: approve a swap | "Approve the rice-to-pasta swap on SO900402." | Removes the 5 cases of rice, adds 5 cases of assorted pasta, and logs both. |
+| Tier 3: close no-ops | "Close the cancel-oats requests that have no oats line." | Marks them closed; no line changes. |
+| Call-in change | "P-044 called about SO900148: add 2 cases of eggs." | Makes the change, marks it as from a call, and logs it. |
+| Reject | "Don't add bread to SO900156." | Leaves the order as is; the comment stays in the log. |
+| Ready to sync | "Summarize every change by order, then mark the file approved." | Summarizes the change log and marks the working file approved for sync. |
 
-The tiers set the order of the review queue. Tier 1 can be approved in bulk on one screen, Tier 2 needs one field filled, Tier 3 needs a check of the existing line, and Tier 4 is routed instead of added to the order.
+**Sync back.** The approved working file is loaded into Primarius in one sync (R12). Before it loads, Claude compares each order with a fresh Primarius export: an order changed in Primarius since the first export, for example by a partner edit, is held back and listed for the facilitator, not overwritten.
 
-## Decisions for food bank staff
+**Timing.** Every change has to be synced before the warehouse processes orders, 48 hours before the requested date. Pick lists print only from synced orders.
 
-Five answers from staff in the room are needed before the rules are final.
+## Pick list for the warehouse
 
+Each synced order prints as one pick list, grouped by pallet and sorted heaviest case first, so volunteers pick each pallet in one pass with heavy cases on the bottom. This layout is a proposal to confirm with the warehouse.
+
+**Layout**
+
+- **Header:** order number, partner ID, requested date, pickup or delivery, and the time the partner chose. No contact details.
+- **One block per pallet:** dry first, then refrigerated, then frozen, so cold food leaves the cooler last.
+- **Within a block:** heaviest case first, with a tick box, item code, description, cases, pounds per case and line pounds.
+- **New lines marked:** lines added from a comment or a call say so, so volunteers know they are new.
+- **Totals:** pounds per pallet and per order, to check against the scale.
+- **Print order:** by requested date and time, the order trucks and pickups leave in.
+
+**Example: SO900143** (P-035, delivery Dec 7, 08:30). Comment: "Need 8 gallons of milk, 10 boxes produce." Today this order went out with milk added by hand and produce as a 1 box, 1 lb placeholder.
+
+Dry pallet: 4 lines, 536 lb
+
+| Done | Item | Description | Cases | lb per case | Line lb | Note |
+| --- | --- | --- | --- | --- | --- | --- |
+| ☐ | P1108 | ONIONS YELLOW 50# | 1 | 50 | 50 |  |
+| ☐ | V8005 | JUICE ASST | 8 | 34 | 272 |  |
+| ☐ | G7040 | CANNED VEG ASST | 8 | 24 | 192 |  |
+| ☐ | G7041 | TEFAP GREEN BEANS CAN | 1 | 22 | 22 |  |
+
+Refrigerated pallet: 7 lines, 1,706 lb
+
+| Done | Item | Description | Cases | lb per case | Line lb | Note |
+| --- | --- | --- | --- | --- | --- | --- |
+| ☐ | M5500 | PRODUCE MIXED PALLET | 1 | 900 | 900 | Full pallet; load as is |
+| ☐ | P1160 | CABBAGE | 2 | 50 | 100 |  |
+| ☐ | P1120 | APPLES ASST | 5 | 40 | 200 |  |
+| ☐ | D2001 | MILK 1 GAL ASST | 2 | 35 | 70 | From comment: 8 gal |
+| ☐ | M3000 | MIXED PRODUCE BOX | 10 | 30 | 300 | From comment: 10 boxes |
+| ☐ | B3010 | TORTILLAS ASST | 2 | 18 | 36 |  |
+| ☐ | P1171 | BERRIES ASST CLAMSHELL | 10 | 10 | 100 |  |
+
+Order total: 2,242 lb, of which 370 lb come from the comment. The listed lines alone match the order's 1,872 lb in the export.
+
+## Open decisions
+
+Printing is settled: pick lists print from synced orders. The rest needs answers before a pilot.
+
+**For food bank staff**
+
+- [ ] **Tier 1 without asking.** Is it fine for Claude to apply Tier 1 lines to the working file, with the facilitator checking them before sync?
 - [ ] **Milk rounding.** Is rounding 6 gallons up to 2 cases (8 gallons) right? That is what staff do now.
 - [ ] **Families to boxes.** How many produce boxes should "120 families" mean? A fixed number would move 13 requests into Tier 1.
 - [ ] **Paid items.** Can eggs, which cost the partner $7.25 a case, be added from a comment without asking the partner?
 - [ ] **Which pasta.** When a partner swaps out rice, does the free assorted pasta or the paid spaghetti replace it?
-- [ ] **Who runs it.** Who runs this review, given it has to finish before the warehouse processes orders 48 hours out?
-
-Also still open:
-
-- [ ] **Printing source.** Print from the existing Primarius workflow, or from the new regenerated output?
-- [ ] **Data handoff.** Is SharePoint the place for the exported orders and inventory list?
-- [ ] **Partner contacts.** Claude suggests a call for each open question but shows no contact details. Where do staff look up the partner's contact? What happens if there is no answer before packing?
-- [ ] **Open question lead time.** Open questions are reviewed last, but they are the only type that needs a reply from the partner. Should staff send those follow-ups as soon as Claude flags them, so the answer arrives before packing?
-- [ ] **Pounds as the impact proxy.** The export carries approximate pounds per order. Is the whole order the right measure, or only pounds in the same food group? One partner (P-068) asks for turkeys on three open orders: rank per order or per partner?
-- [ ] **Small partners.** Should every competing partner get at least one case before the largest orders are filled in full?
+- [ ] **Impact measure.** Whole order pounds or pounds in the same food group? Rank per order or per partner (P-068 asks for turkeys on three open orders)? Should every competing partner get at least one case first?
 - [ ] **Turkeys and freezers.** Should a turkey request check whether the partner wrote "no freezer space" on the same order?
 - [ ] **Cancel with no line.** When a partner cancels a line that is not on the order, do they need to hear back?
 
+**For the build**
+
+- [ ] **Who runs it, and when.** Which facilitator runs the skill each day, and when, so everything syncs 48 hours before the requested date?
+- [ ] **Export.** Facilitator or scheduled bot? How often, and in what file format and SharePoint folder?
+- [ ] **Sync back.** Does Primarius take an import file, does a bot enter the changes, or does someone key them? Who presses go?
+- [ ] **Edits after export.** When a partner changes an order in Primarius after the export, does the working file reload that order, or does the facilitator merge it by hand?
+- [ ] **Pick list locations.** Can the warehouse supply bin or aisle locations, so each block sorts by walking path as well as weight?
+- [ ] **Partner contacts.** Claude suggests a call for each open question but shows no contact details. Where do staff look up the partner's contact, and what happens if there is no answer before processing?
+- [ ] **Open question lead time.** Questions are reviewed last but are the only type that needs a partner reply. Should those calls go out as soon as Claude flags them?
+
 ## Next steps for a pilot
 
-The checks have run on two weeks of past orders; the next step is getting staff answers, then one live cycle.
+The triage rules have run on two weeks of real orders; next is wiring the skill to SharePoint and running one live cycle end to end.
 
-1. Done: sorted all 269 comment requests from Nov 30 to Dec 10 into tiers.
-2. Get the five staff decisions above and update the checks to match. Rerun check 7 at processing time, not only at submission: 62 listed lines were cut for "not enough on hand at processing" in this sample.
-3. Compare the proposed lines with what staff actually packed, with the facilitator.
-4. Pilot on one live order cycle, finishing before the 48-hour warehouse cutoff, with staff approval on every line.
+1. Done: sorted all 269 comment requests from Nov 30 to Dec 10 into tiers, with impact ranks.
+2. Get the staff decisions above and update the rules to match.
+3. Set up the export to a SharePoint folder and connect the Claude skill to it.
+4. Dry run: Claude builds the working file, change log and pick lists for one day's orders; nothing syncs. Compare with what the warehouse actually packed.
+5. Pilot one live cycle: facilitator prompts and approves, the file syncs to Primarius before the 48-hour cutoff, and volunteers pick from the new pick lists.
+6. Rerun check 7 at sync time, not only at export: 62 listed lines were cut for "not enough on hand at processing" in this sample.
