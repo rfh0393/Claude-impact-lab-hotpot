@@ -52,6 +52,9 @@ The step succeeds if freehand requests reliably reach the warehouse as clear ord
 | Order line | One item within an order, with an item name and quantity. |
 | Freehand comment | Free text a partner adds for items they could not find in the list. |
 | Proposed line | An order line Claude suggests from a comment. Not on the packing list until approved. |
+| Request | A comment asking to add an item that is not on the order. |
+| Swap | A comment asking to replace an item on the order with a different one. |
+| Open question | A comment asking something or too unclear to act on; it needs a staff answer before any line exists. |
 | Partner | The agency submitting the order. |
 | Program staff (facilitator) | Exports orders, runs the review, and approves, rejects or clarifies proposed lines. |
 | Warehouse volunteers | Pick and pack from the printed packing list. |
@@ -75,20 +78,20 @@ Claude turns each freehand comment into proposed order lines checked against inv
 
 **Inputs**
 
-- Exported order data: each order, its listed order lines, and its freehand comments. SharePoint was mentioned as a possible drop location.
+- Exported order data: each order, its listed order lines, its freehand comments, and the partner's contact details (contact name, phone and email). SharePoint was mentioned as a possible drop location.
 - The current available-food inventory list.
 
 **Outputs, per order**
 
 - The original order lines, unchanged.
 - A proposed line for each request found in a comment, with: the original comment text, the matched inventory item, a suggested quantity (or blank), and a short reason.
-- A flag on any request that needs clarification, with the question staff should resolve.
+- A flag on any request that needs clarification, with the question staff should resolve and the partner's contact name, phone and email, so staff can call right away.
 
 **Behavior rules**
 
 - Never invent an item that is not on the inventory list.
 - Never fill in a quantity the partner did not state; leave it for staff.
-- Never edit or drop the partner's original order lines.
+- Never edit or drop the partner's original order lines. A swap is only a proposal; the original line stays until staff approve the swap.
 - Keep the original comment next to every proposed line, so staff can check the reading.
 
 ## How each request is sorted
@@ -98,6 +101,8 @@ Every request goes through the same six checks in order, and the first one it fa
 ![Request sorting: 6 checks, 4 tiers](img/problem-3-request-sorting.png)
 
 Check 5 is a conversion, not a gate: milk comes 4 gallons to a case, so 6 gallons becomes 2 cases (8 gallons). Nothing changes an order without staff approval, and each proposed line keeps the partner's original comment beside it so staff can check the reading.
+
+The tiers follow the review order of requests, then swaps, then open questions. Tiers 1 and 2 are requests, Tier 3 holds swaps and other changes to existing lines, and Tier 4 holds questions and delivery notes. Requests come first because they add lines without changing what the partner already chose.
 
 | Tier | Category | Requests | Example comment |
 | --- | --- | --- | --- |
@@ -122,7 +127,7 @@ Row-by-row output: [`output/comment_triage.csv`](../output/comment_triage.csv). 
 
 ## Staff review and approval
 
-The facilitator decides on every proposed line before anything reaches the packing list.
+The facilitator decides on every proposed line before anything reaches the packing list, working through requests first, then swaps, then open questions.
 
 | Action | Result |
 | --- | --- |
@@ -143,10 +148,12 @@ Five answers from staff in the room are needed before the rules are final.
 - [ ] **Which pasta.** When a partner swaps out rice, does the free assorted pasta or the paid spaghetti replace it?
 - [ ] **Who runs it.** Who runs this review, given it has to finish before the warehouse processes orders 48 hours out?
 
-Also still open from the first draft:
+Also still open:
 
 - [ ] **Printing source.** Print from the existing Primarius workflow, or from the new regenerated output?
 - [ ] **Data handoff.** Is SharePoint the place for the exported orders and inventory list?
+- [ ] **Partner contacts.** Claude shows the partner's contact details with each open question, but does the order export include them, and are they kept current? What happens if there is no answer before packing?
+- [ ] **Open question lead time.** Open questions are reviewed last, but they are the only type that needs a reply from the partner. Should staff send those follow-ups as soon as Claude flags them, so the answer arrives before packing?
 
 ## Next steps for a pilot
 
