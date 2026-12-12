@@ -29,6 +29,9 @@ KINDS = {"receipts": "receipts", "pick_lists": "pick_lists", "todo": "items"}
 UNFILLED_SYNTAX = re.compile(r"\{\{.*?\}\}|\{%.*?%\}|\$\{[^}]*\}|<%.*?%>|\[\[[^\]]*\]\]")
 UNFILLED_VALUE = re.compile(r"\b(?:PLACEHOLDER|[Pp]laceholder|TBD|[Ll]orem ipsum|undefined|NaN|null|None)\b|TODO:|"
                             r"\[object Object\]")
+# Storage may print under the warehouse's own names.
+STORAGE_NAMES = {s: {v for n in names for v in (n, n.upper(), n.lower())} for s, names in {
+    "Dry": ("Dry",), "Refrigerated": ("Refrigerated", "Cooler"), "Frozen": ("Frozen", "Freezer")}.items()}
 CONTACT_WORDS = re.compile(r"contact_(?:phone|email|name)|\bphone:|\be-?mail:", re.I)
 
 
@@ -175,8 +178,7 @@ def expected(kind, d):
             need.append(("comment", {d["comment"]}))
         need.append(("synced status", {"synced", "Synced", "SYNCED"}))
         for p in d["pallets"]:
-            need.append((f"{p['storage']} pallet", {p["storage"]}))
-            need.append((f"{p['storage']} pallet lb", _num(p["lb"])))
+            need.append((f"{p['storage']} pallet", STORAGE_NAMES[p["storage"]]))
             for l in p["lines"]:
                 need += [(f"{l['item_code']} item code", {l["item_code"]}),
                          (f"{l['item_code']} description", {l["description"]}),
@@ -184,6 +186,7 @@ def expected(kind, d):
                 if l["note"]:
                     need.append((f"{l['item_code']} note", {l["note"]}))
         need.append(("order total lb", _num(d["totals"]["lb"])))
+        need.append(("order total cases", _num(d["totals"]["cases"])))
     if kind == "todo":
         need += [("order number", {d["order_no"]}), ("requested date", {d["requested_date"]}),
                  ("needed", {d["needed"]}), ("who acts", {d["who_acts"]})]

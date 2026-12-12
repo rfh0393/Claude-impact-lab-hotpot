@@ -28,6 +28,11 @@ def _sync_state(wf, no):
     return ("held", held) if held else ("not_checked", "")
 
 
+def _whole_pallet(wf, code):
+    """A case that is a whole pallet (packing "1 PALLET"): picked by forklift."""
+    return "PALLET" in wf.food.get(code, {}).get("packing", "").upper()
+
+
 def _order_header(wf, o):
     return dict(order_no=o["order_no"], partner_id=o["partner_id"],
                 delivery_or_pickup=o["delivery_or_pickup"].lower(),
@@ -195,6 +200,7 @@ def pick_list_data(wf, order_nos=None):
                     change = "changed"
                 rows.append(dict(done=False, item_code=l["item_code"], description=l["description"],
                                  cases=l["cases"], lb_per_case=per, line_lb=lb,
+                                 whole_pallet=_whole_pallet(wf, l["item_code"]),
                                  marker=(wf.change(l["changed_by"])["marker"] if change == "changed"
                                          else l["marker"]),
                                  change=change, note=note))
@@ -206,7 +212,8 @@ def pick_list_data(wf, order_nos=None):
                        approval=_approval(wf),
                        sync=dict(status="synced", checked_at=sync.get("at", "")),
                        pallets=pallets,
-                       totals=dict(lb=order_lb, from_comments_lb=comment_lb))
+                       totals=dict(cases=sum(l["cases"] for l in lines), lb=order_lb,
+                                   from_comments_lb=comment_lb))
     return out
 
 

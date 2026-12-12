@@ -62,10 +62,14 @@ redacted), `contact_redacted` (true when a phone or email was voided from it),
 `pallets[]` comes in print order: Dry, then Refrigerated, then Frozen. Each has
 `storage`, `line_count`, `lb` and `lines[]`, already sorted heaviest case first.
 Each line has `done` (always false: print an empty tick box), `item_code`,
-`description`, `cases`, `lb_per_case`, `line_lb`, `marker` (`partner` for the
-partner's own lines), `change` (null, `added` or `changed`) and `note` (empty
-for the partner's own unchanged lines). `totals` has `lb` and
-`from_comments_lb`. The list is already in requested date and time order.
+`description`, `cases`, `lb_per_case`, `line_lb`, `whole_pallet` (true when one
+case is a whole pallet, such as N9001 MIXED GOODS: a forklift pick), `marker`
+(`partner` for the partner's own lines), `change` (null, `added` or `changed`)
+and `note` (empty for the partner's own unchanged lines). `totals` has `cases`,
+`lb` and `from_comments_lb`. The list is already in requested date and time
+order. Storage may print under warehouse names (Refrigerated as Cooler, Frozen
+as Freezer). Stacking layers, pallet counts, driver and delivery window are not
+in the export, so they are not in the contract yet.
 
 ## To-do (`todo.json`)
 

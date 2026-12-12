@@ -34,6 +34,7 @@
        "cases": 1,
        "lb_per_case": 50,
        "line_lb": 50,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -45,6 +46,7 @@
        "cases": 6,
        "lb_per_case": 34,
        "line_lb": 204,
+       "whole_pallet": false,
        "marker": "call",
        "change": "changed",
        "note": "Changed from 8 cases"
@@ -56,6 +58,7 @@
        "cases": 8,
        "lb_per_case": 24,
        "line_lb": 192,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -67,6 +70,7 @@
        "cases": 1,
        "lb_per_case": 22,
        "line_lb": 22,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -85,6 +89,7 @@
        "cases": 1,
        "lb_per_case": 900,
        "line_lb": 900,
+       "whole_pallet": true,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -96,6 +101,7 @@
        "cases": 2,
        "lb_per_case": 50,
        "line_lb": 100,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -107,6 +113,7 @@
        "cases": 5,
        "lb_per_case": 40,
        "line_lb": 200,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -118,6 +125,7 @@
        "cases": 2,
        "lb_per_case": 35,
        "line_lb": 70,
+       "whole_pallet": false,
        "marker": "auto",
        "change": "added",
        "note": "From comment: Need 8 gallons of milk, 10 boxes produce"
@@ -129,6 +137,7 @@
        "cases": 10,
        "lb_per_case": 30,
        "line_lb": 300,
+       "whole_pallet": false,
        "marker": "auto",
        "change": "added",
        "note": "From comment: Need 8 gallons of milk, 10 boxes produce"
@@ -140,6 +149,7 @@
        "cases": 2,
        "lb_per_case": 18,
        "line_lb": 36,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -151,6 +161,7 @@
        "cases": 10,
        "lb_per_case": 10,
        "line_lb": 100,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -159,6 +170,7 @@
     }
    ],
    "totals": {
+    "cases": 48,
     "lb": 2174,
     "from_comments_lb": 370
    }
@@ -195,6 +207,7 @@
        "cases": 5,
        "lb_per_case": 50,
        "line_lb": 250,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -206,6 +219,7 @@
        "cases": 6,
        "lb_per_case": 40,
        "line_lb": 240,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -217,6 +231,7 @@
        "cases": 6,
        "lb_per_case": 30,
        "line_lb": 180,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -228,6 +243,7 @@
        "cases": 1,
        "lb_per_case": 27,
        "line_lb": 27,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -239,6 +255,7 @@
        "cases": 1,
        "lb_per_case": 25,
        "line_lb": 25,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -250,6 +267,7 @@
        "cases": 6,
        "lb_per_case": 20,
        "line_lb": 120,
+       "whole_pallet": false,
        "marker": "comment",
        "change": "added",
        "note": "From comment: No rice this time - pasta instead please"
@@ -261,6 +279,7 @@
        "cases": 3,
        "lb_per_case": 18,
        "line_lb": 54,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -272,6 +291,7 @@
        "cases": 8,
        "lb_per_case": 15,
        "line_lb": 120,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -290,6 +310,7 @@
        "cases": 1,
        "lb_per_case": 40,
        "line_lb": 40,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -301,6 +322,7 @@
        "cases": 10,
        "lb_per_case": 20,
        "line_lb": 200,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -312,6 +334,7 @@
        "cases": 1,
        "lb_per_case": 18,
        "line_lb": 18,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -323,6 +346,7 @@
        "cases": 1,
        "lb_per_case": 10,
        "line_lb": 10,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -341,6 +365,7 @@
        "cases": 4,
        "lb_per_case": 48,
        "line_lb": 192,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -352,6 +377,7 @@
        "cases": 1,
        "lb_per_case": 25,
        "line_lb": 25,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -360,6 +386,7 @@
     }
    ],
    "totals": {
+    "cases": 54,
     "lb": 1501,
     "from_comments_lb": 120
    }
@@ -396,6 +423,7 @@
        "cases": 8,
        "lb_per_case": 24,
        "line_lb": 192,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -407,6 +435,7 @@
        "cases": 6,
        "lb_per_case": 22,
        "line_lb": 132,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -418,6 +447,7 @@
        "cases": 5,
        "lb_per_case": 17,
        "line_lb": 85,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -429,6 +459,7 @@
        "cases": 4,
        "lb_per_case": 15,
        "line_lb": 60,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -440,6 +471,7 @@
        "cases": 1,
        "lb_per_case": 14,
        "line_lb": 14,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -458,6 +490,7 @@
        "cases": 6,
        "lb_per_case": 50,
        "line_lb": 300,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -469,6 +502,7 @@
        "cases": 2,
        "lb_per_case": 40,
        "line_lb": 80,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -480,6 +514,7 @@
        "cases": 1,
        "lb_per_case": 39,
        "line_lb": 39,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -498,6 +533,7 @@
        "cases": 2,
        "lb_per_case": 48,
        "line_lb": 96,
+       "whole_pallet": false,
        "marker": "partner",
        "change": null,
        "note": ""
@@ -506,6 +542,7 @@
     }
    ],
    "totals": {
+    "cases": 35,
     "lb": 998,
     "from_comments_lb": 0
    }

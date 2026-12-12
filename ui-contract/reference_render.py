@@ -73,7 +73,7 @@ def pick_list(d):
                      "<table><tr><th>Done</th><th>Mark</th><th>Item</th><th>Description</th>"
                      f"<th>Cases</th><th>lb per case</th><th>Line lb</th><th>Note</th></tr>{rows}</table>")
     t = d["totals"]
-    parts.append(f"<p>Order total: {n(t['lb'])} lb, of which {n(t['from_comments_lb'])} lb come from "
+    parts.append(f"<p>Order total: {n(t['cases'])} cases, {n(t['lb'])} lb, of which {n(t['from_comments_lb'])} lb come from "
                  "comments or calls.</p>")
     return f"<section>{''.join(parts)}</section>"
 
