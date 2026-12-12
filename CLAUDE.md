@@ -1,0 +1,54 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repo is
+
+A hackathon (Impact Lab, Dec 2026) submission for **Problem 3: AI-assisted order review** at a food bank. Partners order in Primarius and type anything they can't find into a free-text comment box; most of those requests never become order lines. This repo proposes a workflow where a Claude skill triages comments into tiers and edits a SharePoint working copy of the orders, which the facilitator approves before it syncs back to Primarius.
+
+It is mostly a spec plus one prototype script:
+
+- `docs/problem-3-spec.md`: the main workflow proposal (roles, SharePoint data flow, skill behavior rules, tie-breaking, pick list, open decisions).
+- `docs/comment-triage-rules.md`: business rules R1-R11, tier definitions, category counts from the sample data.
+- `tools/triage_comments.py`: keyword-rule prototype of the triage.
+- `output/comment_triage.csv`: committed output of the script on the sample data.
+- `docs/img/`: diagrams referenced by the spec.
+
+## Running the triage script
+
+Plain Python 3, standard library only, no tests or linter configured.
+
+```bash
+python3 tools/triage_comments.py path/to/impact-labs-december-2026/data output/comment_triage.csv
+```
+
+The input data is not in this repo. It comes from `Houston-Claude-Community/impact-labs-december-2026` on GitHub (`data/p3_orders.csv`, `data/p3_order_lines.csv`, `data/p3_available_food_list.csv`). After changing rules, rerun and diff `output/comment_triage.csv` to see the effect.
+
+## How the triage works
+
+`main()` loads the three CSVs, runs `detect()` on each order's comment, then `apply_impact()`, then sorts rows by tier, requested date, order number.
+
+- **Tiers** (`TIERS`): 1 direct to order line, 2 needs one staff input, 3 change to existing lines, 4 not an order line (route). Defined in the docs; the code and docs must agree.
+- **`norm()`** maps Spanish and shorthand (leche, galones, bxs, ...) to one vocabulary (rule R2) before any matching.
+- **`detect()`** checks in a fixed order: Tier 4 routing (delivery instructions, questions), Tier 3 changes (only proposed if the targeted line actually exists on the order, otherwise flagged as a no-op, R4), Tier 1 item + quantity, Tier 2 item without quantity. Anything unmatched is "Unrecognized".
+- **`stock_checks()`** is the R8 gate: cases available, agency limit, and no cost to partner. Failing any gate demotes a request from Tier 1 to Tier 2 with the reason in `staff_decides`.
+- **Unit conversion (R7)**: milk (D2001) is 4 x 1 gal per case; gallons are rounded up to whole cases.
+- **`load()`** drops order lines whose `line_result` starts with "added by warehouse" or "placeholder", because the script rebuilds what staff keyed from comments.
+- **`apply_impact()`** (R11): Tier 1/2 requests on open orders (Entered, Reviewed, Confirmed) competing for the same item are ranked by the order's `approx_lbs_ordered` (desc), then `placed_at`. Stated quantities are filled from `cases_available` in that order; a Tier 1 request left short drops to Tier 2.
+
+Item codes are hardcoded (`ITEM_WORDS`, `RICE`, `PASTA_DEFAULT`, `OATS`, `M3000` produce box, `F5001/F5010/F5012` protein) and tuned to the two-week sample.
+
+## Invariants from the spec
+
+Keep these when changing the script or the docs; they are the core design constraints:
+
+- Nothing changes an order automatically; every row is a proposal for staff (R9). Claude never writes to Primarius, only the SharePoint working file.
+- Never invent an item not on the available-food list (R5), and never guess a quantity the partner didn't state (R6).
+- Keep the original comment on every proposed line (R10).
+- Never surface partner contact details.
+
+The numbers quoted in the docs (237 commented orders, 269 requests, 87 Tier 1, etc.) come from the script's output. If you change detection logic, update the counts in both docs to match the new CSV.
+
+## Writing style
+
+Docs avoid em dashes; use colons, commas or parentheses instead.
