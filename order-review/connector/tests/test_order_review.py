@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 from order_review import tools  # noqa: E402
-from order_review.errors import ApprovalError, RuleViolation  # noqa: E402
+from order_review.errors import ApprovalError, OrderReviewError, RuleViolation  # noqa: E402
 from order_review.mcp_server import Connector, handle  # noqa: E402
 from order_review.redact import redact_export  # noqa: E402
 from order_review.workingfile import WorkingFile  # noqa: E402
@@ -339,6 +339,52 @@ class RedactTest(unittest.TestCase):
                 self.assertEqual(Path(d, "p3_orders.csv").read_text(),
                                  Path(d2, "p3_orders.csv").read_text())
 
+    def test_export_step_writes_a_manifest(self):
+        with tempfile.TemporaryDirectory() as d:
+            redact_export(FIXTURE, d)
+            m = json.loads(Path(d, "manifest.json").read_text())
+            self.assertIs(m["redacted"], True)
+            for name in ("p3_orders.csv", "p3_order_lines.csv", "p3_available_food_list.csv"):
+                self.assertEqual(len(m["files"][name]["sha256"]), 64)
+            self.assertNotIn("555", json.dumps(m))
+
+    def _m365_read(self, d):
+        """What Claude passes after reading the folder through Microsoft 365."""
+        files = {k: Path(d, n).read_text() for k, n in (
+            ("orders", "p3_orders.csv"), ("order_lines", "p3_order_lines.csv"),
+            ("food", "p3_available_food_list.csv"))}
+        return files, Path(d, "manifest.json").read_text()
+
+    def test_m365_files_match_the_folder_read(self):
+        with tempfile.TemporaryDirectory() as d:
+            redact_export(FIXTURE, d)
+            files, manifest = self._m365_read(d)
+            # line endings may change on the way through SharePoint
+            files["orders"] = files["orders"].replace("\n", "\r\n") + "\r\n"
+            ex = tools.read_export_files(files, manifest)
+            self.assertEqual(ex.voided_on_load, {"phone": 0, "email": 0})
+            self.assertEqual(tools.triage(ex), tools.triage(tools.read_export(d)))
+            self.assertEqual(ex.order("SO6")["contact_redacted"], "yes")
+
+    def test_m365_refuses_unredacted_or_altered_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            redact_export(FIXTURE, d)
+            files, manifest = self._m365_read(d)
+            with self.assertRaisesRegex(OrderReviewError, "redacted"):
+                tools.read_export_files(files, "{}")
+            with self.assertRaisesRegex(OrderReviewError, "redacted"):
+                tools.read_export_files(files, json.dumps(dict(json.loads(manifest), redacted=False)))
+            cut = dict(files, order_lines=files["order_lines"][:200])
+            with self.assertRaisesRegex(OrderReviewError, "does not match"):
+                tools.read_export_files(cut, manifest)
+            # a raw file dropped into the clean folder does not match the manifest
+            raw = dict(files, orders=(FIXTURE / "p3_orders.csv").read_text())
+            with self.assertRaisesRegex(OrderReviewError, "does not match"):
+                tools.read_export_files(raw, manifest)
+
+    def test_folder_read_reports_contacts_it_had_to_void(self):
+        self.assertEqual(tools.read_export(FIXTURE).voided_on_load, {"phone": 1, "email": 1})
+
     def test_change_source_keeps_the_cleaned_comment(self):
         wf = fresh_wf()
         cid = tools.propose_change(wf, "SO6", "add", "B3001", 1, "comment",
@@ -388,6 +434,28 @@ class McpTest(unittest.TestCase):
         out, err = self.call("pick_lists")
         self.assertFalse(err)
         self.assertEqual(out["count"], 1)
+
+    def test_session_over_mcp_with_m365_files(self):
+        clean = self.root / "clean"
+        redact_export(self.root / "export", clean)
+        files = {k: (clean / n).read_text() for k, n in (
+            ("orders", "p3_orders.csv"), ("order_lines", "p3_order_lines.csv"),
+            ("food", "p3_available_food_list.csv"))}
+        manifest = (clean / "manifest.json").read_text()
+        out, err = self.call("read_export", files=files, reset=True)
+        self.assertTrue(err)
+        self.assertIn("manifest", out)
+        out, err = self.call("read_export", files=files, manifest=manifest, reset=True)
+        self.assertFalse(err)
+        self.assertEqual(out["requests"], 8)
+        self.assertEqual(out["contacts_voided_on_load"], {"phone": 0, "email": 0})
+        self.call("apply_tier1")
+        self.call("acknowledge_auto")
+        sig, _ = self.call("request_signoff")
+        self.call("approve_working_file", token=sig["token"], confirmed_by="Dana")
+        out, err = self.call("build_sync_file", fresh_files=files, fresh_manifest=manifest)
+        self.assertFalse(err, out)
+        self.assertTrue((self.root / out["file"]).exists())
 
     def test_paths_outside_the_site_are_refused(self):
         out, err = self.call("read_export", export_dir="../../etc", reset=True)

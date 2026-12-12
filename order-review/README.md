@@ -9,6 +9,7 @@ the whole review happens in the conversation.
 order-review/
 ├── .claude-plugin/plugin.json
 ├── .mcp.json                      SharePoint connector, by URL
+├── SETUP-M365.md                  setup for program staff with the Microsoft 365 connector
 ├── skills/review-orders/
 │   ├── SKILL.md                   playbook: three phases, hard rules
 │   └── references/                rules.md, items.md, formats.md
@@ -38,14 +39,14 @@ so a misread prompt cannot get past them:
 | Check before changing (R4) | `remove` and `set_cases` need the line on the order. |
 | Inventory gates (R8) | Stock is a hard gate. Agency limit and partner cost can be proposed but need an `override_reason` to apply. |
 | Source on every change (R10) | Empty `source_text` is refused. |
-| No partner contact details | `redact.py` voids them at the SharePoint level, before any model sees the data: contact columns are dropped, phone numbers and emails in any text become `[phone removed]` / `[email removed]`, and a row whose text changed gets `contact_redacted: yes`. The export step can run it (`python3 -m order_review.redact <raw> <clean>`), and `read_export` always runs it again. |
+| No partner contact details | `redact.py` voids them at the SharePoint level, before any model sees the data: contact columns are dropped, phone numbers and emails in any text become `[phone removed]` / `[email removed]`, and a row whose text changed gets `contact_redacted: yes`. The export step can run it (`python3 -m order_review.redact <raw> <clean>`), and `read_export` always runs it again. In the Microsoft 365 setup the export step must run first, because that connector hands file text to the model; `read_export` refuses files without a matching redaction manifest. |
 | Claude never writes Primarius | There is no Primarius write path. `build_sync_file` writes an import file to the working folder for staff to load. |
 
 ## Tools
 
 | Tool | What it does |
 | --- | --- |
-| `read_export` | Read the export folder, triage every comment, start the working file |
+| `read_export` | Read the export (a folder, or the files and manifest read through Microsoft 365), triage every comment, start the working file |
 | `list_requests`, `show_order` | Look at requests and orders |
 | `apply_tier1` | Apply Tier 1 as `auto` lines |
 | `acknowledge_auto` | Batch acknowledgement (all, a list, or all except) |
@@ -77,7 +78,21 @@ python3 -m order_review.mcp_server --root ../../site --http 8765     # http://12
 `http://127.0.0.1:8765/mcp`. Then load the plugin in Claude Code with
 `claude --plugin-dir order-review` and run `/order-review:review-orders`.
 
-For a pilot, the connector runs as a remote MCP server behind the food bank's
-SharePoint (or is replaced by their Microsoft 365 connector plus these checks),
-and `ORDER_REVIEW_CONNECTOR_URL` points at it. That choice is an open decision
-in the spec.
+## Microsoft 365 setup (MCFB pilot)
+
+[`SETUP-M365.md`](SETUP-M365.md) is the initial setup for program staff:
+Claude reads the clean export through Claude's Microsoft 365 connector, and
+this connector keeps the working file and writes outputs to a OneDrive-synced
+copy of the SharePoint `Working` folder. It covers admin enablement, Entra
+consent, the SharePoint layout, the export and redaction step, staff sign-in
+and a boundary test.
+
+The Microsoft 365 connector returns file text straight to the model, so it
+cannot redact. Redaction therefore runs in the export step, raw exports sit
+where facilitators (and so Claude) cannot open them, and `read_export` with
+`files` refuses any file that does not match the `manifest.json` the
+redaction step wrote.
+
+For chat or Cowork, this connector runs as a remote MCP server instead, and
+`ORDER_REVIEW_CONNECTOR_URL` points at it. That choice is an open decision in
+the spec.

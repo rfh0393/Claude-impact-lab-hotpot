@@ -129,6 +129,8 @@ Phone numbers and emails are removed before a model ever touches the data, by a 
 
 In the prototype this is `order_review/redact.py` (`python3 -m order_review.redact <raw> <clean>`). On the two-week sample it voids nothing: no comment carries a phone number or email.
 
+**With Claude's Microsoft 365 connector.** That connector returns a file's text straight to the model and searches every site the signed-in user can open, so it cannot redact and cannot be pointed at one folder. Redaction then has to happen before the file is anywhere a facilitator can open: the raw export lands in a restricted SharePoint location only the export job can read, the export step writes the clean files plus a `manifest.json` (redacted, with a hash per file) to the Order Review site, Claude reads the manifest before the CSVs, and the connector refuses any file that does not match it. The SharePoint permissions are the safeguard, so the setup ends with a test that a facilitator's Claude cannot find a planted raw file. See [`order-review/SETUP-M365.md`](../order-review/SETUP-M365.md).
+
 **Why this shape**
 
 - **Runs where the facilitator already works.** Skills and connectors load in Claude chat, Cowork and Claude Code alike, so the facilitator can use the Claude app they have. Nothing to host.
@@ -362,7 +364,7 @@ Printing is settled: pick lists print from synced orders. The rest needs answers
 **For the build**
 
 - [ ] **Who runs it, and when.** Which facilitator runs the plugin each day, and when, so everything syncs 48 hours before the requested date?
-- [ ] **SharePoint connector.** Does the food bank already have a Microsoft 365 or SharePoint connector in Claude we can point the plugin at, or do we stand one up? Which SharePoint site and folder may it read and write?
+- [ ] **SharePoint connector.** Proposed: Claude's Microsoft 365 connector, read only, for reading the clean exports, with the plugin's own connector writing the working file and outputs to a synced Working folder ([`order-review/SETUP-M365.md`](../order-review/SETUP-M365.md)). To confirm with MCFB: their Claude plan and Entra admin, the Order Review site and a restricted location for raw exports that facilitators cannot open, and who owns the export and redaction job.
 - [ ] **Where facilitators run it.** Claude chat, Cowork or Claude Code? All three load the plugin; the choice decides who installs it and how.
 - [ ] **Export.** Facilitator or scheduled bot? How often, and in what file format and SharePoint folder?
 - [ ] **Sync back.** Does Primarius take an import file, does a bot enter the changes, or does someone key them? Who presses go?
