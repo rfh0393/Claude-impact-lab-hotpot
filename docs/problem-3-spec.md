@@ -37,6 +37,9 @@ The step succeeds if freehand requests reliably reach the warehouse as clear ord
 | Order line | One item within an order, with an item name and quantity. |
 | Freehand comment | Free text a partner adds for items they could not find in the list. |
 | Proposed line | An order line Claude suggests from a comment. Not on the packing list until approved. |
+| Request | A comment asking to add an item that is not on the order. |
+| Swap | A comment asking to replace an item on the order with a different one. |
+| Open question | A comment asking something or too unclear to act on; it needs a staff answer before any line exists. |
 | Partner | The agency submitting the order. |
 | Program staff (facilitator) | Exports orders, runs the review, and approves, rejects or clarifies proposed lines. |
 | Warehouse volunteers | Pick and pack from the printed packing list. |
@@ -69,7 +72,19 @@ Claude turns each freehand comment into proposed order lines checked against inv
 - A proposed line for each request found in a comment, with: the original comment text, the matched inventory item, a suggested quantity (or blank), and a short reason.
 - A flag on any request that needs clarification, with the question staff should resolve.
 
-**Proposed categories** (a working idea; the discussion did not settle an approval rule)
+**Comment types and priority**
+
+Claude sorts what it finds in each comment into three types and returns them in this order. Staff review them in the same order.
+
+| Priority | Type | Example | What Claude does |
+| --- | --- | --- | --- |
+| 1 | Request | "I want chicken" | Proposes a new line, using the categories below. |
+| 2 | Swap | "Instead of the green beans, can we get corn?" | Proposes replacing the named original line with a new item, showing both side by side. |
+| 3 | Open question | "Do you have anything gluten-free?" | Flags it with the question staff should answer; adds no line until it is resolved. |
+
+Why this order: requests are the most common type and add to the order without changing it, so clearing them first moves the most lines onto the packing list. Swaps come next because they change a line the partner already chose, so staff need to confirm the right line is replaced. Open questions come last because nothing can be added until staff get an answer.
+
+**Proposed categories for requests** (a working idea; the discussion did not settle an approval rule)
 
 | Category | Example | What Claude does |
 | --- | --- | --- |
@@ -83,12 +98,12 @@ Claude turns each freehand comment into proposed order lines checked against inv
 
 - Never invent an item that is not on the inventory list.
 - Never fill in a quantity the partner did not state; leave it for staff.
-- Never edit or drop the partner's original order lines.
+- Never edit or drop the partner's original order lines. A swap is only a proposal; the original line stays until staff approve the swap.
 - Keep the original comment next to every proposed line, so staff can check the reading.
 
 ## Staff review and approval
 
-The facilitator decides on every proposed line before anything reaches the packing list.
+The facilitator decides on every proposed line before anything reaches the packing list, working through requests first, then swaps, then open questions.
 
 | Action | Result |
 | --- | --- |
@@ -108,6 +123,7 @@ Three decisions block a pilot: where printing happens, what the approval rule is
 - [ ] **Staff effort.** How do we avoid adding steps? Options to explore: automate the export, or fold review into a step staff already do.
 - [ ] **Data handoff.** Is SharePoint the place for the exported orders and inventory list? Who owns keeping the inventory current?
 - [ ] **Clarification loop.** How does staff reach a partner for a held line, and what happens if there is no answer before packing?
+- [ ] **Open question lead time.** Open questions are reviewed last, but they are the only type that needs a reply from the partner. Should staff send those follow-ups as soon as Claude flags them, so the answer arrives before packing?
 - [ ] **Timing.** How long before packing does the review need to finish?
 
 ## Next steps for a pilot
