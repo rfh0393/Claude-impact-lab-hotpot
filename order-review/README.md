@@ -13,6 +13,9 @@ order-review/
 ├── skills/review-orders/
 │   ├── SKILL.md                   playbook: three phases, hard rules
 │   └── references/                rules.md, items.md, formats.md
+├── skills/stack-pallets/
+│   ├── SKILL.md                   pick list walk order and pallet stacking
+│   └── references/                layers.md: every item's zone and layer
 └── connector/                     prototype of the connector (not shipped in the plugin zip)
     ├── order_review/
     │   ├── triage.py              keyword triage, R1 to R8 and R11
