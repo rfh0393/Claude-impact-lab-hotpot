@@ -23,7 +23,7 @@ Only 35 of 112 item requests in comments became correct order lines, and all 35 
 
 Change requests often point at nothing: 15 of the 16 "cancel the oats" comments are on orders with no oats line.
 
-Source: the Impact Lab order exports (orders, order lines, available food list), Nov 30 to Dec 10. 237 of 325 orders have a comment, which split into 269 separate requests.
+Source: [p3\_orders.csv](https://github.com/Houston-Claude-Community/impact-labs-december-2026/blob/main/data/p3_orders.csv), p3\_order\_lines.csv and p3\_available\_food\_list.csv in the [Impact Lab data](https://github.com/Houston-Claude-Community/impact-labs-december-2026/tree/main/data), orders placed Nov 30 to Dec 10, status as of Dec 11. 237 of 325 orders have a comment, which split into 269 separate requests.
 
 ## Goals and non-goals
 
@@ -78,7 +78,7 @@ Claude turns each freehand comment into proposed order lines checked against inv
 
 **Inputs**
 
-- Exported order data: each order, its listed order lines, its freehand comments, and the pounds on each order line (used to break ties by impact). No partner contact details; Claude does not need them. SharePoint was mentioned as a possible drop location.
+- Exported order data: each order, its listed order lines, its freehand comments, and each order's approximate pounds (used to break ties by impact). No partner contact details; Claude does not need them. SharePoint was mentioned as a possible drop location.
 - The current available-food inventory list.
 
 **Outputs, per order**
@@ -124,7 +124,7 @@ The tiers follow the review order of requests, then swaps, then open questions. 
 | 4 | Delivery: time window | 9 | "Volunteers leave at noon, before 11" |
 | 4 | Storage note, no conflict | 4 | "Freezer is full this week" |
 
-Row-by-row output: [`output/comment_triage.csv`](../output/comment_triage.csv).
+Row-by-row output, with each request's pounds and impact rank: [`output/comment_triage.csv`](../output/comment_triage.csv).
 
 ## Business rules
 
@@ -150,20 +150,36 @@ Full rule text and counts: [`comment-triage-rules.md`](comment-triage-rules.md).
 
 When two requests are otherwise equal, fill the one that feeds more people first. The exports don't record people fed, so pounds ordered stands in for it.
 
-**Proxy.** Impact = the total pounds on the partner's order (its listed lines). A partner that orders more pounds is serving more people.
+**Proxy.** Impact = the order's approximate pounds (\`approx\_lbs\_ordered\` in the orders export, 149 to 11,554 lb, median 1,090). A partner that orders more pounds is serving more people.
 
 | Tie | When it happens | Rule (R11) |
 | --- | --- | --- |
 | Competing requests for scarce stock | More cases are requested than are available, for example 21 turkey requests | Check 7: rank the competing requests by pounds ordered, largest first, and fill each in full until stock runs out. A request left short goes to Tier 2 with what is left. |
 | Similar items for one request | One comment matches several listed items, for example "protein" fits three frozen proteins | Check 3: list the candidates that pass R8 by pounds per case, largest first, so staff see the most food per case at the top. Staff still pick. |
 
-**Example (made-up numbers).** 4 turkey cases are left and three partners ask in comments:
+**On today's stock, every stated quantity fits.** `cases_available` is cases left after open orders, and comment requests on open orders ask for less than that:
 
-| Partner | Pounds on order | Cases asked | Proposed |
+| Item | Requests on open orders | Cases asked | Cases left |
 | --- | --- | --- | --- |
-| A | 2,400 lb | 2 | 2 |
-| B | 1,100 lb | 2 | 2 |
-| C | 600 lb | 1 | 0, Tier 2 shortfall |
+| Milk 1 gal | 45 | 90 | 204 |
+| Mixed produce box | 39 | 210 (12 more sized by families) | 295 |
+| Turkey, frozen | 20 | not stated | 122 |
+| Bread | 14 | not stated | 266 |
+| Eggs 15 dz | 15 | not stated | 83 |
+| Diapers | 14 | not stated | 79 |
+| Protein, frozen | 11 | not stated | 177 |
+
+Ties come from the quantities staff set in Tier 2. At 8 turkey cases each, 122 cases fill the 15 largest orders in full, the 16th (536 lb) gets 2, and the 4 smallest get none; at 6 each, all 20 fit. The ranking is already computed for all 158 requests on open orders, so staff see it while they set quantities.
+
+Turkey requests ranked by impact (top and bottom of 20):
+
+| Rank | Order | Pounds on order | Comment |
+| --- | --- | --- | --- |
+| 1 | SO900399 | 4,058 lb | "Turkeys? Holiday distribution coming" |
+| 2 | SO900286 | 3,371 lb | "Any turkeys left for our holiday distribution" |
+| 3 | SO900732 | 3,099 lb | "Any turkeys left for holiday distribution?" |
+| 19 | SO900773 | 286 lb | "Any turkeys left for holiday distribution?" |
+| 20 | SO900640 | 240 lb | "Turkeys left?" |
 
 **Guardrails**
 
@@ -201,7 +217,7 @@ Also still open:
 - [ ] **Data handoff.** Is SharePoint the place for the exported orders and inventory list?
 - [ ] **Partner contacts.** Claude suggests a call for each open question but shows no contact details. Where do staff look up the partner's contact? What happens if there is no answer before packing?
 - [ ] **Open question lead time.** Open questions are reviewed last, but they are the only type that needs a reply from the partner. Should staff send those follow-ups as soon as Claude flags them, so the answer arrives before packing?
-- [ ] **Pounds as the impact proxy.** Does the export carry pounds per order line? Should impact use the whole order's pounds, or only pounds in the same food group?
+- [ ] **Pounds as the impact proxy.** The export carries approximate pounds per order. Is the whole order the right measure, or only pounds in the same food group? One partner (P-068) asks for turkeys on three open orders: rank per order or per partner?
 - [ ] **Small partners.** Should every competing partner get at least one case before the largest orders are filled in full?
 - [ ] **Turkeys and freezers.** Should a turkey request check whether the partner wrote "no freezer space" on the same order?
 - [ ] **Cancel with no line.** When a partner cancels a line that is not on the order, do they need to hear back?
@@ -211,6 +227,6 @@ Also still open:
 The checks have run on two weeks of past orders; the next step is getting staff answers, then one live cycle.
 
 1. Done: sorted all 269 comment requests from Nov 30 to Dec 10 into tiers.
-2. Get the five staff decisions above and update the checks to match. Confirm the export carries pounds per order line, then run check 7 on the sample to see how often stock runs short.
+2. Get the five staff decisions above and update the checks to match. Rerun check 7 at processing time, not only at submission: 62 listed lines were cut for "not enough on hand at processing" in this sample.
 3. Compare the proposed lines with what staff actually packed, with the facilitator.
 4. Pilot on one live order cycle, finishing before the 48-hour warehouse cutoff, with staff approval on every line.

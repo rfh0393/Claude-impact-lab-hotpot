@@ -208,6 +208,45 @@ def detect(comment, order, lines, food, prior_orders):
     return found
 
 
+OPEN = {"Entered", "Reviewed", "Confirmed"}  # not yet picked or released
+
+
+def apply_impact(rows, orders, food):
+    """R11 and check 7: break ties by impact (people fed, proxy: order pounds).
+
+    Requests on open orders that would add the same item compete for its
+    stock. Rank them by the order's approx_lbs_ordered, largest first (equal
+    pounds: earlier order first). Requests with a stated quantity are filled
+    in that order from cases_available ("cases left after open orders"); one
+    left short drops to Tier 2 with what is left. Nothing is decided here:
+    the rank and pounds ride on the row so staff can see why.
+    """
+    for r in rows:
+        r["approx_lbs_ordered"] = orders[r["order_no"]]["approx_lbs_ordered"]
+        r["impact_rank"] = ""
+    groups = defaultdict(list)
+    for r in rows:
+        if r["item_code"] in food and r["tier"][0] in "12" and r["status"] in OPEN:
+            groups[r["item_code"]].append(r)
+    for code, group in groups.items():
+        group.sort(key=lambda r: (-int(r["approx_lbs_ordered"] or 0),
+                                  orders[r["order_no"]]["placed_at"]))
+        left = int(food[code]["cases_available"] or 0)
+        for i, r in enumerate(group, 1):
+            r["impact_rank"] = f"{i} of {len(group)}"
+            if not r["proposed_cases"]:
+                continue
+            want = int(r["proposed_cases"])
+            give = min(want, max(left, 0))
+            left -= give
+            if give < want and r["tier"][0] == "1":
+                r["tier"] = TIERS[2]
+                r["category"] = "Item + quantity, short after higher-impact requests"
+                r["proposed_cases"] = str(give)
+                r["staff_decides"] = (f"Only {give} of {want} cases left after larger orders; "
+                                      "approve the partial, or move stock")
+
+
 def main(data_dir, out_csv):
     orders, lines, food = load(data_dir)
     by_partner = defaultdict(list)
@@ -227,6 +266,7 @@ def main(data_dir, out_csv):
             rows.append(dict(order_no=o["order_no"], partner_id=o["partner_id"],
                              requested_date=o["requested_date"], status=o["status"],
                              comment=c, **f))
+    apply_impact(rows, {o["order_no"]: o for o in orders}, food)
     rows.sort(key=lambda r: (r["tier"], r["requested_date"], r["order_no"]))
     with open(out_csv, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
