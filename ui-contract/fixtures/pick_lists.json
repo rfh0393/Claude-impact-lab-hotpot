@@ -1,0 +1,889 @@
+{
+ "schema_version": "1",
+ "kind": "pick_lists",
+ "pick_lists": [
+  {
+   "schema_version": "1",
+   "kind": "pick_list",
+   "order_no": "SO900143",
+   "partner_id": "P-035",
+   "delivery_or_pickup": "delivery",
+   "requested_date": "2026-12-07",
+   "time": "08:30",
+   "window": "07:00-09:00",
+   "driver": "Driver D",
+   "comment": "Need 8 gallons of milk, 10 boxes produce",
+   "contact_redacted": false,
+   "approval": {
+    "status": "approved",
+    "approved_by": "Dana",
+    "approved_at": "2026-12-12T15:00:00+00:00"
+   },
+   "sync": {
+    "status": "synced",
+    "checked_at": "2026-12-12T15:00:00+00:00"
+   },
+   "pallets": [
+    {
+     "zone": "Dry",
+     "pallet_count": 2,
+     "pallet_count_source": "delivery_sheet",
+     "line_count": 4,
+     "cases": 16,
+     "lb": 468,
+     "lines": [
+      {
+       "done": false,
+       "item_code": "P1108",
+       "description": "ONIONS YELLOW 50#",
+       "cases": 1,
+       "lb_per_case": 50,
+       "line_lb": 50,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "V8005",
+       "description": "JUICE ASST",
+       "cases": 6,
+       "lb_per_case": 34,
+       "line_lb": 204,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "call",
+       "change": "changed",
+       "note": "Changed from 8 cases"
+      },
+      {
+       "done": false,
+       "item_code": "G7040",
+       "description": "CANNED VEG ASST",
+       "cases": 8,
+       "lb_per_case": 24,
+       "line_lb": 192,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "G7041",
+       "description": "TEFAP GREEN BEANS CAN",
+       "cases": 1,
+       "lb_per_case": 22,
+       "line_lb": 22,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "zone": "Refrigerated",
+     "pallet_count": 3,
+     "pallet_count_source": "delivery_sheet",
+     "line_count": 6,
+     "cases": 31,
+     "lb": 806,
+     "lines": [
+      {
+       "done": false,
+       "item_code": "P1160",
+       "description": "CABBAGE",
+       "cases": 2,
+       "lb_per_case": 50,
+       "line_lb": 100,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "D2001",
+       "description": "MILK 1 GAL ASST",
+       "cases": 2,
+       "lb_per_case": 35,
+       "line_lb": 70,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "auto",
+       "change": "added",
+       "note": "From comment: Need 8 gallons of milk, 10 boxes produce"
+      },
+      {
+       "done": false,
+       "item_code": "P1120",
+       "description": "APPLES ASST",
+       "cases": 5,
+       "lb_per_case": 40,
+       "line_lb": 200,
+       "whole_pallet": false,
+       "layer": "middle",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "M3000",
+       "description": "MIXED PRODUCE BOX",
+       "cases": 10,
+       "lb_per_case": 30,
+       "line_lb": 300,
+       "whole_pallet": false,
+       "layer": "middle",
+       "marker": "auto",
+       "change": "added",
+       "note": "From comment: Need 8 gallons of milk, 10 boxes produce"
+      },
+      {
+       "done": false,
+       "item_code": "B3010",
+       "description": "TORTILLAS ASST",
+       "cases": 2,
+       "lb_per_case": 18,
+       "line_lb": 36,
+       "whole_pallet": false,
+       "layer": "top",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "P1171",
+       "description": "BERRIES ASST CLAMSHELL",
+       "cases": 10,
+       "lb_per_case": 10,
+       "line_lb": 100,
+       "whole_pallet": false,
+       "layer": "top",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "zone": "Forklift",
+     "pallet_count": 1,
+     "pallet_count_source": "whole_pallets",
+     "line_count": 1,
+     "cases": 1,
+     "lb": 900,
+     "lines": [
+      {
+       "done": false,
+       "item_code": "M5500",
+       "description": "PRODUCE MIXED PALLET",
+       "cases": 1,
+       "lb_per_case": 900,
+       "line_lb": 900,
+       "whole_pallet": true,
+       "layer": null,
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      }
+     ]
+    }
+   ],
+   "totals": {
+    "cases": 48,
+    "lb": 2174,
+    "from_comments_lb": 370
+   }
+  },
+  {
+   "schema_version": "1",
+   "kind": "pick_list",
+   "order_no": "SO900261",
+   "partner_id": "P-054",
+   "delivery_or_pickup": "pickup",
+   "requested_date": "2026-12-04",
+   "time": "08:30",
+   "window": "",
+   "driver": "",
+   "comment": "No rice this time - pasta instead please",
+   "contact_redacted": false,
+   "approval": {
+    "status": "approved",
+    "approved_by": "Dana",
+    "approved_at": "2026-12-12T15:00:00+00:00"
+   },
+   "sync": {
+    "status": "synced",
+    "checked_at": "2026-12-12T15:00:00+00:00"
+   },
+   "pallets": [
+    {
+     "zone": "Dry",
+     "pallet_count": 1,
+     "pallet_count_source": "estimate",
+     "line_count": 8,
+     "cases": 36,
+     "lb": 1016,
+     "lines": [
+      {
+       "done": false,
+       "item_code": "P1104",
+       "description": "POTATOES RUSSET 50#",
+       "cases": 5,
+       "lb_per_case": 50,
+       "line_lb": 250,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "P1185",
+       "description": "SWEET POTATOES",
+       "cases": 6,
+       "lb_per_case": 40,
+       "line_lb": 240,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "V8001",
+       "description": "WATER 24PK",
+       "cases": 1,
+       "lb_per_case": 27,
+       "line_lb": 27,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "G7011",
+       "description": "PASTA ASST",
+       "cases": 6,
+       "lb_per_case": 20,
+       "line_lb": 120,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "comment",
+       "change": "added",
+       "note": "From comment: No rice this time - pasta instead please"
+      },
+      {
+       "done": false,
+       "item_code": "G7055",
+       "description": "TUNA CAN 5 OZ",
+       "cases": 8,
+       "lb_per_case": 15,
+       "line_lb": 120,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "G7061",
+       "description": "FOOD DRIVE ASST",
+       "cases": 6,
+       "lb_per_case": 30,
+       "line_lb": 180,
+       "whole_pallet": false,
+       "layer": "middle",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "N9010",
+       "description": "HYGIENE ASST",
+       "cases": 3,
+       "lb_per_case": 18,
+       "line_lb": 54,
+       "whole_pallet": false,
+       "layer": "middle",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "B3001",
+       "description": "BREAD ASST",
+       "cases": 1,
+       "lb_per_case": 25,
+       "line_lb": 25,
+       "whole_pallet": false,
+       "layer": "top",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "zone": "Refrigerated",
+     "pallet_count": 1,
+     "pallet_count_source": "estimate",
+     "line_count": 4,
+     "cases": 13,
+     "lb": 268,
+     "lines": [
+      {
+       "done": false,
+       "item_code": "P1131",
+       "description": "ORANGES 88CT",
+       "cases": 1,
+       "lb_per_case": 40,
+       "line_lb": 40,
+       "whole_pallet": false,
+       "layer": "middle",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "L4001",
+       "description": "DELI MEALS ASST",
+       "cases": 10,
+       "lb_per_case": 20,
+       "line_lb": 200,
+       "whole_pallet": false,
+       "layer": "top",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "B3010",
+       "description": "TORTILLAS ASST",
+       "cases": 1,
+       "lb_per_case": 18,
+       "line_lb": 18,
+       "whole_pallet": false,
+       "layer": "top",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "P1171",
+       "description": "BERRIES ASST CLAMSHELL",
+       "cases": 1,
+       "lb_per_case": 10,
+       "line_lb": 10,
+       "whole_pallet": false,
+       "layer": "top",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "zone": "Frozen",
+     "pallet_count": 1,
+     "pallet_count_source": "estimate",
+     "line_count": 2,
+     "cases": 5,
+     "lb": 217,
+     "lines": [
+      {
+       "done": false,
+       "item_code": "F5020",
+       "description": "TURKEY WHOLE FRZ",
+       "cases": 4,
+       "lb_per_case": 48,
+       "line_lb": 192,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "Z6001",
+       "description": "FROZEN MEALS ASST",
+       "cases": 1,
+       "lb_per_case": 25,
+       "line_lb": 25,
+       "whole_pallet": false,
+       "layer": "middle",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      }
+     ]
+    }
+   ],
+   "totals": {
+    "cases": 54,
+    "lb": 1501,
+    "from_comments_lb": 120
+   }
+  },
+  {
+   "schema_version": "1",
+   "kind": "pick_list",
+   "order_no": "SO900659",
+   "partner_id": "P-088",
+   "delivery_or_pickup": "delivery",
+   "requested_date": "2026-12-14",
+   "time": "08:00",
+   "window": "",
+   "driver": "",
+   "comment": "Cancel oats line",
+   "contact_redacted": false,
+   "approval": {
+    "status": "approved",
+    "approved_by": "Dana",
+    "approved_at": "2026-12-12T15:00:00+00:00"
+   },
+   "sync": {
+    "status": "synced",
+    "checked_at": "2026-12-12T15:00:00+00:00"
+   },
+   "pallets": [
+    {
+     "zone": "Dry",
+     "pallet_count": 1,
+     "pallet_count_source": "estimate",
+     "line_count": 5,
+     "cases": 24,
+     "lb": 483,
+     "lines": [
+      {
+       "done": false,
+       "item_code": "G7001",
+       "description": "RICE LONG GRAIN 2#",
+       "cases": 8,
+       "lb_per_case": 24,
+       "line_lb": 192,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "G7050",
+       "description": "SOUP ASST CAN",
+       "cases": 5,
+       "lb_per_case": 17,
+       "line_lb": 85,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "G7055",
+       "description": "TUNA CAN 5 OZ",
+       "cases": 4,
+       "lb_per_case": 15,
+       "line_lb": 60,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "N9005",
+       "description": "DIAPERS ASST",
+       "cases": 6,
+       "lb_per_case": 22,
+       "line_lb": 132,
+       "whole_pallet": false,
+       "layer": "middle",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "G7030",
+       "description": "CEREAL ASST",
+       "cases": 1,
+       "lb_per_case": 14,
+       "line_lb": 14,
+       "whole_pallet": false,
+       "layer": "middle",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "zone": "Refrigerated",
+     "pallet_count": 1,
+     "pallet_count_source": "estimate",
+     "line_count": 3,
+     "cases": 9,
+     "lb": 419,
+     "lines": [
+      {
+       "done": false,
+       "item_code": "P1160",
+       "description": "CABBAGE",
+       "cases": 6,
+       "lb_per_case": 50,
+       "line_lb": 300,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "D2002",
+       "description": "MILK 1/2 GAL",
+       "cases": 1,
+       "lb_per_case": 39,
+       "line_lb": 39,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "P1131",
+       "description": "ORANGES 88CT",
+       "cases": 2,
+       "lb_per_case": 40,
+       "line_lb": 80,
+       "whole_pallet": false,
+       "layer": "middle",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "zone": "Frozen",
+     "pallet_count": 1,
+     "pallet_count_source": "estimate",
+     "line_count": 1,
+     "cases": 2,
+     "lb": 96,
+     "lines": [
+      {
+       "done": false,
+       "item_code": "F5020",
+       "description": "TURKEY WHOLE FRZ",
+       "cases": 2,
+       "lb_per_case": 48,
+       "line_lb": 96,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      }
+     ]
+    }
+   ],
+   "totals": {
+    "cases": 35,
+    "lb": 998,
+    "from_comments_lb": 0
+   }
+  },
+  {
+   "schema_version": "1",
+   "kind": "pick_list",
+   "order_no": "SO900399",
+   "partner_id": "P-013",
+   "delivery_or_pickup": "delivery",
+   "requested_date": "2026-12-09",
+   "time": "08:30",
+   "window": "08:00-10:00",
+   "driver": "Driver C",
+   "comment": "Turkeys? Holiday distribution coming",
+   "contact_redacted": false,
+   "approval": {
+    "status": "approved",
+    "approved_by": "Dana",
+    "approved_at": "2026-12-12T15:00:00+00:00"
+   },
+   "sync": {
+    "status": "synced",
+    "checked_at": "2026-12-12T15:00:00+00:00"
+   },
+   "pallets": [
+    {
+     "zone": "Dry",
+     "pallet_count": 1,
+     "pallet_count_source": "delivery_sheet",
+     "line_count": 7,
+     "cases": 21,
+     "lb": 416,
+     "lines": [
+      {
+       "done": false,
+       "item_code": "G7035",
+       "description": "OATS QUICK 42 OZ",
+       "cases": 1,
+       "lb_per_case": 32,
+       "line_lb": 32,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "G7006",
+       "description": "TEFAP BEANS BLK CAN",
+       "cases": 1,
+       "lb_per_case": 25,
+       "line_lb": 25,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "G7001",
+       "description": "RICE LONG GRAIN 2#",
+       "cases": 3,
+       "lb_per_case": 24,
+       "line_lb": 72,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "G7050",
+       "description": "SOUP ASST CAN",
+       "cases": 1,
+       "lb_per_case": 17,
+       "line_lb": 17,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "G7055",
+       "description": "TUNA CAN 5 OZ",
+       "cases": 10,
+       "lb_per_case": 15,
+       "line_lb": 150,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "G7060",
+       "description": "DRY ASST RETAIL",
+       "cases": 2,
+       "lb_per_case": 30,
+       "line_lb": 60,
+       "whole_pallet": false,
+       "layer": "middle",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "B3005",
+       "description": "PASTRY/SWEETS ASST",
+       "cases": 3,
+       "lb_per_case": 20,
+       "line_lb": 60,
+       "whole_pallet": false,
+       "layer": "top",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "zone": "Refrigerated",
+     "pallet_count": 3,
+     "pallet_count_source": "delivery_sheet",
+     "line_count": 6,
+     "cases": 40,
+     "lb": 1242,
+     "lines": [
+      {
+       "done": false,
+       "item_code": "P1160",
+       "description": "CABBAGE",
+       "cases": 10,
+       "lb_per_case": 50,
+       "line_lb": 500,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "P1120",
+       "description": "APPLES ASST",
+       "cases": 10,
+       "lb_per_case": 40,
+       "line_lb": 400,
+       "whole_pallet": false,
+       "layer": "middle",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "L4001",
+       "description": "DELI MEALS ASST",
+       "cases": 8,
+       "lb_per_case": 20,
+       "line_lb": 160,
+       "whole_pallet": false,
+       "layer": "top",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "B3010",
+       "description": "TORTILLAS ASST",
+       "cases": 4,
+       "lb_per_case": 18,
+       "line_lb": 72,
+       "whole_pallet": false,
+       "layer": "top",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "L4005",
+       "description": "SANDWICHES/SALADS RTE",
+       "cases": 6,
+       "lb_per_case": 15,
+       "line_lb": 90,
+       "whole_pallet": false,
+       "layer": "top",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      },
+      {
+       "done": false,
+       "item_code": "P1171",
+       "description": "BERRIES ASST CLAMSHELL",
+       "cases": 2,
+       "lb_per_case": 10,
+       "line_lb": 20,
+       "whole_pallet": false,
+       "layer": "top",
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "zone": "Frozen",
+     "pallet_count": 1,
+     "pallet_count_source": "estimate",
+     "line_count": 1,
+     "cases": 6,
+     "lb": 288,
+     "lines": [
+      {
+       "done": false,
+       "item_code": "F5020",
+       "description": "TURKEY WHOLE FRZ",
+       "cases": 6,
+       "lb_per_case": 48,
+       "line_lb": 288,
+       "whole_pallet": false,
+       "layer": "base",
+       "marker": "prompt",
+       "change": "added",
+       "note": "Facilitator: Give SO900399 6 cases of turkey."
+      }
+     ]
+    },
+    {
+     "zone": "Forklift",
+     "pallet_count": 6,
+     "pallet_count_source": "whole_pallets",
+     "line_count": 1,
+     "cases": 6,
+     "lb": 2400,
+     "lines": [
+      {
+       "done": false,
+       "item_code": "N9001",
+       "description": "MIXED GOODS",
+       "cases": 6,
+       "lb_per_case": 400,
+       "line_lb": 2400,
+       "whole_pallet": true,
+       "layer": null,
+       "marker": "partner",
+       "change": null,
+       "note": ""
+      }
+     ]
+    }
+   ],
+   "totals": {
+    "cases": 73,
+    "lb": 4346,
+    "from_comments_lb": 288
+   }
+  }
+ ]
+}

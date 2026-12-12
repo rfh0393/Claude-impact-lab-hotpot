@@ -36,6 +36,12 @@ FILES = {
     "food": "p3_available_food_list.csv",
 }
 
+# Optional: the printed delivery sheets as data. Only the fields a pick list needs
+# are kept (driver letter, the window the driver works to, pallets per zone); the
+# handwritten note is dropped because it can carry contact details.
+DELIVERY_SHEETS = "p3_delivery_sheets.csv"
+DELIVERY_FIELDS = ("driver", "window_given", "pallets_dry", "pallets_refrigerated", "pallets_frozen")
+
 OPEN_STATUSES = {"Entered", "Reviewed", "Confirmed"}  # not yet picked or released
 
 
@@ -62,6 +68,7 @@ class Export:
     # Contacts voided when the connector loaded the files. Zero for a folder the
     # export step already redacted; anything else means that step was skipped.
     voided_on_load: dict = field(default_factory=lambda: {"phone": 0, "email": 0})
+    delivery: dict = field(default_factory=dict)  # order_no -> DELIVERY_FIELDS
 
     def __post_init__(self):
         if not self.lines_by_order:
@@ -98,8 +105,16 @@ def read_export(data_dir):
     orders = _read(d / FILES["orders"], totals)
     lines = _read(d / FILES["order_lines"], totals)
     food = {r["item_code"]: r for r in _read(d / FILES["food"], totals)}
+    delivery = {}
+    if (d / DELIVERY_SHEETS).exists():
+        delivery = _delivery(_read(d / DELIVERY_SHEETS, totals))
     return Export(orders=orders, order_lines=lines, food=food, source=str(d),
-                  voided_on_load=totals)
+                  delivery=delivery, voided_on_load=totals)
+
+
+def _delivery(rows):
+    return {r["order_no"]: {k: r.get(k, "") for k in DELIVERY_FIELDS}
+            for r in rows if r.get("order_no")}
 
 
 def check_manifest(manifest):
@@ -137,9 +152,17 @@ def read_export_files(files, manifest):
                 f"{name} does not match {MANIFEST}. Read the whole file again and pass its "
                 "text unchanged; a partial or edited copy is refused.")
         by_key[key] = text
+    if files.get("delivery", files.get(DELIVERY_SHEETS)) is not None:
+        text = files.get("delivery", files.get(DELIVERY_SHEETS))
+        if text_hash(text) != ((manifest["files"].get(DELIVERY_SHEETS) or {}).get("sha256")):
+            raise OrderReviewError(
+                f"{DELIVERY_SHEETS} does not match {MANIFEST}. Read the whole file again and "
+                "pass its text unchanged; a partial or edited copy is refused.")
+        by_key["delivery"] = text
     totals = {"phone": 0, "email": 0}
     orders = _rows(by_key["orders"], totals)
     lines = _rows(by_key["order_lines"], totals)
     food = {r["item_code"]: r for r in _rows(by_key["food"], totals)}
+    delivery = _delivery(_rows(by_key["delivery"], totals)) if "delivery" in by_key else {}
     return Export(orders=orders, order_lines=lines, food=food, source="microsoft-365",
-                  voided_on_load=totals)
+                  delivery=delivery, voided_on_load=totals)

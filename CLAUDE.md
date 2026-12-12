@@ -12,6 +12,7 @@ It is mostly a spec plus one prototype script:
 - `docs/comment-triage-rules.md`: business rules R1-R11, tier definitions, category counts from the sample data.
 - `tools/triage_comments.py`: thin wrapper that runs the triage from the plugin's connector package.
 - `order-review/`: the Claude plugin (skill, `.mcp.json`) and `connector/`, a stdlib Python prototype of the SharePoint connector that enforces the approval rules. See `order-review/README.md`. `order-review/SETUP-M365.md` is the program-staff setup with Claude's Microsoft 365 connector; that connector hands file text to the model, so redaction must run in the export step and `read_export(files, manifest)` checks the redaction manifest.
+- `ui-contract/`: the data contract for the printed receipt, pick list and to-do UI (JSON Schemas, fixtures generated from the real tools, and `contract.py`, which checks a rendered template). Regenerate the fixtures with `python3 ui-contract/generate_fixtures.py path/to/data` after changing `outputs.py`.
 - `output/comment_triage.csv`: committed output of the script on the sample data.
 - `docs/img/`: diagrams referenced by the spec.
 

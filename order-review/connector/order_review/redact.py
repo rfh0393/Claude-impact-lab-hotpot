@@ -46,6 +46,7 @@ PHONE = re.compile(
     r"|(?<![\w-])\d{3}[.-]\d{4}(?:\s?(?:x|ext\.?)\s?\d{1,5})?(?![\w-])", re.I)
 
 EXPORT_FILES = ("p3_orders.csv", "p3_order_lines.csv", "p3_available_food_list.csv")
+OPTIONAL_FILES = ("p3_delivery_sheets.csv",)  # redacted and hashed when present
 MANIFEST = "manifest.json"
 REDACTION_VERSION = "1"
 
@@ -108,7 +109,8 @@ def redact_export(src_dir, dst_dir):
     src, dst = Path(src_dir), Path(dst_dir)
     dst.mkdir(parents=True, exist_ok=True)
     report = {}
-    for name in EXPORT_FILES:
+    optional = tuple(n for n in OPTIONAL_FILES if (src / n).exists())
+    for name in EXPORT_FILES + optional:
         with open(src / name, newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
         clean, totals = redact_rows(rows)
@@ -122,7 +124,7 @@ def redact_export(src_dir, dst_dir):
     manifest = dict(redacted=True, redaction_version=REDACTION_VERSION, files={
         name: dict(sha256=text_hash((dst / name).read_text(encoding="utf-8")),
                    rows=report[name]["rows"])
-        for name in EXPORT_FILES})
+        for name in EXPORT_FILES + optional})
     (dst / MANIFEST).write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     return report
 
