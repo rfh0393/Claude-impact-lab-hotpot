@@ -1,0 +1,11 @@
+order_no,item_code,description,storage,cases_ordered,cases_released,cases_picked,line_result,removal_reason,partner_told_before_truck
+SO1,P1108,ONIONS YELLOW 50#,Dry,1,1,1,ok,,
+SO1,V8005,JUICE ASST,Dry,8,8,8,ok,,
+SO1,D2001,MILK 1 GAL ASST,Refrigerated,2,2,2,added by warehouse from comment,,
+SO2,B3001,BREAD ASST,Dry,2,2,2,ok,,
+SO3,G7002,TEFAP RICE 2#,Dry,4,4,4,ok,,
+SO4,B3001,BREAD ASST,Dry,1,1,1,ok,,
+SO5,B3001,BREAD ASST,Dry,1,1,1,ok,,
+SO6,B3001,BREAD ASST,Dry,1,1,1,ok,,
+SO7,M5500,PRODUCE MIXED PALLET,Refrigerated,1,1,1,ok,,
+SO8,B3001,BREAD ASST,Dry,1,1,1,ok,,

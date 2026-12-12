@@ -1,0 +1,8 @@
+{
+  "name": "order-review",
+  "version": "0.1.0",
+  "description": "Turn food bank partner order comments into order changes in a SharePoint working copy, with facilitator sign-off before anything syncs back to Primarius.",
+  "author": { "name": "Impact Lab Problem 3 team" },
+  "license": "MIT",
+  "keywords": ["food bank", "order review", "sharepoint", "primarius"]
+}
