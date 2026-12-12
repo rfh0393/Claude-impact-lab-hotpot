@@ -26,6 +26,9 @@ comment needs reading, and `references/formats.md` for everything you show.
 - Every change carries its source: the partner's comment, the facilitator's
   prompt, or the call-in (R10).
 - Never show or ask for partner contact details. Refer to partners by ID.
+  Phone numbers and emails are already voided before you see the data
+  (`[phone removed]`, `[email removed]`, `contact_redacted: yes`); never try
+  to recover them. If a call is needed, put it on the to-do list.
 - If a tool returns `RuleViolation` or `ApprovalError`, tell the facilitator
   what the rule says and what they can do; do not retry with altered inputs
   to get past it.

@@ -18,6 +18,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from .redact import redact_rows
+
 # ---- Normalization: Spanish and shorthand to one vocabulary -------------
 SUBS = [
     (r"\bleche\b", "milk"), (r"\bgalones\b", "gal"), (r"\bgallons?\b", "gal"),
@@ -58,7 +60,8 @@ def keep_line(r):
 
 def load(data_dir):
     d = Path(data_dir)
-    orders = list(csv.DictReader(open(d / "p3_orders.csv", newline="", encoding="utf-8")))
+    # Contact details are voided before anything reads a comment.
+    orders = redact_rows(list(csv.DictReader(open(d / "p3_orders.csv", newline="", encoding="utf-8"))))[0]
     lines = defaultdict(list)
     for r in csv.DictReader(open(d / "p3_order_lines.csv", newline="", encoding="utf-8")):
         if not keep_line(r):

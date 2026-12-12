@@ -8,8 +8,15 @@ facilitator can read.
 from . import outputs
 from .errors import ApprovalError, OrderReviewError, RuleViolation  # noqa: F401 (re-export)
 from .export import Export, read_export  # noqa: F401 (re-export)
+from .redact import redact_export, redact_text
 from .triage import triage_rows
 from .workingfile import WorkingFile
+
+def redact_contacts(text):
+    """Void phone numbers and emails in one text. Returns (clean_text, redacted)."""
+    clean, counts = redact_text(text)
+    return clean, bool(counts["phone"] or counts["email"])
+
 
 def triage(export):
     """Split and sort every comment request into tiers 1 to 4 (R1 to R8, R11)."""

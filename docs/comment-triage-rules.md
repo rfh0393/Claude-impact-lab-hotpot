@@ -58,7 +58,7 @@ flowchart TD
 | R7 | Convert units to cases, round up | Milk is 4 x 1 gal per case, so 8 gal is 2 cases and 6 gal is 2 cases (8 gal). Show the conversion on the line. | This is what staff already do: every 6 gal request was entered as 2 cases. |
 | R8 | Inventory gates | The line must fit cases available and the agency limit, and be no cost to the partner. A line that fails any gate drops to Tier 2 with the reason. | Eggs cost $7.25 a case; pasta has a 6 case limit; turkeys are frozen. |
 | R9 | Staff approve everything | Claude proposes; staff approve, edit, reject or clarify. Nothing changes an order on its own. | Food bank rule: a person approves anything that goes out. |
-| R10 | Keep the comment on every line | Each proposed line carries the original comment, so staff can check the reading at a glance. | Fast review and an audit trail. |
+| R10 | Keep the comment on every line | Each proposed line carries the original comment, with phone numbers and emails already voided, so staff can check the reading at a glance. | Fast review and an audit trail, without contact details. |
 | R11 | Break ties by impact | When requests compete for scarce stock, fill them by pounds ordered on the partner's order, largest first; a request left short goes to Tier 2. When one request matches similar items, list candidates by pounds per case. Equal pounds: earlier order first. | Impact is people fed; `approx_lbs_ordered` on the order is the proxy until the exports record people served. Only open orders (Entered, Reviewed, Confirmed) compete; `cases_available` is already net of open orders. |
 
 ## Categories found in the data

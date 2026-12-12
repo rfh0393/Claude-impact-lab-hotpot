@@ -20,6 +20,7 @@ sys.path.insert(0, str(HERE.parent))
 from order_review import tools  # noqa: E402
 from order_review.errors import ApprovalError, RuleViolation  # noqa: E402
 from order_review.mcp_server import Connector, handle  # noqa: E402
+from order_review.redact import redact_export  # noqa: E402
 from order_review.workingfile import WorkingFile  # noqa: E402
 
 FIXTURE = HERE / "fixtures" / "export"
@@ -292,6 +293,59 @@ class OutputPrivacyTest(unittest.TestCase):
         self.assertTrue(all(r["source_text"].strip() for r in tools.change_log(wf)))
 
 
+class RedactTest(unittest.TestCase):
+    PHONES = ["713-555-0199", "(713) 555-0199", "713.555.0199", "7135550199", "+1 713 555 0199",
+              "713 555 0199 ext 4", "555-0199"]
+    KEEP = ["SO900143", "2026-12-07", "08:30", "10 boxes", "leche 6 galones", "P-035", "1,872 lb"]
+
+    def test_phone_forms_are_voided(self):
+        for p in self.PHONES:
+            clean, hit = tools.redact_contacts(f"Call {p} before delivery")
+            self.assertEqual(clean, "Call [phone removed] before delivery", p)
+            self.assertTrue(hit)
+
+    def test_email_is_voided(self):
+        self.assertEqual(tools.redact_contacts("write ops@example.org"),
+                         ("write [email removed]", True))
+
+    def test_order_text_survives(self):
+        for k in self.KEEP:
+            self.assertEqual(tools.redact_contacts(k), (k, False), k)
+
+    def test_read_export_flags_and_cleans_before_triage(self):
+        ex = tools.read_export(FIXTURE)
+        so6 = ex.order("SO6")
+        self.assertEqual(so6["comment_box"],
+                         "Call me before delivery at [phone removed] or [email removed]")
+        self.assertEqual(so6["contact_redacted"], "yes")
+        self.assertEqual(ex.order("SO1")["contact_redacted"], "")  # column dropped, text clean
+        self.assertNotIn("contact_phone", ex.order("SO1"))
+        req = [r for r in tools.triage(ex) if r["order_no"] == "SO6"][0]
+        self.assertIn("[phone removed]", req["comment"])
+
+    def test_standalone_export_step(self):
+        with tempfile.TemporaryDirectory() as d:
+            report = redact_export(FIXTURE, d)
+            self.assertEqual(report["p3_orders.csv"]["phone"], 1)
+            self.assertEqual(report["p3_orders.csv"]["email"], 1)
+            raw = "".join(Path(d, f).read_text() for f in os.listdir(d))
+            self.assertNotIn("555-0", raw)
+            self.assertNotIn("example.org", raw)
+            self.assertNotIn("contact_phone", raw)
+            # running it again on clean data changes nothing
+            with tempfile.TemporaryDirectory() as d2:
+                again = redact_export(d, d2)
+                self.assertEqual(again["p3_orders.csv"]["phone"], 0)
+                self.assertEqual(Path(d, "p3_orders.csv").read_text(),
+                                 Path(d2, "p3_orders.csv").read_text())
+
+    def test_change_source_keeps_the_cleaned_comment(self):
+        wf = fresh_wf()
+        cid = tools.propose_change(wf, "SO6", "add", "B3001", 1, "comment",
+                                   wf.orders["SO6"]["comment_box"])
+        self.assertIn("[phone removed]", wf.change(cid)["source_text"])
+
+
 class McpTest(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
@@ -354,6 +408,10 @@ class SampleDataTest(unittest.TestCase):
         reqs = tools.triage(tools.read_export(os.environ["ORDER_REVIEW_DATA"]))
         self.assertEqual(len(reqs), 269)
         self.assertEqual(sum(r["tier"] == 1 for r in reqs), 87)
+
+    def test_no_false_positives_in_sample(self):
+        ex = tools.read_export(os.environ["ORDER_REVIEW_DATA"])
+        self.assertEqual([o["order_no"] for o in ex.orders if o["contact_redacted"]], [])
 
     def test_spec_example_receipt(self):
         wf = tools.open_working_file(tools.read_export(os.environ["ORDER_REVIEW_DATA"]))

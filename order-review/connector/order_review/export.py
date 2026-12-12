@@ -1,19 +1,21 @@
 """Read the Primarius export (orders, order lines, available-food list).
 
 In production the three CSVs sit in a SharePoint folder; locally they are a
-directory. Contact details never get past this module: any column that looks
-like a contact field is dropped, and phone numbers or emails inside a comment
-are redacted before anything else sees them.
+directory. Contact details never get past this module: every row goes through
+redact.redact_rows (contact columns dropped, phone numbers and emails in text
+voided) before triage or any tool sees it. The export step can run the same
+function first (python3 -m order_review.redact), so the SharePoint copy is
+clean too; running it twice is harmless.
 """
 import csv
 import hashlib
 import json
-import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from .errors import OrderReviewError
+from .redact import redact_rows
 from .triage import keep_line
 
 FILES = {
@@ -22,17 +24,7 @@ FILES = {
     "food": "p3_available_food_list.csv",
 }
 
-CONTACT_COL = re.compile(r"(contact|phone|e-?mail|address|fax|cell|mobile|first_?name|last_?name|"
-                         r"person|^name$|_name$)", re.I)
-EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
-PHONE = re.compile(r"(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b")
-REDACTED = "[contact removed]"
-
 OPEN_STATUSES = {"Entered", "Reviewed", "Confirmed"}  # not yet picked or released
-
-
-def redact(text):
-    return PHONE.sub(REDACTED, EMAIL.sub(REDACTED, text or ""))
 
 
 def _read(path):
@@ -40,11 +32,7 @@ def _read(path):
         raise OrderReviewError(f"Export file missing: {path.name}")
     with open(path, newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
-    out = []
-    for r in rows:
-        clean = {k: v for k, v in r.items() if k and not CONTACT_COL.search(k)}
-        out.append(clean)
-    return out
+    return redact_rows(rows)[0]
 
 
 @dataclass
@@ -87,8 +75,6 @@ class Export:
 def read_export(data_dir):
     d = Path(data_dir)
     orders = _read(d / FILES["orders"])
-    for o in orders:
-        o["comment_box"] = redact(o.get("comment_box", ""))
     lines = _read(d / FILES["order_lines"])
     food = {r["item_code"]: r for r in _read(d / FILES["food"])}
     return Export(orders=orders, order_lines=lines, food=food, source=str(d))

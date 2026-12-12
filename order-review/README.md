@@ -15,7 +15,8 @@ order-review/
 └── connector/                     prototype of the connector (not shipped in the plugin zip)
     ├── order_review/
     │   ├── triage.py              keyword triage, R1 to R8 and R11
-    │   ├── export.py              reads the export, drops contact details
+    │   ├── redact.py              voids phone numbers and emails (SharePoint-level step)
+    │   ├── export.py              reads the export, always through redact.py
     │   ├── workingfile.py         working file, approval rules, sync check (R4 to R12)
     │   ├── outputs.py             receipts, to-do list, change log, pick lists
     │   ├── tools.py               one function per tool (what the evals import)
@@ -37,7 +38,7 @@ so a misread prompt cannot get past them:
 | Check before changing (R4) | `remove` and `set_cases` need the line on the order. |
 | Inventory gates (R8) | Stock is a hard gate. Agency limit and partner cost can be proposed but need an `override_reason` to apply. |
 | Source on every change (R10) | Empty `source_text` is refused. |
-| No partner contact details | Contact-like columns are dropped on load; phone numbers and emails in comments are redacted. |
+| No partner contact details | `redact.py` voids them at the SharePoint level, before any model sees the data: contact columns are dropped, phone numbers and emails in any text become `[phone removed]` / `[email removed]`, and a row whose text changed gets `contact_redacted: yes`. The export step can run it (`python3 -m order_review.redact <raw> <clean>`), and `read_export` always runs it again. |
 | Claude never writes Primarius | There is no Primarius write path. `build_sync_file` writes an import file to the working folder for staff to load. |
 
 ## Tools

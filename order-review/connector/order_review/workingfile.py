@@ -30,7 +30,8 @@ APPLIED = {"auto", "acknowledged", "approved"}
 OPEN_CHANGE = {"auto", "proposed"}
 REQUEST_RESOLUTIONS = {"rejected", "deferred", "closed", "routed"}
 ORDER_FIELDS = ("order_no", "partner_id", "placed_at", "requested_date", "delivery_or_pickup",
-                "time_partner_chose", "status", "comment_box", "approx_lbs_ordered")
+                "time_partner_chose", "status", "comment_box", "approx_lbs_ordered",
+                "contact_redacted")
 STATE_FILE = "working_file.json"
 
 

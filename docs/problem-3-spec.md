@@ -74,7 +74,7 @@ The step succeeds if comment requests reach the warehouse as correct order lines
 Orders move from Primarius to SharePoint, where Claude and the facilitator change them, and back to Primarius only after the facilitator approves. The pick list prints from the approved orders.
 
 1. **Partners order in Primarius.** They select listed items and use the comment box for anything else.
-2. **Orders are exported to SharePoint.** The facilitator, or a scheduled bot, exports the orders, order lines and the available-food list.
+2. **Orders are exported to SharePoint.** The facilitator, or a scheduled bot, exports the orders, order lines and the available-food list. Phone numbers and emails are voided as the files land, before Claude reads them.
 3. **Claude triages the comments.** It splits each comment into requests and sorts them through the seven checks into four tiers.
 4. **Claude applies Tier 1 to the working file.** Clear requests become order lines, each logged with the comment it came from.
 5. **The facilitator prompts the rest.** Tier 2 quantities, Tier 3 swaps and cancels, and changes partners call in. Claude makes each edit and logs it.
@@ -118,6 +118,17 @@ order-review/
             └── formats.md   receipt, to-do list, change log, pick list
 ```
 
+### Voiding contact details
+
+Phone numbers and emails are removed before a model ever touches the data, by a plain function at the SharePoint level, not by the skill or the prompt. The export step runs it on the three files as they land in SharePoint, and the connector runs the same function again whenever it reads them, so a missed step still leaves Claude with clean rows.
+
+- **Contact columns are dropped:** any column for a phone, email, contact name or address.
+- **Contacts inside text are voided:** a phone number in any common layout (713-555-0199, (713) 555-0199, 713.555.0199, 7135550199, +1 713 555 0199, with or without an extension) becomes `[phone removed]`, and an email becomes `[email removed]`. Order numbers, dates, times and quantities are left alone.
+- **Changed rows are flagged:** `contact_redacted` is yes on a row whose text had a contact voided, so staff can see that something was voided without seeing what. The step also writes a report with counts only.
+- **R10 keeps the cleaned comment.** Staff who need the number look it up in Primarius, outside the review.
+
+In the prototype this is `order_review/redact.py` (`python3 -m order_review.redact <raw> <clean>`). On the two-week sample it voids nothing: no comment carries a phone number or email.
+
 **Why this shape**
 
 - **Runs where the facilitator already works.** Skills and connectors load in Claude chat, Cowork and Claude Code alike, so the facilitator can use the Claude app they have. Nothing to host.
@@ -130,7 +141,7 @@ order-review/
 - Orders: one row per order, with status, requested date, the comment box and approximate pounds.
 - Order lines: the items and cases on each order, with storage (dry, refrigerated or frozen).
 - Available-food list: cases left after open orders, pounds per case, agency limits and cost to the partner.
-- No partner contact details; Claude does not need them.
+- No partner contact details; Claude does not need them. See [Voiding contact details](#voiding-contact-details).
 
 **Writes to SharePoint**
 
@@ -149,7 +160,7 @@ The review queue itself is not a file: Claude presents each tier in the conversa
 - Never fill in a quantity the partner did not state; leave it for staff.
 - Never drop a partner's original line. A swap or cancel stays a proposal until the facilitator approves it.
 - Keep the original comment, or the facilitator's prompt, beside every change.
-- Never show partner contact details such as names, phone numbers or emails.
+- Never show partner contact details such as names, phone numbers or emails. They are voided at the SharePoint level before Claude reads anything.
 
 ## How each request is sorted
 
@@ -197,7 +208,7 @@ The seven checks run on twelve rules: R1 to R10 come from the comment triage rul
 | R7 | Convert to cases, round up | Milk is 4 x 1 gal a case, so 6 gal becomes 2 cases (8 gal). Show the conversion on the line. | Check 5 |
 | R8 | Inventory gates | The line must fit cases available and the agency limit, and be free to the partner; otherwise Tier 2 with the reason. | Check 6 |
 | R9 | Facilitator signs off | Claude applies Tier 1 and makes prompted changes in the working file; the facilitator approves the whole file before sync. | Before sync |
-| R10 | Keep the source on every change | The original comment, or the facilitator's prompt, rides with each change in the change log. | Every change |
+| R10 | Keep the source on every change | The original comment (after contact details are voided), or the facilitator's prompt, rides with each change in the change log. | Every change |
 | R11 | Break ties by impact | When requests compete for scarce stock, or one request matches similar items, favor the one that feeds more people, using pounds as the proxy. | Checks 3 and 7 |
 | R12 | Write back only by sync | Claude never writes to Primarius. The approved working file is loaded in one sync, and orders changed in Primarius since the export are flagged, not overwritten. | Sync back |
 
