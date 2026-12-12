@@ -11,6 +11,13 @@ state (working_file.json) and every output (receipts, to-do list, change log,
 pick lists, sync file) are written to DIR/<workdir>, the SharePoint working
 folder. Nothing here can reach Primarius.
 
+With the Microsoft 365 setup (order-review/SETUP-M365.md), DIR is the
+facilitator's OneDrive-synced copy of the Order Review library, so outputs land
+in SharePoint without Claude using Microsoft 365 write tools. Exports can be
+read through the Microsoft 365 connector instead (read_export with files and
+manifest), and the connector checks them against the manifest the export
+step's redaction wrote.
+
 Tools mirror order_review.tools, without the working-file argument.
 """
 import argparse
@@ -37,11 +44,19 @@ def _obj(props, required=()):
 S = {"type": "string"}
 I = {"type": "integer"}
 IDS = {"type": "array", "items": S}
+# CSV text read through the Microsoft 365 connector, passed unchanged.
+FILES_ARG = {"type": "object", "properties": {"orders": S, "order_lines": S, "food": S,
+                                             "delivery": S},
+             "required": ["orders", "order_lines", "food"], "additionalProperties": False}
 
 TOOLS = {
-    "read_export": ("Read the Primarius export from a SharePoint folder, triage every comment into "
-                    "tiers 1 to 4, and start a new working file. reset=true replaces an existing one.",
-                    _obj({"export_dir": S, "reset": {"type": "boolean"}}, ["export_dir"])),
+    "read_export": ("Read the Primarius export, triage every comment into tiers 1 to 4, and start a "
+                    "new working file. Either export_dir (a folder the connector can read), or "
+                    "files plus manifest: the text of the three clean CSVs and manifest.json as read "
+                    "through the Microsoft 365 connector, unchanged. reset=true replaces an "
+                    "existing working file.",
+                    _obj({"export_dir": S, "files": FILES_ARG, "manifest": S,
+                          "reset": {"type": "boolean"}})),
     "list_requests": ("List triaged comment requests, filtered by tier, status or order.",
                       _obj({"tier": I, "status": S, "order_no": S})),
     "show_order": ("Show one order: header, lines (partner, auto, proposed) and its requests.",
@@ -77,10 +92,11 @@ TOOLS = {
                              _obj({"token": S, "confirmed_by": S}, ["token", "confirmed_by"])),
     "sync_check": ("Compare the approved working file with a fresh Primarius export (R12). Orders "
                    "changed since the export are held, not overwritten.",
-                   _obj({"fresh_export_dir": S}, ["fresh_export_dir"])),
+                   _obj({"fresh_export_dir": S, "fresh_files": FILES_ARG, "fresh_manifest": S})),
     "build_sync_file": ("Write the Primarius import file for synced orders to the working folder. "
                         "Staff load it; Claude never writes Primarius.",
-                        _obj({"fresh_export_dir": S}, ["fresh_export_dir"])),
+                        _obj({"fresh_export_dir": S, "fresh_files": FILES_ARG,
+                              "fresh_manifest": S})),
     "write_receipts": ("Write one receipt per approved order to the working folder (receipts.md, receipts.json).", _obj({})),
     "write_todo": ("Write the to-do list of everything not settled in the session (todo.csv, todo.json).", _obj({})),
     "change_log": ("Write and return the change log.", _obj({})),
@@ -126,6 +142,18 @@ class Connector:
                 w.writerows(rows)
         return str((d / name).relative_to(self.root))
 
+    def _export(self, export_dir, files, manifest):
+        if files is not None:
+            if export_dir:
+                raise OrderReviewError("Pass either a folder or files, not both.")
+            if manifest is None:
+                raise OrderReviewError("files need the manifest.json from the same export folder.")
+            return tools.read_export_files(files, manifest)
+        if not export_dir:
+            raise OrderReviewError("Pass the export folder, or the files and manifest read "
+                                   "through Microsoft 365.")
+        return tools.read_export(self._path(export_dir))
+
     def call(self, name, args):
         with self.lock:
             return self._call(name, args)
@@ -137,7 +165,7 @@ class Connector:
         if name == "read_export":
             if (self.work / "working_file.json").exists() and not args.get("reset"):
                 raise OrderReviewError("A working file already exists; pass reset=true to start over.")
-            ex = tools.read_export(self._path(args["export_dir"]))
+            ex = self._export(args.get("export_dir"), args.get("files"), args.get("manifest"))
             wf = tools.open_working_file(ex)
             wf.save(self.work)
             tiers = {}
@@ -145,11 +173,13 @@ class Connector:
                 tiers[r["tier"]] = tiers.get(r["tier"], 0) + 1
             return dict(orders=len(wf.orders), commented=sum(1 for o in wf.orders.values()
                                                              if o["comment_box"].strip()),
-                        requests=len(wf.requests), by_tier=tiers)
+                        requests=len(wf.requests), by_tier=tiers,
+                        contacts_voided_on_load=ex.voided_on_load)
         wf = self._wf()
         fresh = None
-        if "fresh_export_dir" in args:
-            fresh = tools.read_export(self._path(args.pop("fresh_export_dir")))
+        if name in ("sync_check", "build_sync_file"):
+            fresh = self._export(args.pop("fresh_export_dir", None), args.pop("fresh_files", None),
+                                 args.pop("fresh_manifest", None))
         if name == "list_requests":
             result = tools.list_requests(wf, **args)
         elif name == "show_order":

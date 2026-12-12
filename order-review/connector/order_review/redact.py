@@ -16,9 +16,15 @@ Standalone use:
 
     python3 -m order_review.redact <raw_export_dir> <clean_export_dir>
 
-writes the three CSVs, cleaned, plus redaction_report.json (counts only).
+writes the three CSVs, cleaned, plus redaction_report.json (counts only) and
+manifest.json. The manifest says the folder was redacted and holds a SHA-256 of
+each clean CSV. When Claude reads the export through the Microsoft 365
+connector, it opens manifest.json first and only reads the CSVs if the manifest
+says they were redacted; the connector then checks the text it was handed
+against the hashes (see export.read_export_files).
 """
 import csv
+import hashlib
 import json
 import re
 import sys
@@ -40,6 +46,16 @@ PHONE = re.compile(
     r"|(?<![\w-])\d{3}[.-]\d{4}(?:\s?(?:x|ext\.?)\s?\d{1,5})?(?![\w-])", re.I)
 
 EXPORT_FILES = ("p3_orders.csv", "p3_order_lines.csv", "p3_available_food_list.csv")
+OPTIONAL_FILES = ("p3_delivery_sheets.csv",)  # redacted and hashed when present
+MANIFEST = "manifest.json"
+REDACTION_VERSION = "1"
+
+
+def text_hash(text):
+    """SHA-256 of a CSV's text with line endings and trailing blank lines normalized,
+    so a copy that went through SharePoint or a connector still matches."""
+    norm = (text or "").replace("\r\n", "\n").replace("\r", "\n").rstrip("\n")
+    return hashlib.sha256(norm.encode("utf-8")).hexdigest()
 
 
 def redact_text(text):
@@ -77,7 +93,7 @@ def redact_row(row):
 
 def redact_rows(rows):
     """Clean a list of rows. Returns (rows, totals) with totals counted, never echoed."""
-    totals = {"rows_redacted": 0, "phone": 0, "email": 0, "columns": 0}
+    totals = {"rows": len(rows), "rows_redacted": 0, "phone": 0, "email": 0, "columns": 0}
     clean = []
     for r in rows:
         r2, c = redact_row(r)
@@ -93,7 +109,8 @@ def redact_export(src_dir, dst_dir):
     src, dst = Path(src_dir), Path(dst_dir)
     dst.mkdir(parents=True, exist_ok=True)
     report = {}
-    for name in EXPORT_FILES:
+    optional = tuple(n for n in OPTIONAL_FILES if (src / n).exists())
+    for name in EXPORT_FILES + optional:
         with open(src / name, newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
         clean, totals = redact_rows(rows)
@@ -104,6 +121,11 @@ def redact_export(src_dir, dst_dir):
                 w.writerows(clean)
         report[name] = totals
     (dst / "redaction_report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+    manifest = dict(redacted=True, redaction_version=REDACTION_VERSION, files={
+        name: dict(sha256=text_hash((dst / name).read_text(encoding="utf-8")),
+                   rows=report[name]["rows"])
+        for name in EXPORT_FILES + optional})
+    (dst / MANIFEST).write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     return report
 
 

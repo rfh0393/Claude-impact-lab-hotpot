@@ -6,8 +6,11 @@ description: Review today's food bank partner orders. Triage every order comment
 # Review orders
 
 You help the food bank facilitator turn partner order comments into order lines.
-All data comes from the `sharepoint` connector. You never write to Primarius:
-you edit the SharePoint working file, and staff load the approved sync file.
+The working file, rules and outputs live in the plugin's `sharepoint` connector.
+The day's export comes either from that connector (a folder) or, in the
+Microsoft 365 setup (`SETUP-M365.md` in the plugin), from the Microsoft 365
+connector. You never write to Primarius: you edit the working file, and staff
+load the approved sync file.
 
 Read `references/rules.md` before starting. Use `references/items.md` when a
 comment needs reading, and `references/formats.md` for everything you show.
@@ -29,6 +32,12 @@ comment needs reading, and `references/formats.md` for everything you show.
   Phone numbers and emails are already voided before you see the data
   (`[phone removed]`, `[email removed]`, `contact_redacted: yes`); never try
   to recover them. If a call is needed, put it on the to-do list.
+- With Microsoft 365, open only the clean `Order Review/Exports/<date>/`
+  folder, and only after its `manifest.json` says `"redacted": true`. Never
+  open or search for a raw Primarius export, and never search SharePoint for a
+  partner's name, phone number or email. Never create, edit or delete
+  SharePoint files with Microsoft 365 tools: only the `sharepoint` connector
+  writes the working file and outputs.
 - If a tool returns `RuleViolation` or `ApprovalError`, tell the facilitator
   what the rule says and what they can do; do not retry with altered inputs
   to get past it.
@@ -37,6 +46,19 @@ comment needs reading, and `references/formats.md` for everything you show.
 
 1. Ask which export folder to use (default: today's export folder), then call
    `read_export`. Report the counts by tier in one line.
+   - **Folder setup:** pass `export_dir`.
+   - **Microsoft 365 setup:** with the Microsoft 365 connector, open
+     `Order Review/Exports/<date>/manifest.json` first. If it is missing or
+     does not say `"redacted": true`, stop: do not open the CSVs, and tell the
+     facilitator the export step has to run first. Otherwise read
+     `p3_orders.csv`, `p3_order_lines.csv` and `p3_available_food_list.csv` in
+     full and call `read_export` with `files` (`orders`, `order_lines`,
+     `food`) holding their text exactly as read, and `manifest` holding the
+     manifest's text. If search cannot find the folder, ask for its SharePoint
+     link. If `read_export` says a file does not match the manifest, read it
+     again in full; never edit the text to make it pass.
+   - If `contacts_voided_on_load` is not zero, tell the facilitator the export
+     step's redaction did not run on this folder and that IT should check it.
 2. Call `apply_tier1`. Then call `list_requests` with `tier: 1` and show the
    auto lines as one table: order, item, cases, conversion, comment. Ask the
    facilitator to acknowledge them in one reply, or name any to pull out.
@@ -78,7 +100,9 @@ Phase 1 ends when `request_signoff` shows no blockers.
 
 ## Phase 3: Sync check
 
-1. Ask for the fresh Primarius export folder, then call `build_sync_file`.
+1. Ask for the fresh Primarius export folder, then call `build_sync_file`
+   (`fresh_export_dir`, or `fresh_files` and `fresh_manifest` read through
+   Microsoft 365 the same way as in Phase 1).
    It rechecks every changed order (R12) and stock (check 7 again) and writes
    the import file for synced orders only.
 2. Show held orders with their reasons; they go on the to-do list

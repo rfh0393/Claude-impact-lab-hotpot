@@ -7,7 +7,7 @@ facilitator can read.
 """
 from . import outputs
 from .errors import ApprovalError, OrderReviewError, RuleViolation  # noqa: F401 (re-export)
-from .export import Export, read_export  # noqa: F401 (re-export)
+from .export import Export, read_export, read_export_files  # noqa: F401 (re-export)
 from .redact import redact_export, redact_text
 from .triage import triage_rows
 from .workingfile import WorkingFile
