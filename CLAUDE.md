@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A hackathon (Impact Lab, Dec 2026) submission for **Problem 3: AI-assisted order review** at a food bank. Partners order in Primarius and type anything they can't find into a free-text comment box; most of those requests never become order lines. This repo proposes a workflow where a Claude skill triages comments into tiers and edits a SharePoint working copy of the orders, which the facilitator approves before it syncs back to Primarius.
+A hackathon (Impact Lab, Dec 2026) submission for **Problem 3: AI-assisted order review** at a food bank. Partners order in Primarius and type anything they can't find into a free-text comment box; most of those requests never become order lines. This repo proposes a Claude plugin (`order-review`: skills plus a SharePoint connector, per https://code.claude.com/docs/en/plugins/overview) that triages comments into tiers and edits a SharePoint working copy of the orders. There is no dashboard: the facilitator reviews in the Claude conversation, and the session ends with receipts for approved orders and a to-do list for follow-ups. The facilitator approves before anything syncs back to Primarius.
 
 It is mostly a spec plus one prototype script:
 
-- `docs/problem-3-spec.md`: the main workflow proposal (roles, SharePoint data flow, skill behavior rules, tie-breaking, pick list, open decisions).
+- `docs/problem-3-spec.md`: the main workflow proposal (roles, plugin components and layout, SharePoint data flow, behavior rules, tie-breaking, pick list, open decisions).
 - `docs/comment-triage-rules.md`: business rules R1-R11, tier definitions, category counts from the sample data.
 - `tools/triage_comments.py`: keyword-rule prototype of the triage.
 - `output/comment_triage.csv`: committed output of the script on the sample data.

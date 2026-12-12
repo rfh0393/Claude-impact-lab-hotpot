@@ -4,13 +4,13 @@ Dec 12, 2026 · Sarang Patel
 
 ## Summary
 
-A Claude skill, run by the facilitator, turns partner order comments into order changes in a SharePoint copy of the orders. That copy syncs back to Primarius and prints as a warehouse pick list. This is a workflow proposal, not a finalized implementation.
+A Claude plugin, run by the facilitator in Claude, turns partner order comments into order changes in a SharePoint copy of the orders. That copy syncs back to Primarius and prints as a warehouse pick list. This is a workflow proposal, not a finalized implementation.
 
 **Problem.** Partners order in Primarius by selecting listed items, and type anything they cannot find into a comment box, such as "I want chicken." Comments often have no quantity and no exact match, so most never become order lines: only 35 of 112 item requests did.
 
-**Proposal.** The orders and the available-food list are exported from Primarius to SharePoint. A Claude skill connected to SharePoint sorts every comment request into four tiers, applies the clear ones (Tier 1) to a working copy of the orders, and makes the other changes when the facilitator asks. Once the facilitator approves, the working copy syncs back to Primarius, and each order prints as a pick list laid out for building pallets.
+**Proposal.** The orders and the available-food list are exported from Primarius to SharePoint. A Claude plugin connected to SharePoint sorts every comment request into four tiers, applies the clear ones (Tier 1) to a working copy of the orders, and makes the other changes when the facilitator asks. Once the facilitator approves, the working copy syncs back to Primarius, and each order prints as a pick list laid out for building pallets.
 
-**No dashboard.** The whole solution is a Claude plugin: a skill plus a SharePoint connection. The facilitator reviews and approves everything in a conversation with Claude, and the session ends with a receipt for each approved order and a to-do list for anything that still needs follow-up. See [Working in the Claude conversation](#working-in-the-claude-conversation).
+**No dashboard.** The whole solution is a [Claude plugin](https://code.claude.com/docs/en/plugins/overview): skills that hold the triage playbook, plus a SharePoint connector. The facilitator reviews and approves everything in a conversation with Claude, and the session ends with a receipt for each approved order and a to-do list for anything that still needs follow-up. See [Working in the Claude conversation](#working-in-the-claude-conversation).
 
 ## How comments are handled today
 
@@ -62,8 +62,9 @@ The step succeeds if comment requests reach the warehouse as correct order lines
 | Change log | One row per change Claude makes to the working file: what, why, from which comment or prompt. |
 | Sync back | Loading the approved working file into Primarius. |
 | Pick list | The printed sheet volunteers pick from, one per order. |
-| Claude skill | Claude with the triage rules loaded and a connection to SharePoint. |
-| Facilitator (program staff) | Runs the skill, prompts changes, takes call-ins, and approves the working file before sync. |
+| Claude plugin | The installable package for this workflow: the order review skills plus the SharePoint connector. |
+| Skill | One part of the plugin's playbook, such as triage or close-out, that Claude loads when the task matches or the facilitator calls it by name. |
+| Facilitator (program staff) | Runs the plugin, prompts changes, takes call-ins, and approves the working file before sync. |
 | Warehouse volunteers | Pick from the pick list and build the pallets. |
 
 ## System and data flow
@@ -80,9 +81,47 @@ Orders move from Primarius to SharePoint, where Claude and the facilitator chang
 6. **The facilitator approves, and the file syncs back.** The approved working file is loaded into Primarius.
 7. **Pick lists print.** One per order, grouped by pallet, for volunteers to pick and build pallets.
 
-## The Claude skill
+## The Claude plugin
 
-The skill is Claude with the triage rules loaded and a SharePoint connection. It reads the export, writes only the working file and the change log, and never touches Primarius.
+The solution ships as one [Claude plugin](https://code.claude.com/docs/en/plugins/overview), `order-review`. A plugin is a folder of components that Claude installs and loads as a unit. This one holds three skills (the playbook) and a SharePoint connector (the data). The plugin reads the export, writes only to SharePoint, and never touches Primarius.
+
+**Components**
+
+| Component | What it does | Facilitator runs it as |
+| --- | --- | --- |
+| `review-orders` skill | Reads the export, triages every comment through the seven checks, applies Tier 1 to the working file, then walks the facilitator through Tiers 1 to 4 in the conversation. | `/order-review:review-orders`, or "review today's orders" |
+| `close-out` skill | Once every request is approved, rejected or deferred, writes the receipts, the to-do list and the change log summary, and marks the working file approved. | `/order-review:close-out` |
+| `sync-check` skill | Before sync, compares the working file with a fresh Primarius export and holds back orders that changed since (R12). Prints pick lists for the rest. | `/order-review:sync-check` |
+| SharePoint connector | A remote MCP server, listed in the plugin's `.mcp.json` by its `https://` URL, that reads the export folder and writes the working file, change log, receipts, to-do list and pick lists. | Used by the skills; not called directly |
+
+The business rules (R1 to R12), the item and unit tables, and the receipt and to-do list formats live as reference files inside the `review-orders` skill. When the food bank answers an open decision, such as milk rounding or families to boxes, the change is a one-line edit to a reference file and a new plugin version.
+
+**Layout**
+
+```text
+order-review/
+├── .claude-plugin/
+│   └── plugin.json          name, version, description
+├── .mcp.json                SharePoint connector (remote https URL)
+└── skills/
+    ├── review-orders/
+    │   ├── SKILL.md         triage playbook: checks, tiers, behavior rules
+    │   └── references/
+    │       ├── rules.md     R1 to R12
+    │       ├── items.md     comment words to item codes, case sizes
+    │       └── formats.md   receipt, to-do list, change log, pick list
+    ├── close-out/
+    │   └── SKILL.md
+    └── sync-check/
+        └── SKILL.md
+```
+
+**Why this shape**
+
+- **Runs where the facilitator already works.** Skills and connectors load in Claude chat, Cowork and Claude Code alike, so the facilitator can use the Claude app they have. Nothing to host.
+- **Remote connector, not a local server.** A local MCP server would not run in Claude chat; a connector referenced by URL works everywhere.
+- **No hooks or bundled executables.** Hooks are skipped in chat, and a plugin with a `bin/` folder cannot be installed on claude.ai, so the plugin is skills and a connector only.
+- **One install for the team.** The food bank adds the plugin once, from claude.ai Customize > Plugins (upload the folder or a `.zip`) or from a marketplace repo the organization controls, and every facilitator gets the same rules and version.
 
 **Reads from SharePoint**
 
@@ -224,9 +263,9 @@ The facilitator works the review queue in tier order by prompting Claude in plai
 
 ## Working in the Claude conversation
 
-The solution is a Claude plugin, not an app. There is no separate dashboard to build, host or learn: the facilitator opens Claude, runs the skill, and the whole review happens in the conversation.
+The solution is a Claude plugin, not an app. There is no separate dashboard to build, host or learn: the facilitator opens Claude, runs `/order-review:review-orders`, and the whole review happens in the conversation.
 
-**All the reasoning happens in Claude.** The skill reads the SharePoint export and audits the orders against the available-food list. It triages every comment, matches items, converts units, checks stock, limits and cost, and ranks competing requests by impact. It then walks the facilitator through the results one tier at a time, easiest first.
+**All the reasoning happens in Claude.** The `review-orders` skill reads the SharePoint export and audits the orders against the available-food list. It triages every comment, matches items, converts units, checks stock, limits and cost, and ranks competing requests by impact. It then walks the facilitator through the results one tier at a time, easiest first.
 
 | Tier | What Claude shows | What the facilitator does |
 | --- | --- | --- |
@@ -237,7 +276,7 @@ The solution is a Claude plugin, not an app. There is no separate dashboard to b
 
 Tier 1 is an acknowledgement, not a review: the checks have already passed, so the facilitator only confirms. Judgment is spent on Tiers 2 and 3.
 
-**What the session produces.** Once every request is approved, rejected or deferred, Claude produces two outputs.
+**What the session produces.** Once every request is approved, rejected or deferred, the `close-out` skill produces two outputs.
 
 - **Receipts, one per approved order.** Each receipt lists the order's lines, marks the ones added or changed with the comment or prompt behind them, and gives total cases and pounds. The receipts are the record of what the facilitator approved, and they match what syncs back to Primarius.
 - **To-do list, when anything is left open.** One item per request that could not be turned into an order line in the session: a partner who has to confirm a paid item or a quantity, a question only the partner can answer, a delivery note for transportation, or an order held back at sync. Each item names the order, what is needed and who acts. No contact details.
@@ -309,7 +348,9 @@ Printing is settled: pick lists print from synced orders. The rest needs answers
 
 **For the build**
 
-- [ ] **Who runs it, and when.** Which facilitator runs the skill each day, and when, so everything syncs 48 hours before the requested date?
+- [ ] **Who runs it, and when.** Which facilitator runs the plugin each day, and when, so everything syncs 48 hours before the requested date?
+- [ ] **SharePoint connector.** Does the food bank already have a Microsoft 365 or SharePoint connector in Claude we can point the plugin at, or do we stand one up? Which SharePoint site and folder may it read and write?
+- [ ] **Where facilitators run it.** Claude chat, Cowork or Claude Code? All three load the plugin; the choice decides who installs it and how.
 - [ ] **Export.** Facilitator or scheduled bot? How often, and in what file format and SharePoint folder?
 - [ ] **Sync back.** Does Primarius take an import file, does a bot enter the changes, or does someone key them? Who presses go?
 - [ ] **Edits after export.** When a partner changes an order in Primarius after the export, does the working file reload that order, or does the facilitator merge it by hand?
@@ -319,11 +360,11 @@ Printing is settled: pick lists print from synced orders. The rest needs answers
 
 ## Next steps for a pilot
 
-The triage rules have run on two weeks of real orders; next is wiring the skill to SharePoint and running one live cycle end to end.
+The triage rules have run on two weeks of real orders; next is packaging the plugin, wiring it to SharePoint and running one live cycle end to end.
 
 1. Done: sorted all 269 comment requests from Nov 30 to Dec 10 into tiers, with impact ranks.
 2. Get the staff decisions above and update the rules to match.
-3. Set up the export to a SharePoint folder and connect the Claude skill to it.
+3. Set up the export to a SharePoint folder, package the `order-review` plugin with the SharePoint connector, and install it for the facilitators.
 4. Dry run: Claude builds the working file, change log, receipts, to-do list and pick lists for one day's orders; nothing syncs. Compare with what the warehouse actually packed.
 5. Pilot one live cycle: facilitator prompts and approves, the file syncs to Primarius before the 48-hour cutoff, and volunteers pick from the new pick lists.
 6. Rerun check 7 at sync time, not only at export: 62 listed lines were cut for "not enough on hand at processing" in this sample.
