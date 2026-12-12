@@ -78,15 +78,14 @@ Claude turns each freehand comment into proposed order lines checked against inv
 
 **Inputs**
 
-- Exported order data: each order, its listed order lines, and its freehand comments. No partner contact details; Claude does not need them. SharePoint was mentioned as a possible drop location.
+- Exported order data: each order, its listed order lines, its freehand comments, and the pounds on each order line (used to break ties by impact). No partner contact details; Claude does not need them. SharePoint was mentioned as a possible drop location.
 - The current available-food inventory list.
 
 **Outputs, per order**
 
 - The original order lines, unchanged.
 - A proposed line for each request found in a comment, with: the original comment text, the matched inventory item, a suggested quantity (or blank), and a short reason.
-- A flag on any request that needs clarification, with the question staff should resolve.
-- For each question (Tier 4), a suggestion to call the partner so staff follow up quickly. Claude names the partner agency but shows no contact details; staff look those up in their usual system.
+- A flag on any request that needs clarification, with the question staff should resolve. For each question (Tier 4), a suggestion to call the partner so staff follow up quickly; Claude names the partner agency but shows no contact details, and staff look those up in their usual system.
 
 **Behavior rules**
 
@@ -98,9 +97,9 @@ Claude turns each freehand comment into proposed order lines checked against inv
 
 ## How each request is sorted
 
-Every request goes through the same six checks in order, and the first one it fails sets its tier. On the sample data, 87 of 269 requests (32%) clear every check.
+Every request is split and normalized (R1, R2), then goes through the same seven checks in order, and the first one it fails sets its tier. On the sample data, 87 of 269 requests (32%) clear every check.
 
-![Request sorting: 6 checks, 4 tiers](img/problem-3-request-sorting.png)
+![Request sorting: 7 checks, 4 tiers](img/problem-3-request-sorting.png)
 
 Check 5 is a conversion, not a gate: milk comes 4 gallons to a case, so 6 gallons becomes 2 cases (8 gallons). Nothing changes an order without staff approval, and each proposed line keeps the partner's original comment beside it so staff can check the reading.
 
@@ -125,7 +124,53 @@ The tiers follow the review order of requests, then swaps, then open questions. 
 | 4 | Delivery: time window | 9 | "Volunteers leave at noon, before 11" |
 | 4 | Storage note, no conflict | 4 | "Freezer is full this week" |
 
-Row-by-row output: [`output/comment_triage.csv`](../output/comment_triage.csv). Rules and counts in detail: [`comment-triage-rules.md`](comment-triage-rules.md).
+Row-by-row output: [`output/comment_triage.csv`](../output/comment_triage.csv).
+
+## Business rules
+
+The seven checks run on eleven rules: R1 to R10 come from the comment triage rules, and R11 adds the impact tie-break. Claude does the reading (R1, R2, R5) so new phrasings work; the gates (R4, R6, R7, R8, R11) stay fixed checks against the exports.
+
+| # | Rule | What it does | Where in the flow |
+| --- | --- | --- | --- |
+| R1 | Split | One comment can hold several requests: "milk 6 gal, produce 4 boxes" becomes two. 32 comments carry two requests. | Before check 1 |
+| R2 | Normalize | Map Spanish and shorthand to one vocabulary: leche to milk, galones to gal, bxs to boxes. 23 milk requests are in Spanish. | Before check 1 |
+| R3 | Route non-order text first | Delivery instructions go to the delivery sheet; questions go to the facilitator. No order line. | Check 1 |
+| R4 | Check before changing | A swap, cancel or "no frozen" request becomes a proposal only if the line it refers to is on the order; otherwise it is flagged as a no-op. | Check 2 |
+| R5 | Match to one listed item | Match only to the Available Food List. One match: propose it. Several: rank candidates by impact (R11) for staff. None: not available. | Check 3 |
+| R6 | Never guess a quantity | Use the number the partner wrote. None, or a need like "120 families": leave cases blank for staff. | Check 4 |
+| R7 | Convert to cases, round up | Milk is 4 x 1 gal a case, so 6 gal becomes 2 cases (8 gal). Show the conversion on the line. | Check 5 |
+| R8 | Inventory gates | The line must fit cases available and the agency limit, and be free to the partner; otherwise Tier 2 with the reason. | Check 6 |
+| R9 | Staff approve everything | Claude proposes; staff approve, edit, reject or clarify. | Every tier |
+| R10 | Keep the comment on every line | The original comment rides with each proposed line for a fast check and an audit trail. | Every tier |
+| R11 | Break ties by impact | When requests compete for scarce stock, or one request matches similar items, favor the one that feeds more people, using pounds as the proxy. | Checks 3 and 7 |
+
+Full rule text and counts: [`comment-triage-rules.md`](comment-triage-rules.md).
+
+## Breaking ties by impact
+
+When two requests are otherwise equal, fill the one that feeds more people first. The exports don't record people fed, so pounds ordered stands in for it.
+
+**Proxy.** Impact = the total pounds on the partner's order (its listed lines). A partner that orders more pounds is serving more people.
+
+| Tie | When it happens | Rule (R11) |
+| --- | --- | --- |
+| Competing requests for scarce stock | More cases are requested than are available, for example 21 turkey requests | Check 7: rank the competing requests by pounds ordered, largest first, and fill each in full until stock runs out. A request left short goes to Tier 2 with what is left. |
+| Similar items for one request | One comment matches several listed items, for example "protein" fits three frozen proteins | Check 3: list the candidates that pass R8 by pounds per case, largest first, so staff see the most food per case at the top. Staff still pick. |
+
+**Example (made-up numbers).** 4 turkey cases are left and three partners ask in comments:
+
+| Partner | Pounds on order | Cases asked | Proposed |
+| --- | --- | --- | --- |
+| A | 2,400 lb | 2 | 2 |
+| B | 1,100 lb | 2 | 2 |
+| C | 600 lb | 1 | 0, Tier 2 shortfall |
+
+**Guardrails**
+
+- The pounds behind each ranking show beside the proposed line, so staff see why one partner came first.
+- Staff can reorder or split the stock; R9 still applies.
+- Equal pounds: the earlier-placed order goes first.
+- Ranking only compares requests for the same item or item group; it never changes what a partner asked for.
 
 ## Staff review and approval
 
@@ -138,7 +183,7 @@ The facilitator decides on every proposed line before anything reaches the packi
 | Reject | No line is added; the comment stays on record. |
 | Clarify | Staff follow up with the partner; the line is held until resolved. |
 
-The tiers set the order of the review queue. Tier 1 needs only a yes, Tier 2 needs one field filled, Tier 3 needs a check of the existing line, and Tier 4 is routed instead of added to the order.
+The tiers set the order of the review queue. Tier 1 can be approved in bulk on one screen, Tier 2 needs one field filled, Tier 3 needs a check of the existing line, and Tier 4 is routed instead of added to the order.
 
 ## Decisions for food bank staff
 
@@ -154,14 +199,18 @@ Also still open:
 
 - [ ] **Printing source.** Print from the existing Primarius workflow, or from the new regenerated output?
 - [ ] **Data handoff.** Is SharePoint the place for the exported orders and inventory list?
-- [ ] **Partner contacts.** Claude suggests a call for each open question but shows no contact details. Where do staff look up the partner's contact, and what happens if there is no answer before packing?
+- [ ] **Partner contacts.** Claude suggests a call for each open question but shows no contact details. Where do staff look up the partner's contact? What happens if there is no answer before packing?
 - [ ] **Open question lead time.** Open questions are reviewed last, but they are the only type that needs a reply from the partner. Should staff send those follow-ups as soon as Claude flags them, so the answer arrives before packing?
+- [ ] **Pounds as the impact proxy.** Does the export carry pounds per order line? Should impact use the whole order's pounds, or only pounds in the same food group?
+- [ ] **Small partners.** Should every competing partner get at least one case before the largest orders are filled in full?
+- [ ] **Turkeys and freezers.** Should a turkey request check whether the partner wrote "no freezer space" on the same order?
+- [ ] **Cancel with no line.** When a partner cancels a line that is not on the order, do they need to hear back?
 
 ## Next steps for a pilot
 
 The checks have run on two weeks of past orders; the next step is getting staff answers, then one live cycle.
 
 1. Done: sorted all 269 comment requests from Nov 30 to Dec 10 into tiers.
-2. Get the five staff decisions above and update the checks to match.
+2. Get the five staff decisions above and update the checks to match. Confirm the export carries pounds per order line, then run check 7 on the sample to see how often stock runs short.
 3. Compare the proposed lines with what staff actually packed, with the facilitator.
 4. Pilot on one live order cycle, finishing before the 48-hour warehouse cutoff, with staff approval on every line.

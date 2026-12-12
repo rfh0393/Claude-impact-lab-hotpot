@@ -59,6 +59,7 @@ flowchart TD
 | R8 | Inventory gates | The line must fit cases available and the agency limit, and be no cost to the partner. A line that fails any gate drops to Tier 2 with the reason. | Eggs cost $7.25 a case; pasta has a 6 case limit; turkeys are frozen. |
 | R9 | Staff approve everything | Claude proposes; staff approve, edit, reject or clarify. Nothing changes an order on its own. | Food bank rule: a person approves anything that goes out. |
 | R10 | Keep the comment on every line | Each proposed line carries the original comment, so staff can check the reading at a glance. | Fast review and an audit trail. |
+| R11 | Break ties by impact | When requests compete for scarce stock, fill them by pounds ordered on the partner's order, largest first; a request left short goes to Tier 2. When one request matches similar items, list candidates by pounds per case. Equal pounds: earlier order first. | Impact is people fed; pounds ordered is the proxy until the exports record people served. Not yet in the script: the exports here carry no pounds. |
 
 ## Categories found in the data
 
@@ -106,6 +107,7 @@ These need an answer from staff in the room before the rules are final.
 - [ ] **Which pasta.** Swap rice for PASTA ASST (no cost, limit 6) or PASTA SPAGHETTI (paid)? And what if the rice line was over 6 cases?
 - [ ] **Turkeys and freezers.** Should a turkey request check whether the partner has said "no freezer space" on the same order?
 - [ ] **Cancel with no line.** When a partner asks to cancel a line that is not on the order, do they need to hear back?
+- [ ] **Impact proxy.** Does the export carry pounds per order line, and should impact use the whole order or only the same food group? Should every competing partner get at least one case first?
 - [ ] **Timing.** Triage has to finish before the warehouse processes orders, 48 hours out. Who runs it, and when?
 
 ## Run it
