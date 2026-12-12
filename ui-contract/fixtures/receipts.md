@@ -34,6 +34,17 @@ Order total: 9 lines, 998 lb. Approved by Dana.
 
 ---
 
+**Receipt: SO900399 (P-013, delivery 2026-12-09, 08:30)**
+
+| Item | Description | Cases | Line lb | Source |
+| --- | --- | --- | --- | --- |
+| F5020 | TURKEY WHOLE FRZ | 6 | 288 | Facilitator: "Give SO900399 6 cases of turkey." |
+| | 14 listed lines, unchanged | | 4,058 | Partner's order |
+
+Order total: 15 lines, 4,346 lb. Approved by Dana.
+
+---
+
 **Receipt: SO900269 (P-040, pickup 2026-12-08, 08:30)**
 
 | Item | Description | Cases | Line lb | Source |

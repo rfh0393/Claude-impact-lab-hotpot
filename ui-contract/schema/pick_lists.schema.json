@@ -45,6 +45,14 @@
       "pattern": "^\\d{2}:\\d{2}$",
       "description": "The time the partner chose"
      },
+     "window": {
+      "type": "string",
+      "description": "The two-hour window the driver works to, from the delivery sheet (e.g. 08:00-10:00); empty when no sheet has the order. Print this, not time, when set: drivers don't use the partner's time."
+     },
+     "driver": {
+      "type": "string",
+      "description": "Driver letter from the delivery sheet (e.g. Driver C); empty when none"
+     },
      "comment": {
       "type": "string",
       "description": "The partner's comment, already redacted"
@@ -100,14 +108,32 @@
        "type": "object",
        "additionalProperties": false,
        "properties": {
-        "storage": {
+        "zone": {
          "enum": [
           "Dry",
           "Refrigerated",
-          "Frozen"
-         ]
+          "Frozen",
+          "Forklift"
+         ],
+         "description": "Print order. Refrigerated may print as Cooler, Frozen as Freezer. Forklift holds whole-pallet items."
+        },
+        "pallet_count": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "pallet_count_source": {
+         "enum": [
+          "delivery_sheet",
+          "estimate",
+          "whole_pallets"
+         ],
+         "description": "delivery_sheet: the count on the printed delivery sheet. estimate: 1,500 lb or 60 cases per pallet, at least 1. whole_pallets: one per case on the forklift."
         },
         "line_count": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "cases": {
          "type": "integer",
          "minimum": 0
         },
@@ -148,6 +174,15 @@
             "type": "boolean",
             "description": "The case is a whole pallet (packing 1 PALLET): pick it by forklift"
            },
+           "layer": {
+            "enum": [
+             "base",
+             "middle",
+             "top",
+             null
+            ],
+            "description": "Stacking layer: base (cans, sacks, liquids, frozen meat), middle (boxes, totes, fruit, light goods), top (bread, deli, berries, eggs). null on the forklift."
+           },
            "marker": {
             "enum": [
              "partner",
@@ -177,6 +212,7 @@
            "lb_per_case",
            "line_lb",
            "whole_pallet",
+           "layer",
            "marker",
            "change",
            "note"
@@ -185,8 +221,11 @@
         }
        },
        "required": [
-        "storage",
+        "zone",
+        "pallet_count",
+        "pallet_count_source",
         "line_count",
+        "cases",
         "lb",
         "lines"
        ]
@@ -224,6 +263,8 @@
      "delivery_or_pickup",
      "requested_date",
      "time",
+     "window",
+     "driver",
      "comment",
      "contact_redacted",
      "approval",

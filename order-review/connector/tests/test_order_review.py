@@ -275,7 +275,7 @@ class SyncTest(unittest.TestCase):
         self.assertIn("2 listed lines, unchanged", rec)
         tools.sync_check(wf, tools.read_export(self.fresh_dir))
         pl = tools.pick_lists(wf)["SO1"]
-        self.assertLess(pl.index("Dry pallet"), pl.index("Refrigerated pallet"))
+        self.assertLess(pl.index("Dry: "), pl.index("Cooler: "))
         self.assertLess(pl.index("P1108"), pl.index("V8005"))  # 50 lb case before 34 lb
 
 
@@ -303,6 +303,15 @@ class OutputPrivacyTest(unittest.TestCase):
         self.assertEqual((milk["change"], milk["marker"], milk["cases"], milk["line_lb"]),
                          ("added", "auto", 2, 70))
         self.assertIn(f"Order total: {d['totals']['lines']} lines", tools.write_receipts(wf)["SO1"])
+
+    def test_stacking_layers(self):
+        from order_review.outputs import layer
+        wf = fresh_wf()
+        wf.food.update({"B3005": dict(category="Bakery", packing="1 TOTE ~20 LB"),
+                        "G7060": dict(category="Dry grocery", packing="1 TOTE ~30 LB"),
+                        "G7055": dict(category="Dry grocery", packing="48/5 OZ")})
+        self.assertEqual([layer(wf, c) for c in ("G7055", "G7060", "B3005")],
+                         ["base", "middle", "top"])
 
     def test_every_change_has_source_text(self):
         wf = finish_review(fresh_wf())

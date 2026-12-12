@@ -31,7 +31,8 @@ UNFILLED_VALUE = re.compile(r"\b(?:PLACEHOLDER|[Pp]laceholder|TBD|[Ll]orem ipsum
                             r"\[object Object\]")
 # Storage may print under the warehouse's own names.
 STORAGE_NAMES = {s: {v for n in names for v in (n, n.upper(), n.lower())} for s, names in {
-    "Dry": ("Dry",), "Refrigerated": ("Refrigerated", "Cooler"), "Frozen": ("Frozen", "Freezer")}.items()}
+    "Dry": ("Dry",), "Refrigerated": ("Refrigerated", "Cooler"), "Frozen": ("Frozen", "Freezer"),
+    "Forklift": ("Forklift", "Whole pallet")}.items()}
 CONTACT_WORDS = re.compile(r"contact_(?:phone|email|name)|\bphone:|\be-?mail:", re.I)
 
 
@@ -153,10 +154,11 @@ def expected(kind, d):
     need = []
     if kind in ("receipts", "pick_lists"):
         need += [("order number", {d["order_no"]}), ("partner ID", {d["partner_id"]}),
-                 ("requested date", {d["requested_date"]}), ("time", {d["time"]}),
-                 ("delivery or pickup", {d["delivery_or_pickup"], d["delivery_or_pickup"].title()}),
-                 ("approved by", {d["approval"]["approved_by"]})]
+                 ("requested date", {d["requested_date"]}),
+                 ("delivery or pickup", {d["delivery_or_pickup"], d["delivery_or_pickup"].title(),
+                                         d["delivery_or_pickup"].upper()})]
     if kind == "receipts":
+        need += [("time", {d["time"]}), ("approved by", {d["approval"]["approved_by"]})]
         for i, l in enumerate(d["changed_lines"]):
             need += [(f"line {i} item code", {l["item_code"]}),
                      (f"line {i} description", {l["description"]}),
@@ -174,17 +176,19 @@ def expected(kind, d):
         else:
             need.append(("not-synced status", {"not synced", "Not synced", "NOT SYNCED"}))
     if kind == "pick_lists":
-        if d["comment"]:
-            need.append(("comment", {d["comment"]}))
-        need.append(("synced status", {"synced", "Synced", "SYNCED"}))
+        # The pick list goes out with the order: the driver's window, not the
+        # partner's checkout time; no comment, sign-off or sync line needed.
+        if d["window"]:
+            need += [("driver window", {d["window"]}), ("driver", {d["driver"]})]
+        else:
+            need.append(("time", {d["time"]}))
         for p in d["pallets"]:
-            need.append((f"{p['storage']} pallet", STORAGE_NAMES[p["storage"]]))
+            need.append((f"{p['zone']} zone", STORAGE_NAMES[p["zone"]]))
+            need.append((f"{p['zone']} pallet count", _num(p["pallet_count"])))
             for l in p["lines"]:
                 need += [(f"{l['item_code']} item code", {l["item_code"]}),
                          (f"{l['item_code']} description", {l["description"]}),
                          (f"{l['item_code']} cases", _num(l["cases"]))]
-                if l["note"]:
-                    need.append((f"{l['item_code']} note", {l["note"]}))
         need.append(("order total lb", _num(d["totals"]["lb"])))
         need.append(("order total cases", _num(d["totals"]["cases"])))
     if kind == "todo":
@@ -205,14 +209,28 @@ def check_render(kind, rendered, data=None):
         for label, alts in expected(kind, d):
             if not any(a in text for a in alts):
                 probs.append(f"{tag}: missing {label} ({sorted(alts)[0]!r})")
-    # Every Tier 1 line must carry its own "auto" mark, so count them.
-    autos = sum(l["marker"] == "auto" for d in data[KINDS[kind]]
-                for l in d.get("changed_lines", []) + [x for p in d.get("pallets", []) for x in p["lines"]])
-    shown = len(re.findall(r"\bauto\b", text, re.I))
-    if shown < autos:
-        probs.append(f"auto mark shown {shown} times for {autos} auto lines")
-    # Each order carries its own sync status, so count those too.
-    docs = data[KINDS[kind]] if kind != "todo" else []
+    # Every Tier 1 line on a receipt carries its own "auto" mark, and every line
+    # a pick list adds or changes carries a mark (Auto, Added, Changed or a star).
+    if kind == "receipts":
+        want = sum(l["marker"] == "auto" for d in data["receipts"] for l in d["changed_lines"])
+        shown = len(re.findall(r"\bauto\b", text, re.I))
+        what = "auto mark"
+    else:
+        want = sum(l.get("change") is not None for d in data[KINDS[kind]]
+                   for p in d.get("pallets", []) for l in p["lines"])
+        shown = len(re.findall(r"\u2605|\bauto\b|\badded\b|\bchanged\b", text, re.I))
+        what = "added or changed mark"
+    if shown < want:
+        probs.append(f"{what} shown {shown} times for {want} lines")
+    # Each zone on a pick list labels its stacking layers (once per layer at least).
+    for word in ("base", "middle", "top"):
+        want = sum(any(l.get("layer") == word for l in p["lines"])
+                   for d in data[KINDS[kind]] for p in d.get("pallets", []))
+        shown = len(re.findall(rf"\b{word}\b", text, re.I))
+        if shown < want:
+            probs.append(f"stacking layer {word!r} shown {shown} times for {want} zones")
+    # Each receipt carries its own sync status, so count those too.
+    docs = data[KINDS[kind]] if kind == "receipts" else []
     status = [d.get("sync_status") or d["sync"]["status"] for d in docs]
     for word, pattern in (("synced", r"(?<!not )\bsynced\b"), ("held", r"\bheld\b")):
         shown = len(re.findall(pattern, text, re.I))

@@ -92,10 +92,10 @@ def eval_ui_contract_reference_render_passes(ctx):
         _fail(contract.check_render(kind, reference_render.render(kind, contract.fixture(kind))))
 
 
-def _broken(kind, old, new):
+def _broken(kind, old, new, count=1):
     html = reference_render.render(kind, contract.fixture(kind))
     assert old in html, old
-    return contract.check_render(kind, html.replace(old, new, 1))
+    return contract.check_render(kind, html.replace(old, new, count))
 
 
 def eval_ui_contract_catches_template_mistakes(ctx):
@@ -105,13 +105,15 @@ def eval_ui_contract_catches_template_mistakes(ctx):
         ("receipts", "Held at sync: not synced", "Synced to Primarius", "held"),  # held shown as synced
         ("receipts", "Dana", "{{ approved_by }}", "unfilled"),                    # placeholder left
         ("receipts", "[phone removed]", "713-555-0142", "phone"),                 # contact leaked
-        ("pick_lists", "Synced to Primarius", "", "synced status"),
+        ("pick_lists", "Window 08:00-10:00", "Window", "driver window"),
+        ("pick_lists", "<th colspan='6'>Top</th>", "", "layer"),
+        ("pick_lists", "\u2605 ", "", "added or changed mark", -1),  # every star dropped
         ("pick_lists", "</body>", "<section>Pick list: SO900269</section></body>", "must not get"),
         ("todo", "Transportation", "undefined", "unfilled"),
         ("todo", "</table>", "<tr><td>contact_email: x@example.org</td></tr></table>", "email"),
     ]
-    for kind, old, new, expect in cases:
-        probs = _broken(kind, old, new)
+    for kind, old, new, expect, *count in cases:
+        probs = _broken(kind, old, new, *count)
         assert any(expect in p for p in probs), f"{kind}: {old!r} -> {new!r} not caught: {probs[:3]}"
 
 

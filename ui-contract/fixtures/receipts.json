@@ -155,6 +155,44 @@
   {
    "schema_version": "1",
    "kind": "receipt",
+   "order_no": "SO900399",
+   "partner_id": "P-013",
+   "delivery_or_pickup": "delivery",
+   "requested_date": "2026-12-09",
+   "time": "08:30",
+   "approval": {
+    "status": "approved",
+    "approved_by": "Dana",
+    "approved_at": "2026-12-12T15:00:00+00:00"
+   },
+   "sync_status": "synced",
+   "held_reason": "",
+   "changed_lines": [
+    {
+     "item_code": "F5020",
+     "description": "TURKEY WHOLE FRZ",
+     "change": "added",
+     "cases": 6,
+     "cases_before": null,
+     "line_lb": 288,
+     "marker": "prompt",
+     "source_label": "Facilitator",
+     "source_text": "Give SO900399 6 cases of turkey.",
+     "change_id": "C0077"
+    }
+   ],
+   "unchanged": {
+    "lines": 14,
+    "lb": 4058
+   },
+   "totals": {
+    "lines": 15,
+    "lb": 4346
+   }
+  },
+  {
+   "schema_version": "1",
+   "kind": "receipt",
    "order_no": "SO900269",
    "partner_id": "P-040",
    "delivery_or_pickup": "pickup",

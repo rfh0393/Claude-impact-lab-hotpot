@@ -49,7 +49,7 @@ def _int(v, default=0):
 
 class WorkingFile:
     def __init__(self, orders, base_lines, food, fingerprints, requests=None, changes=None,
-                 approval=None, log=None, sync=None, source=""):
+                 approval=None, log=None, sync=None, source="", delivery=None):
         self.orders = orders              # order_no -> order dict (no contact fields)
         self.base_lines = base_lines      # order_no -> [line], the partner's lines at export
         self.food = food                  # item_code -> available-food row
@@ -59,6 +59,7 @@ class WorkingFile:
         self.approval = approval          # {token, confirmed_by, at} or None
         self.log = log or []              # event log, append only
         self.sync = sync                  # last sync_check result
+        self.delivery = delivery or {}    # order_no -> driver, window, pallets (delivery sheet)
         self.source = source
 
     # ---- construction and persistence ------------------------------------
@@ -72,18 +73,20 @@ class WorkingFile:
                              cases=_int(l.get("cases_ordered")), marker="partner")
                         for i, l in enumerate(export.lines_by_order.get(no, []), 1)]
         fps = {no: export.fingerprint(no) for no in orders}
-        return cls(orders, base, dict(export.food), fps, source=export.source)
+        return cls(orders, base, dict(export.food), fps, source=export.source,
+                   delivery=dict(getattr(export, "delivery", {}) or {}))
 
     def to_dict(self):
         return dict(source=self.source, orders=self.orders, base_lines=self.base_lines,
                     food=self.food, fingerprints=self.fingerprints, requests=self.requests,
-                    changes=self.changes, approval=self.approval, log=self.log, sync=self.sync)
+                    changes=self.changes, approval=self.approval, log=self.log, sync=self.sync,
+                    delivery=self.delivery)
 
     @classmethod
     def from_dict(cls, d):
         return cls(d["orders"], d["base_lines"], d["food"], d["fingerprints"], d.get("requests"),
                    d.get("changes"), d.get("approval"), d.get("log"), d.get("sync"),
-                   d.get("source", ""))
+                   d.get("source", ""), d.get("delivery"))
 
     def save(self, directory):
         p = Path(directory)

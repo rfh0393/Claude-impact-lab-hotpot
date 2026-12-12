@@ -60,21 +60,31 @@ def receipt(d):
             f"{''.join(rows)}</table><p>Order total: {n(t['lines'])} lines, {n(t['lb'])} lb.</p></section>")
 
 
+ZONE = {"Dry": "Dry", "Refrigerated": "Cooler", "Frozen": "Freezer", "Forklift": "Forklift"}
+
+
 def pick_list(d):
-    parts = [header(d, "Pick list"), f"<p><strong>Synced to Primarius</strong></p>"]
-    if d["comment"]:
-        parts.append(f"<p>Comment: “{e(d['comment'])}”</p>")
-    for p in d["pallets"]:
-        rows = "".join(
-            f"<tr><td>☐</td><td>{e(MARK[l['marker']])}</td><td>{e(l['item_code'])}</td>"
-            f"<td>{e(l['description'])}</td><td>{n(l['cases'])}</td><td>{n(l['lb_per_case'])}</td>"
-            f"<td>{n(l['line_lb'])}</td><td>{e(l['note'])}</td></tr>" for l in p["lines"])
-        parts.append(f"<h3>{e(p['storage'])} pallet: {n(p['line_count'])} lines, {n(p['lb'])} lb</h3>"
-                     "<table><tr><th>Done</th><th>Mark</th><th>Item</th><th>Description</th>"
-                     f"<th>Cases</th><th>lb per case</th><th>Line lb</th><th>Note</th></tr>{rows}</table>")
+    when = (f"Window {e(d['window'])} \u00b7 {e(d['driver'])}" if d["window"]
+            else f"Time chosen {e(d['time'])} (no driver window yet)")
     t = d["totals"]
-    parts.append(f"<p>Order total: {n(t['cases'])} cases, {n(t['lb'])} lb, of which {n(t['from_comments_lb'])} lb come from "
-                 "comments or calls.</p>")
+    parts = [f"<h2>Pick list: {e(d['order_no'])}</h2><p>Partner {e(d['partner_id'])}, "
+             f"{e(d['delivery_or_pickup'])} {e(d['requested_date'])}. {when}. "
+             f"Total {n(t['cases'])} cases, {n(t['lb'])} lb.</p>"]
+    for p in d["pallets"]:
+        unit = "whole pallets" if p["zone"] == "Forklift" else "pallets"
+        rows, last = [], None
+        for l in p["lines"]:
+            if l["layer"] and l["layer"] != last:
+                rows.append(f"<tr><th colspan='6'>{e(l['layer'].title())}</th></tr>")
+                last = l["layer"]
+            mark = "\u2605 " if l["change"] else ""
+            rows.append(f"<tr><td>\u2610</td><td>{mark}{e(l['item_code'])}</td>"
+                        f"<td>{e(l['description'])}</td><td>{n(l['cases'])}</td><td>___</td>"
+                        f"<td>{e(l['note'])}</td></tr>")
+        parts.append(f"<h3>{ZONE[p['zone']]}: {n(p['pallet_count'])} {unit}</h3>"
+                     "<table><tr><th>Done</th><th>Item</th><th>Description</th><th>Cases</th>"
+                     f"<th>Got</th><th>Note</th></tr>{''.join(rows)}</table>")
+    parts.append("<p>\u2605 marks a line from the review. Shorts: ________ Picked ____ Checked ____</p>")
     return f"<section>{''.join(parts)}</section>"
 
 

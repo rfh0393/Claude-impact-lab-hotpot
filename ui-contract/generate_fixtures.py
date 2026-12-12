@@ -3,6 +3,9 @@
 
     python3 ui-contract/generate_fixtures.py path/to/impact-labs-december-2026/data
 
+The data folder should include p3_delivery_sheets.csv, which gives the driver,
+the window the driver works to, and pallet counts.
+
 Runs one scripted review session on the Impact Lab sample (the same tools the
 plugin calls), then writes a few representative orders to ui-contract/fixtures/:
 
@@ -10,6 +13,8 @@ plugin calls), then writes a few representative orders to ui-contract/fixtures/:
   lowers a partner line (the call note had a phone number; it prints redacted).
 - SO900261: a rice-for-pasta swap (one line removed, one added) from the comment.
 - SO900659: a cancelled oats line.
+- SO900399: the demo's turkey request ("Turkeys? Holiday distribution coming"
+  has no quantity, so the facilitator says 6 cases); has a forklift pallet.
 - SO900269: approved, but changed in Primarius after the export, so held at sync:
   it gets a receipt marked "held" and a to-do row, and no pick list.
 
@@ -30,7 +35,7 @@ from order_review import outputs, tools, workingfile  # noqa: E402
 
 FIXED_TIME = "2026-12-12T15:00:00+00:00"
 APPROVER = "Dana"
-RECEIPT_ORDERS = ["SO900143", "SO900261", "SO900659", "SO900269"]
+RECEIPT_ORDERS = ["SO900143", "SO900261", "SO900659", "SO900399", "SO900269"]
 HELD_ORDER = "SO900269"
 CALL_NOTE = "Partner called from 713-555-0142: only 6 cases of juice this week"
 
@@ -65,6 +70,7 @@ def run_session(data_dir):
          "SO900261-R1"),
         ("SO900659", "remove", "G7035", None, "comment", "Cancel oats line", "SO900659-R1"),
         ("SO900143", "set_cases", "V8005", 6, "call", CALL_NOTE, None),
+        ("SO900399", "add", "F5020", 6, "prompt", "Give SO900399 6 cases of turkey.", "SO900399-R1"),
     ]:
         cid = tools.propose_change(wf, no, action, code, cases, source, text, rid)
         tools.approve_change(wf, cid, "facilitator approved")

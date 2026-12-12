@@ -55,21 +55,33 @@ it does not know rather than print blanks.
 
 ## Pick list (`pick_lists.json`, one per synced order)
 
-Header fields as on the receipt, plus `comment` (the partner's comment,
-redacted), `contact_redacted` (true when a phone or email was voided from it),
-`approval`, and `sync` (`status` is always `synced`, with `checked_at`).
+The pick list goes out with the order (warehouse, driver, partner), so it
+carries what the people picking and loading need, not the review details.
 
-`pallets[]` comes in print order: Dry, then Refrigerated, then Frozen. Each has
-`storage`, `line_count`, `lb` and `lines[]`, already sorted heaviest case first.
-Each line has `done` (always false: print an empty tick box), `item_code`,
-`description`, `cases`, `lb_per_case`, `line_lb`, `whole_pallet` (true when one
-case is a whole pallet, such as N9001 MIXED GOODS: a forklift pick), `marker`
-(`partner` for the partner's own lines), `change` (null, `added` or `changed`)
-and `note` (empty for the partner's own unchanged lines). `totals` has `cases`,
-`lb` and `from_comments_lb`. The list is already in requested date and time
-order. Storage may print under warehouse names (Refrigerated as Cooler, Frozen
-as Freezer). Stacking layers, pallet counts, driver and delivery window are not
-in the export, so they are not in the contract yet.
+| Field | Type | Print it as |
+| --- | --- | --- |
+| `order_no`, `partner_id`, `delivery_or_pickup`, `requested_date` | string | Header |
+| `window`, `driver` | string | "Window 08:00-10:00 · Driver C", from `p3_delivery_sheets.csv`. Drivers work to this window, not the partner's checkout time. |
+| `time` | string | Only when `window` is empty: "Time chosen 08:30 (no driver window yet)" |
+| `pallets[]` | list | One block per zone, in print order |
+| `pallets[].zone` | `Dry`, `Refrigerated`, `Frozen`, `Forklift` | Refrigerated may print as Cooler, Frozen as Freezer |
+| `pallets[].pallet_count`, `pallet_count_source` | int, string | "3 pallets". Source is `delivery_sheet`, `estimate` (1,500 lb or 60 cases a pallet, at least 1) or `whole_pallets` (forklift) |
+| `pallets[].line_count`, `cases`, `lb` | int | Optional zone subtotals |
+| `pallets[].lines[]` | list | Already in stacking order: base, middle, top, heaviest case first |
+| `lines[].layer` | `base`, `middle`, `top`, null | Group heading. null on the forklift. |
+| `lines[].item_code`, `description`, `cases` | | One row each, with an empty tick box and a "Got" blank |
+| `lines[].change`, `marker`, `note` | | Mark added or changed lines (a star is fine); the note is optional on paper |
+| `lines[].whole_pallet`, `lb_per_case`, `line_lb`, `done` | | Available; `done` is always false |
+| `totals.cases`, `totals.lb` | int | "73 cs · 4,346 lb" |
+| `comment`, `contact_redacted`, `approval`, `sync`, `totals.from_comments_lb` | | In the data for staff tools; not needed on the printout |
+
+**Stacking layers** (a quick rule in `outputs.py`, easy to tune with the
+warehouse): top is crushable (bakery, deli and ready-to-eat, berries, bagged
+salad, eggs); middle is boxes, totes and light goods (fruit, yogurt and cheese,
+cereal, mac and cheese, frozen meals and veg, non-food); base is everything
+dense (cans, rice, beans, sacks of onions or potatoes, cabbage, milk, juice,
+water, frozen meat). Whole-pallet items (packing "1 PALLET", such as N9001)
+go on the forklift.
 
 ## To-do (`todo.json`)
 
@@ -97,7 +109,10 @@ and `suggestion`. Orders held at sync appear with category "Held at sync".
    out; the UI must not build a pick list from a receipt.
 6. **No blanks or template leftovers.** A missing field must fail loudly, not
    print `{{ field }}`, `undefined`, `null`, `None` or "TBD".
-7. **Approved by** is on every receipt and pick list.
+7. **Approved by** is on every receipt. The pick list leaves out sign-off,
+   sync status and the comment: it only exists for synced orders anyway.
+8. **Pick lists print the driver's window** when there is one, and the
+   stacking layer headings.
 
 ## Fixtures
 
@@ -110,12 +125,16 @@ sample, using the same tools the plugin calls:
 - **SO900261**: rice removed and pasta added, from "No rice this time - pasta
   instead please".
 - **SO900659**: the oats line cancelled.
+- **SO900399** (the demo's turkey order): the comment "Turkeys? Holiday
+  distribution coming" has no quantity, so the facilitator says 6 cases. Its
+  pick list has all three layers, a forklift pallet and the driver's window.
 - **SO900269**: approved, then changed in Primarius before sync, so it is
   `held`: it has a receipt and a to-do row, and no pick list.
 - The to-do fixture adds a Transportation row and an open partner question.
 
 Rebuild them after changing the tools (the sample data is not in this repo; it
-is `data/` in `Houston-Claude-Community/impact-labs-december-2026`):
+is `data/` in `Houston-Claude-Community/impact-labs-december-2026`, including
+`p3_delivery_sheets.csv`):
 
 ```bash
 python3 ui-contract/generate_fixtures.py path/to/impact-labs-december-2026/data
@@ -142,6 +161,7 @@ UI_RENDER_DIR=out python3 evals/run.py -k ui_contract
 The check fails when a field from the fixture is missing from the visible text,
 an "Auto" mark or a sync status is missing for an order, a placeholder is left
 unfilled, a phone number, email or contact label appears, or a held order shows
-up on the pick lists. Pass `--fixture my_data.json` to check a render of other
+up on the pick lists. On pick lists it also wants the driver's window, a mark
+on every added or changed line and the layer headings. Pass `--fixture my_data.json` to check a render of other
 data (it is validated against the schema first). `reference_render.py` shows a
 render that passes.
