@@ -275,7 +275,7 @@ class SyncTest(unittest.TestCase):
         self.assertIn("2 listed lines, unchanged", rec)
         tools.sync_check(wf, tools.read_export(self.fresh_dir))
         pl = tools.pick_lists(wf)["SO1"]
-        self.assertLess(pl.index("Dry pallet"), pl.index("Refrigerated pallet"))
+        self.assertLess(pl.index("Dry: "), pl.index("Cooler: "))
         self.assertLess(pl.index("P1108"), pl.index("V8005"))  # 50 lb case before 34 lb
 
 
@@ -287,6 +287,31 @@ class OutputPrivacyTest(unittest.TestCase):
                            tools.change_log(wf), tools.pick_lists(wf)])
         for needle in ("555-01", "555-1234", "@example.org", "contact_phone"):
             self.assertNotIn(needle, blob)
+
+    def test_call_note_contacts_are_voided(self):
+        wf = fresh_wf()
+        cid = tools.propose_change(wf, "SO8", "add", "B3001", 1, "call",
+                                   "P-008 called from 713-555-0142, jo@example.org: one more bread")
+        self.assertEqual(wf.change(cid)["source_text"],
+                         "P-008 called from [phone removed], [email removed]: one more bread")
+
+    def test_receipt_data_matches_the_markdown(self):
+        wf = finish_review(fresh_wf())
+        d = tools.receipt_data(wf)["SO1"]
+        self.assertEqual((d["sync_status"], d["approval"]["approved_by"]), ("not_checked", "Dana"))
+        milk = next(l for l in d["changed_lines"] if l["item_code"] == "D2001")
+        self.assertEqual((milk["change"], milk["marker"], milk["cases"], milk["line_lb"]),
+                         ("added", "auto", 2, 70))
+        self.assertIn(f"Order total: {d['totals']['lines']} lines", tools.write_receipts(wf)["SO1"])
+
+    def test_stacking_layers(self):
+        from order_review.outputs import layer
+        wf = fresh_wf()
+        wf.food.update({"B3005": dict(category="Bakery", packing="1 TOTE ~20 LB"),
+                        "G7060": dict(category="Dry grocery", packing="1 TOTE ~30 LB"),
+                        "G7055": dict(category="Dry grocery", packing="48/5 OZ")})
+        self.assertEqual([layer(wf, c) for c in ("G7055", "G7060", "B3005")],
+                         ["base", "middle", "top"])
 
     def test_every_change_has_source_text(self):
         wf = finish_review(fresh_wf())
@@ -388,6 +413,12 @@ class McpTest(unittest.TestCase):
         out, err = self.call("pick_lists")
         self.assertFalse(err)
         self.assertEqual(out["count"], 1)
+        data = json.loads((self.root / out["data_file"]).read_text())
+        self.assertEqual((data["kind"], len(data["pick_lists"])), ("pick_lists", 1))
+        for tool, kind in (("write_receipts", "receipts"), ("write_todo", "todo")):
+            out, err = self.call(tool)
+            self.assertFalse(err)
+            self.assertEqual(json.loads((self.root / out["data_file"]).read_text())["kind"], kind)
 
     def test_paths_outside_the_site_are_refused(self):
         out, err = self.call("read_export", export_dir="../../etc", reset=True)

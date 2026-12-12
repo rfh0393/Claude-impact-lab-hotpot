@@ -115,6 +115,16 @@ def write_receipts(wf):
     return outputs.receipts(wf)
 
 
+def receipt_data(wf):
+    """Receipts as structured data for the printed receipt (ui-contract/receipt.schema.json)."""
+    return outputs.receipt_data(wf)
+
+
+def pick_list_data(wf, order_nos=None):
+    """Pick lists as structured data for the printed pick list (ui-contract/pick_list.schema.json)."""
+    return outputs.pick_list_data(wf, order_nos)
+
+
 def write_todo(wf):
     return outputs.todo(wf)
 
