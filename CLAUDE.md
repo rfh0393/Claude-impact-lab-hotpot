@@ -24,6 +24,10 @@ python3 tools/triage_comments.py path/to/impact-labs-december-2026/data output/c
 
 The input data is not in this repo. It comes from `Houston-Claude-Community/impact-labs-december-2026` on GitHub (`data/p3_orders.csv`, `data/p3_order_lines.csv`, `data/p3_available_food_list.csv`). After changing rules, rerun and diff `output/comment_triage.csv` to see the effect.
 
+## Evals
+
+`evals/` holds a lightweight eval harness (stdlib only): `python3 evals/run.py`. It runs triage, approval-rule, invariant and session-trace evals against the plugin tools in `order-review/connector/order_review` if present, else against `evals/stub_tools.py`. `evals/live.py` optionally runs the skill against Claude with a scripted facilitator and grades the trace. See `evals/README.md`. Run the evals after changing the triage script, the tools or the approval flow.
+
 ## How the triage works
 
 `main()` loads the three CSVs, runs `detect()` on each order's comment, then `apply_impact()`, then sorts rows by tier, requested date, order number.
