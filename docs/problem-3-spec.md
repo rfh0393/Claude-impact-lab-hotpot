@@ -27,7 +27,7 @@ Source: [p3\_orders.csv](https://github.com/Houston-Claude-Community/impact-labs
 
 ## Goals and non-goals
 
-The step succeeds if comment requests reach the warehouse as correct order lines before processing, 48 hours out, with the facilitator signing off on every change.
+The step succeeds if comment requests reach the warehouse as correct order lines before processing, 48 hours out, with the facilitator approving every change, or acknowledging it for Tier 1 auto changes.
 
 **Goals**
 
@@ -112,7 +112,7 @@ Every request is split and normalized (R1, R2), then goes through the same seven
 
 ![Request sorting: 7 checks, 4 tiers](img/problem-3-request-sorting.png)
 
-Check 5 is a conversion, not a gate: milk comes 4 gallons to a case, so 6 gallons becomes 2 cases (8 gallons). Tier 1 lines go straight into the working file; nothing reaches Primarius or the pick list until the facilitator approves the file. That sign-off stays until workers have built confidence in the Tier 1 results.
+Check 5 is a conversion, not a gate: milk comes 4 gallons to a case, so 6 gallons becomes 2 cases (8 gallons). Tier 1 lines go straight into the working file; nothing reaches Primarius or the pick list until the facilitator approves the file. Tier 1 lines are marked auto, and the facilitator acknowledges them in one step before sync, rather than approving each one. That stays until workers have built confidence in the Tier 1 results.
 
 The tiers follow the review order of requests, then swaps, then open questions. Tiers 1 and 2 are requests, Tier 3 holds swaps and other changes to existing lines, and Tier 4 holds questions and delivery notes. Requests come first because they add lines without changing what the partner already chose.
 
@@ -151,7 +151,7 @@ The seven checks run on twelve rules: R1 to R10 come from the comment triage rul
 | R6 | Never guess a quantity | Use the number the partner wrote. None, or a need like "120 families": leave cases blank for staff. | Check 4 |
 | R7 | Convert to cases, round up | Milk is 4 x 1 gal a case, so 6 gal becomes 2 cases (8 gal). Show the conversion on the line. | Check 5 |
 | R8 | Inventory gates | The line must fit cases available and the agency limit, and be free to the partner; otherwise Tier 2 with the reason. | Check 6 |
-| R9 | Facilitator signs off | Nothing changes an order without staff approval. Claude applies Tier 1 and makes prompted changes in the working file; the facilitator approves the whole file just before sync. This stays until workers have built confidence in the results. | Before sync |
+| R9 | Facilitator signs off | Nothing changes an order without staff approval. Tier 1 lines Claude applies on its own are marked auto; the facilitator acknowledges them in one step instead of approving each line. Tier 2 and 3 changes are approved explicitly by prompting. The file syncs only after both, and this stays until workers have built confidence in the results. | Before sync |
 | R10 | Keep the source on every change | The original comment, or the facilitator's prompt, rides with each change in the change log. | Every change |
 | R11 | Break ties by impact | When requests compete for scarce stock, or one request matches similar items, favor the one that feeds more people, using pounds as the proxy. | Checks 3 and 7 |
 | R12 | Write back only by sync | Claude never writes to Primarius. The approved working file is loaded in one sync, and orders changed in Primarius since the export are flagged, not overwritten. | Sync back |
@@ -202,17 +202,17 @@ Turkey requests ranked by impact (top and bottom of 20):
 
 ## Facilitator prompts and sync back
 
-The facilitator works the review queue in tier order by prompting Claude in plain language, then approves the working file for sync. Tier 1 can be checked in one pass; Tier 2 needs one field; Tier 3 needs the existing line checked; Tier 4 is routed, not added to the order.
+The facilitator works the review queue in tier order by prompting Claude in plain language, then approves the working file for sync. Tier 1 auto changes need only an acknowledgment for the batch; Tier 2 needs one field; Tier 3 needs the existing line checked; Tier 4 is routed, not added to the order.
 
 | What comes up | Example prompt | What Claude does |
 | --- | --- | --- |
-| Check Tier 1 | "Show me the Tier 1 lines you added today." | Lists each added line beside its comment, for a quick scan. |
+| Acknowledge Tier 1 | "Show me today's auto changes." Then: "Acknowledged." | Lists each auto line beside its comment for a scan, then records the acknowledgment with the facilitator and time. Any line the facilitator questions moves to explicit review. |
 | Tier 2: set a quantity | "Give SO900399 6 cases of turkey." | Adds the line, rechecks stock and impact rank, and logs it. |
 | Tier 3: approve a swap | "Approve the rice-to-pasta swap on SO900402." | Removes the 5 cases of rice, adds 5 cases of assorted pasta, and logs both. |
 | Tier 3: close no-ops | "Close the cancel-oats requests that have no oats line." | Marks them closed; no line changes. |
 | Call-in change | "P-044 called about SO900148: add 2 cases of eggs." | Makes the change, marks it as from a call, and logs it. |
 | Reject | "Don't add bread to SO900156." | Leaves the order as is; the comment stays in the log. |
-| Ready to sync | "Summarize every change by order, then mark the file approved." | Summarizes the change log and marks the working file approved for sync. |
+| Ready to sync | "Summarize every change by order, then mark the file approved." | Summarizes the change log. Marks the file approved only if the auto changes are acknowledged and every other change is approved. |
 
 **Sync back.** The approved working file is loaded into Primarius in one sync (R12). Before it loads, Claude compares each order with a fresh Primarius export: an order changed in Primarius since the first export, for example by a partner edit, is held back and listed for the facilitator, not overwritten.
 
@@ -262,7 +262,7 @@ Printing is settled: pick lists print from synced orders. The rest needs answers
 
 **For food bank staff**
 
-- [ ] **When Tier 1 can skip sign-off.** For now, nothing changes an order without staff approval: the facilitator signs off on Tier 1 just before sync. What track record would let Tier 1 skip that sign-off later?
+- [ ] **When Tier 1 can skip acknowledgment.** For now, the facilitator acknowledges every auto (Tier 1) change before sync, without approving each line. What track record would let Tier 1 skip that acknowledgment later?
 - [ ] **Milk rounding.** Is rounding 6 gallons up to 2 cases (8 gallons) right? That is what staff do now.
 - [ ] **Families to boxes.** How many produce boxes should "120 families" mean? A fixed number would move 13 requests into Tier 1.
 - [ ] **Paid items.** Can eggs, which cost the partner $7.25 a case, be added from a comment without asking the partner?
@@ -289,5 +289,5 @@ The triage rules have run on two weeks of real orders; next is wiring the skill 
 2. Get the staff decisions above and update the rules to match.
 3. Set up the export to a SharePoint folder and connect the Claude skill to it.
 4. Dry run: Claude builds the working file, change log and pick lists for one day's orders; nothing syncs. Compare with what the warehouse actually packed.
-5. Pilot one live cycle: facilitator prompts and approves, the file syncs to Primarius before the 48-hour cutoff, and volunteers pick from the new pick lists. Track how often the facilitator changes a Tier 1 line, as the evidence for when sign-off can be relaxed.
+5. Pilot one live cycle: facilitator prompts and approves, the file syncs to Primarius before the 48-hour cutoff, and volunteers pick from the new pick lists. Track how often the facilitator questions or changes an auto line, as the evidence for when the acknowledgment can be dropped.
 6. Rerun check 7 at sync time, not only at export: 62 listed lines were cut for "not enough on hand at processing" in this sample.
