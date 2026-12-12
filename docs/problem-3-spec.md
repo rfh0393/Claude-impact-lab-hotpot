@@ -63,7 +63,7 @@ The step succeeds if comment requests reach the warehouse as correct order lines
 | Sync back | Loading the approved working file into Primarius. |
 | Pick list | The printed sheet volunteers pick from, one per order. |
 | Claude plugin | The installable package for this workflow: the order review skills plus the SharePoint connector. |
-| Skill | One part of the plugin's playbook, such as triage or close-out, that Claude loads when the task matches or the facilitator calls it by name. |
+| Skill | The plugin's playbook, `review-orders`: the instructions and rules Claude loads when the facilitator runs it by name or asks to review orders. |
 | Facilitator (program staff) | Runs the plugin, prompts changes, takes call-ins, and approves the working file before sync. |
 | Warehouse volunteers | Pick from the pick list and build the pallets. |
 
@@ -83,16 +83,22 @@ Orders move from Primarius to SharePoint, where Claude and the facilitator chang
 
 ## The Claude plugin
 
-The solution ships as one [Claude plugin](https://code.claude.com/docs/en/plugins/overview), `order-review`. A plugin is a folder of components that Claude installs and loads as a unit. This one holds three skills (the playbook) and a SharePoint connector (the data). The plugin reads the export, writes only to SharePoint, and never touches Primarius.
+The solution ships as one [Claude plugin](https://code.claude.com/docs/en/plugins/overview), `order-review`. A plugin is a folder of components that Claude installs and loads as a unit. This one holds a single skill (the playbook) and a SharePoint connector (the data). The facilitator runs one thing, and the skill carries the session from triage to sync. The plugin reads the export, writes only to SharePoint, and never touches Primarius.
 
 **Components**
 
-| Component | What it does | Facilitator runs it as |
+| Component | What it does |
+| --- | --- |
+| `review-orders` skill | The whole playbook, run as `/order-review:review-orders` or by asking "review today's orders". It works in three phases, each starting when the one before finishes. |
+| SharePoint connector | A remote MCP server, listed in the plugin's `.mcp.json` by its `https://` URL, that reads the export folder and writes the working file, change log, receipts, to-do list and pick lists. The skill uses it; the facilitator never calls it directly. |
+
+| Phase | What the skill does | Ends when |
 | --- | --- | --- |
-| `review-orders` skill | Reads the export, triages every comment through the seven checks, applies Tier 1 to the working file, then walks the facilitator through Tiers 1 to 4 in the conversation. | `/order-review:review-orders`, or "review today's orders" |
-| `close-out` skill | Once every request is approved, rejected or deferred, writes the receipts, the to-do list and the change log summary, and marks the working file approved. | `/order-review:close-out` |
-| `sync-check` skill | Before sync, compares the working file with a fresh Primarius export and holds back orders that changed since (R12). Prints pick lists for the rest. | `/order-review:sync-check` |
-| SharePoint connector | A remote MCP server, listed in the plugin's `.mcp.json` by its `https://` URL, that reads the export folder and writes the working file, change log, receipts, to-do list and pick lists. | Used by the skills; not called directly |
+| 1. Triage | Reads the export, sorts every comment through the seven checks, applies Tier 1 to the working file, then walks the facilitator through Tiers 1 to 4 in the conversation. | Every request is approved, rejected or deferred. |
+| 2. Close out | Writes the receipts, the to-do list and the change log summary, and marks the working file approved. | The facilitator confirms the receipts. |
+| 3. Sync check | Compares the working file with a fresh Primarius export and holds back orders that changed since (R12). Prints pick lists for the rest. | Every order is synced or listed as held. |
+
+The facilitator can stop after any phase and pick up later; the working file and change log in SharePoint hold the state.
 
 The business rules (R1 to R12), the item and unit tables, and the receipt and to-do list formats live as reference files inside the `review-orders` skill. When the food bank answers an open decision, such as milk rounding or families to boxes, the change is a one-line edit to a reference file and a new plugin version.
 
@@ -104,23 +110,19 @@ order-review/
 │   └── plugin.json          name, version, description
 ├── .mcp.json                SharePoint connector (remote https URL)
 └── skills/
-    ├── review-orders/
-    │   ├── SKILL.md         triage playbook: checks, tiers, behavior rules
-    │   └── references/
-    │       ├── rules.md     R1 to R12
-    │       ├── items.md     comment words to item codes, case sizes
-    │       └── formats.md   receipt, to-do list, change log, pick list
-    ├── close-out/
-    │   └── SKILL.md
-    └── sync-check/
-        └── SKILL.md
+    └── review-orders/
+        ├── SKILL.md         playbook: phases, checks, tiers, behavior rules
+        └── references/
+            ├── rules.md     R1 to R12
+            ├── items.md     comment words to item codes, case sizes
+            └── formats.md   receipt, to-do list, change log, pick list
 ```
 
 **Why this shape**
 
 - **Runs where the facilitator already works.** Skills and connectors load in Claude chat, Cowork and Claude Code alike, so the facilitator can use the Claude app they have. Nothing to host.
 - **Remote connector, not a local server.** A local MCP server would not run in Claude chat; a connector referenced by URL works everywhere.
-- **No hooks or bundled executables.** Hooks are skipped in chat, and a plugin with a `bin/` folder cannot be installed on claude.ai, so the plugin is skills and a connector only.
+- **No hooks or bundled executables.** Hooks are skipped in chat, and a plugin with a `bin/` folder cannot be installed on claude.ai, so the plugin is one skill and a connector only.
 - **One install for the team.** The food bank adds the plugin once, from claude.ai Customize > Plugins (upload the folder or a `.zip`) or from a marketplace repo the organization controls, and every facilitator gets the same rules and version.
 
 **Reads from SharePoint**
@@ -276,7 +278,7 @@ The solution is a Claude plugin, not an app. There is no separate dashboard to b
 
 Tier 1 is an acknowledgement, not a review: the checks have already passed, so the facilitator only confirms. Judgment is spent on Tiers 2 and 3.
 
-**What the session produces.** Once every request is approved, rejected or deferred, the `close-out` skill produces two outputs.
+**What the session produces.** Once every request is approved, rejected or deferred, the skill moves to close-out and produces two outputs.
 
 - **Receipts, one per approved order.** Each receipt lists the order's lines, marks the ones added or changed with the comment or prompt behind them, and gives total cases and pounds. The receipts are the record of what the facilitator approved, and they match what syncs back to Primarius.
 - **To-do list, when anything is left open.** One item per request that could not be turned into an order line in the session: a partner who has to confirm a paid item or a quantity, a question only the partner can answer, a delivery note for transportation, or an order held back at sync. Each item names the order, what is needed and who acts. No contact details.
