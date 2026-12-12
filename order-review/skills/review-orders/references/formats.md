@@ -21,6 +21,9 @@ for sync?"
 
 ## Receipt (one per approved order)
 
+Also written as `receipts.json` for the printed receipt; the fields are in
+`ui-contract/README.md`. Pick lists and the to-do list have JSON versions too.
+
 **Receipt: SO900143 (P-035, delivery 2026-12-07, 08:30)**
 
 | Item | Description | Cases | Line lb | Source |
@@ -44,11 +47,14 @@ request_id, note, override_reason, time.
 
 ## Pick list (one per synced order)
 
-Header: order, partner ID, requested date, pickup or delivery, time. One block
-per pallet, Dry then Refrigerated then Frozen; heaviest case first within a
-block; tick box, item, description, cases, lb per case, line lb, note. Lines
-from a comment or call say so. Pallet and order totals. Printed in requested
-date and time order.
+Header: order, partner ID, pickup or delivery, requested date, and the driver's
+window and driver from the delivery sheet (the partner's checkout time only
+when there is no sheet). One block per zone: Dry, Cooler (refrigerated),
+Freezer, then Forklift for whole-pallet items, each with its pallet count.
+Within a zone, lines run base, middle, top (stacking order), heaviest case
+first: tick box, layer, item, description, cases, lb per case, line lb, note.
+Lines from a comment or call say so. Order total in cases and pounds. Printed
+in requested date and time order. Fields: `ui-contract/README.md`.
 
 ## Primarius import file (primarius_import.csv)
 

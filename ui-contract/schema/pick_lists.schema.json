@@ -1,0 +1,283 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Order review pick lists (pick_lists.json)",
+ "type": "object",
+ "additionalProperties": false,
+ "properties": {
+  "schema_version": {
+   "const": "1"
+  },
+  "kind": {
+   "const": "pick_lists"
+  },
+  "pick_lists": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "schema_version": {
+      "const": "1"
+     },
+     "kind": {
+      "const": "pick_list"
+     },
+     "order_no": {
+      "type": "string",
+      "pattern": "^SO\\d+$"
+     },
+     "partner_id": {
+      "type": "string",
+      "pattern": "^P-\\d+$"
+     },
+     "delivery_or_pickup": {
+      "enum": [
+       "delivery",
+       "pickup"
+      ]
+     },
+     "requested_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     },
+     "time": {
+      "type": "string",
+      "pattern": "^\\d{2}:\\d{2}$",
+      "description": "The time the partner chose"
+     },
+     "window": {
+      "type": "string",
+      "description": "The two-hour window the driver works to, from the delivery sheet (e.g. 08:00-10:00); empty when no sheet has the order. Print this, not time, when set: drivers don't use the partner's time."
+     },
+     "driver": {
+      "type": "string",
+      "description": "Driver letter from the delivery sheet (e.g. Driver C); empty when none"
+     },
+     "comment": {
+      "type": "string",
+      "description": "The partner's comment, already redacted"
+     },
+     "contact_redacted": {
+      "type": "boolean",
+      "description": "True when a phone or email was voided from the comment"
+     },
+     "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "status": {
+        "const": "approved"
+       },
+       "approved_by": {
+        "type": "string",
+        "minLength": 1
+       },
+       "approved_at": {
+        "type": "string",
+        "description": "ISO 8601 time of the facilitator's sign-off"
+       }
+      },
+      "required": [
+       "status",
+       "approved_by",
+       "approved_at"
+      ],
+      "description": "Facilitator sign-off on the working file. Receipts and pick lists only exist after it."
+     },
+     "sync": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "status": {
+        "const": "synced"
+       },
+       "checked_at": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "status",
+       "checked_at"
+      ],
+      "description": "Pick lists exist only for orders that passed sync_check"
+     },
+     "pallets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "zone": {
+         "enum": [
+          "Dry",
+          "Refrigerated",
+          "Frozen",
+          "Forklift"
+         ],
+         "description": "Print order. Refrigerated may print as Cooler, Frozen as Freezer. Forklift holds whole-pallet items."
+        },
+        "pallet_count": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "pallet_count_source": {
+         "enum": [
+          "delivery_sheet",
+          "estimate",
+          "whole_pallets"
+         ],
+         "description": "delivery_sheet: the count on the printed delivery sheet. estimate: 1,500 lb or 60 cases per pallet, at least 1. whole_pallets: one per case on the forklift."
+        },
+        "line_count": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "cases": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "lb": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "lines": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+           "done": {
+            "type": "boolean",
+            "description": "Always false: the tick box to print"
+           },
+           "item_code": {
+            "type": "string"
+           },
+           "description": {
+            "type": "string"
+           },
+           "cases": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "lb_per_case": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "line_lb": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "whole_pallet": {
+            "type": "boolean",
+            "description": "The case is a whole pallet (packing 1 PALLET): pick it by forklift"
+           },
+           "layer": {
+            "enum": [
+             "base",
+             "middle",
+             "top",
+             null
+            ],
+            "description": "Stacking layer: base (cans, sacks, liquids, frozen meat), middle (boxes, totes, fruit, light goods), top (bread, deli, berries, eggs). null on the forklift."
+           },
+           "marker": {
+            "enum": [
+             "partner",
+             "auto",
+             "comment",
+             "prompt",
+             "call"
+            ]
+           },
+           "change": {
+            "enum": [
+             null,
+             "added",
+             "changed"
+            ]
+           },
+           "note": {
+            "type": "string",
+            "description": "Empty for the partner's own unchanged lines"
+           }
+          },
+          "required": [
+           "done",
+           "item_code",
+           "description",
+           "cases",
+           "lb_per_case",
+           "line_lb",
+           "whole_pallet",
+           "layer",
+           "marker",
+           "change",
+           "note"
+          ]
+         }
+        }
+       },
+       "required": [
+        "zone",
+        "pallet_count",
+        "pallet_count_source",
+        "line_count",
+        "cases",
+        "lb",
+        "lines"
+       ]
+      }
+     },
+     "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "cases": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "lb": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "from_comments_lb": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "required": [
+       "cases",
+       "lb",
+       "from_comments_lb"
+      ]
+     }
+    },
+    "required": [
+     "schema_version",
+     "kind",
+     "order_no",
+     "partner_id",
+     "delivery_or_pickup",
+     "requested_date",
+     "time",
+     "window",
+     "driver",
+     "comment",
+     "contact_redacted",
+     "approval",
+     "sync",
+     "pallets",
+     "totals"
+    ]
+   }
+  }
+ },
+ "required": [
+  "schema_version",
+  "kind",
+  "pick_lists"
+ ]
+}

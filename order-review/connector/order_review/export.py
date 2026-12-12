@@ -24,6 +24,12 @@ FILES = {
     "food": "p3_available_food_list.csv",
 }
 
+# Optional: the printed delivery sheets as data. Only the fields a pick list needs
+# are kept (driver letter, the window the driver works to, pallets per zone); the
+# handwritten note is dropped because it can carry contact details.
+DELIVERY_SHEETS = "p3_delivery_sheets.csv"
+DELIVERY_FIELDS = ("driver", "window_given", "pallets_dry", "pallets_refrigerated", "pallets_frozen")
+
 OPEN_STATUSES = {"Entered", "Reviewed", "Confirmed"}  # not yet picked or released
 
 
@@ -42,6 +48,7 @@ class Export:
     food: dict
     source: str = ""
     lines_by_order: dict = field(default_factory=dict)
+    delivery: dict = field(default_factory=dict)  # order_no -> DELIVERY_FIELDS
 
     def __post_init__(self):
         if not self.lines_by_order:
@@ -77,4 +84,9 @@ def read_export(data_dir):
     orders = _read(d / FILES["orders"])
     lines = _read(d / FILES["order_lines"])
     food = {r["item_code"]: r for r in _read(d / FILES["food"])}
-    return Export(orders=orders, order_lines=lines, food=food, source=str(d))
+    delivery = {}
+    if (d / DELIVERY_SHEETS).exists():
+        for r in _read(d / DELIVERY_SHEETS):
+            if r.get("order_no"):
+                delivery[r["order_no"]] = {k: r.get(k, "") for k in DELIVERY_FIELDS}
+    return Export(orders=orders, order_lines=lines, food=food, source=str(d), delivery=delivery)

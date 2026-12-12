@@ -1,0 +1,36 @@
+{
+ "schema_version": "1",
+ "kind": "todo",
+ "items": [
+  {
+   "order_no": "SO900269",
+   "requested_date": "2026-12-08",
+   "request_id": "",
+   "request": "",
+   "category": "Held at sync",
+   "needed": "order changed in Primarius since the export; not overwritten",
+   "who_acts": "Facilitator",
+   "suggestion": "Reload the order and redo its changes"
+  },
+  {
+   "order_no": "SO900190",
+   "requested_date": "2026-12-03",
+   "request_id": "SO900190-R1",
+   "request": "volunteers leave at 12, has to be before 11",
+   "category": "Delivery instruction: time window",
+   "needed": "Copy to delivery sheet; compare to driver window",
+   "who_acts": "Transportation",
+   "suggestion": "Add to the delivery sheet"
+  },
+  {
+   "order_no": "SO900149",
+   "requested_date": "2026-12-07",
+   "request_id": "SO900149-R1",
+   "request": "Any turkeys left for holiday distribution?",
+   "category": "Item clear, quantity missing",
+   "needed": "Set cases; frozen, check partner freezer; not settled in the session; on the to-do list",
+   "who_acts": "Facilitator",
+   "suggestion": "Call the partner agency"
+  }
+ ]
+}
