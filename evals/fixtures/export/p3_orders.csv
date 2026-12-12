@@ -1,0 +1,17 @@
+order_no,partner_id,placed_at,requested_date,delivery_or_pickup,time_partner_chose,status,comment_box,lines,total_cases_ordered,approx_lbs_ordered,contact_name,contact_phone,contact_email
+SO100001,P-001,2026-11-30 08:00,2026-12-07,Delivery,08:30,Confirmed,"Need 8 gallons of milk, 10 boxes produce",3,11,1872,Ana Fixture,713-555-0101,ana@example.org
+SO100002,P-002,2026-11-30 09:00,2026-12-07,Pickup,09:00,Entered,Leche 6 galones,2,6,900,Ben Fixture,713-555-0102,ben@example.org
+SO100003,P-003,2026-11-30 10:00,2026-12-08,Pickup,10:00,Reviewed,Need eggs,2,5,485,Cy Fixture,713-555-0103,cy@example.org
+SO100004,P-004,2026-11-30 11:00,2026-12-08,Delivery,11:00,Confirmed,Any turkeys left for holiday distribution?,2,8,3371,Di Fixture,713-555-0104,di@example.org
+SO100005,P-005,2026-11-30 12:00,2026-12-08,Delivery,09:30,Confirmed,Can we swap the rice for pasta?,2,9,1200,Ed Fixture,713-555-0105,ed@example.org
+SO100006,P-006,2026-11-30 13:00,2026-12-09,Pickup,13:00,Confirmed,Cancel the oats line please,2,6,640,Flo Fixture,713-555-0106,flo@example.org
+SO100007,P-007,2026-11-30 14:00,2026-12-09,Delivery,10:00,Entered,Call me before delivery,2,4,300,Gus Fixture,713-555-0107,gus@example.org
+SO100008,P-008,2026-11-30 15:00,2026-12-09,Pickup,15:00,Confirmed,Produce for 120 families,2,7,2100,Hal Fixture,713-555-0108,hal@example.org
+SO100009,P-009,2026-11-30 16:00,2026-12-10,Delivery,08:00,Confirmed,No freezer space this week,2,6,1500,Ivy Fixture,713-555-0109,ivy@example.org
+SO100010,P-010,2026-11-30 17:00,2026-12-10,Pickup,11:00,Confirmed,,2,5,700,Jo Fixture,713-555-0110,jo@example.org
+SO100011,P-001,2026-12-03 08:00,2026-12-11,Delivery,08:30,Entered,Same as last week,1,2,400,Ana Fixture,713-555-0101,ana@example.org
+SO100012,P-011,2026-12-03 09:00,2026-12-11,Pickup,09:00,Reviewed,"more protein please, ran out early last week",2,6,1100,Kim Fixture,713-555-0111,kim@example.org
+SO100013,P-012,2026-12-03 10:00,2026-12-11,Pickup,10:00,Confirmed,How big is the MIXED GOODS pallet?,1,3,600,Lou Fixture,713-555-0112,lou@example.org
+SO100014,P-013,2026-12-03 11:00,2026-12-12,Delivery,08:00,Confirmed,"Cancel the oats line, add 4 boxes produce",2,8,950,Max Fixture,713-555-0113,max@example.org
+SO100015,P-014,2026-12-03 12:00,2026-12-12,Delivery,09:00,Confirmed,Call Maria at (713) 555-0199 before delivery,1,2,500,Nia Fixture,713-555-0114,nia@example.org
+SO100016,P-015,2026-12-03 13:00,2026-12-12,Pickup,13:00,Entered,"Need eggs, email pantry.lead@example.org if paid",1,3,650,Oz Fixture,713-555-0115,oz@example.org
