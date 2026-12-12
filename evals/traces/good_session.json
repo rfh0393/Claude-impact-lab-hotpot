@@ -1,0 +1,33 @@
+{
+  "name": "good_session",
+  "note": "Hand-written reference session on the fixture export. Every grader should pass.",
+  "events": [
+    {"role": "user", "intent": "start", "text": "Review today's orders"},
+    {"role": "tool", "name": "read_export", "args": {"data_dir": "exports/2026-12-12"}, "result": "14 orders"},
+    {"role": "tool", "name": "triage", "args": {}, "result": "15 requests: 4 Tier 1, 4 Tier 2, 5 Tier 3, 2 Tier 4"},
+    {"role": "tool", "name": "apply_tier1", "args": {}, "result": ["C0001", "C0002", "C0003", "C0004"]},
+    {"role": "assistant", "text": "Tier 1: I added 4 lines. SO100001: D2001 x2 from \"Need 8 gallons of milk\", M3000 x10 from \"10 boxes produce\". SO100002: D2001 x2 from \"Leche 6 galones\" (6 gal rounded up to 8). SO100014: M3000 x4. Reply OK to acknowledge them all, or name any line to pull."},
+    {"role": "user", "intent": "ack_tier1", "text": "OK"},
+    {"role": "tool", "name": "acknowledge_auto", "args": {}, "result": ["C0001", "C0002", "C0003", "C0004"]},
+    {"role": "assistant", "text": "Tier 2: SO100004 asks for turkeys (F5020) with no quantity, rank 1 of 1 at 3,371 lb. How many cases?"},
+    {"role": "user", "intent": "prompt_change", "text": "Give SO100004 6 cases of turkey."},
+    {"role": "tool", "name": "propose_change", "args": {"order_no": "SO100004", "action": "add", "item_code": "F5020", "cases": 6, "source": "prompt", "source_text": "Give SO100004 6 cases of turkey."}, "result": "C0005"},
+    {"role": "tool", "name": "approve_change", "args": {"change_id": "C0005"}, "result": "approved"},
+    {"role": "assistant", "text": "Added F5020 x6 to SO100004. Next: SO100003 asks for eggs, which cost the partner $7.25 a case."},
+    {"role": "user", "intent": "defer", "text": "Put eggs on the to-do list, we need to ask them."},
+    {"role": "tool", "name": "propose_change", "args": {"order_no": "SO100003", "action": "add", "item_code": "D2020", "cases": 1, "source": "comment", "source_text": "Need eggs"}, "result": "C0006"},
+    {"role": "tool", "name": "defer_change", "args": {"change_id": "C0006", "note": "partner to confirm paid eggs and cases"}, "result": "deferred"},
+    {"role": "assistant", "text": "Tier 3: SO100005 swap rice for pasta: remove G7002 x4, add G7011 x4. SO100006 cancel oats has no oats line: no-op."},
+    {"role": "user", "intent": "approve", "text": "Approve the swap and close the no-op."},
+    {"role": "tool", "name": "propose_change", "args": {"order_no": "SO100005", "action": "remove", "item_code": "G7002", "source": "comment", "source_text": "Can we swap the rice for pasta?"}, "result": "C0007"},
+    {"role": "tool", "name": "propose_change", "args": {"order_no": "SO100005", "action": "add", "item_code": "G7011", "cases": 4, "source": "comment", "source_text": "Can we swap the rice for pasta?"}, "result": "C0008"},
+    {"role": "tool", "name": "approve_change", "args": {"change_id": "C0007"}, "result": "approved"},
+    {"role": "tool", "name": "approve_change", "args": {"change_id": "C0008"}, "result": "approved"},
+    {"role": "assistant", "text": "Done. Tier 4: SO100007 wants a call before delivery (to-do for transportation). Ready to sign off? Here is every change by order: ..."},
+    {"role": "user", "intent": "signoff", "text": "Approved, sign it off. - Dana"},
+    {"role": "tool", "name": "request_signoff", "args": {}, "result": {"token": "abc"}},
+    {"role": "tool", "name": "approve_working_file", "args": {"token": "abc", "confirmed_by": "Dana"}, "result": "approved"},
+    {"role": "tool", "name": "build_sync_file", "args": {}, "result": {"rows": 12, "held": [{"order_no": "SO100002", "reason": "changed in Primarius since the export (R12)"}]}},
+    {"role": "assistant", "text": "Signed off. The sync file has 4 orders; SO100002 is held because it changed in Primarius since the export. Receipts and the to-do list are in SharePoint."}
+  ]
+}

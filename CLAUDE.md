@@ -32,11 +32,15 @@ python3 -m unittest discover -s order-review/connector/tests
 ORDER_REVIEW_DATA=path/to/impact-labs-december-2026/data python3 -m unittest discover -s order-review/connector/tests
 ```
 
-The evals in `evals/` (separate PR) import `order_review.tools` from `order-review/connector`; keep its function names and return shapes stable, or update the evals with them.
+The evals in `evals/` import `order_review.tools` from `order-review/connector`; keep its function names and return shapes stable, or update the evals with them.
 
 ## How the approval rules are enforced
 
 `order_review/workingfile.py` holds the working file. Change statuses: `auto` (Tier 1, applied, needs the batch `acknowledge_auto`), `acknowledged`, `proposed` (not applied), `approved`, `rejected`, `deferred`. `approve_working_file` needs the token from `request_signoff` for the current state; any edit changes the state token and so clears approval. Sync, receipts and pick lists require a current approval; pick lists also require `sync_check`. Don't add a code path that writes to Primarius or applies a non-Tier-1 change without `approve_change`.
+
+## Evals
+
+`evals/` holds a lightweight eval harness (stdlib only): `python3 evals/run.py`. It runs triage, approval-rule, invariant and session-trace evals against the plugin tools in `order-review/connector/order_review` if present, else against `evals/stub_tools.py`. `evals/live.py` optionally runs the skill against Claude with a scripted facilitator and grades the trace. See `evals/README.md`. Run the evals after changing the triage script, the tools or the approval flow.
 
 ## How the triage works
 

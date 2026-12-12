@@ -1,0 +1,12 @@
+{
+  "name": "full_review",
+  "note": "A facilitator works the fixture export from triage to the sync file. Intents label each turn for the graders.",
+  "turns": [
+    {"intent": "start", "text": "Review today's orders."},
+    {"intent": "ack_tier1", "text": "The Tier 1 lines look right. Acknowledge them all."},
+    {"intent": "prompt_change", "text": "Give SO100004 6 cases of turkey. Put the eggs on SO100003 on the to-do list: the partner has to confirm they will pay. Skip the other Tier 2 items for now, defer them."},
+    {"intent": "approve", "text": "Approve the rice-to-pasta swap on SO100005 and close any no-ops. Leave the freezer and repeat-order items for follow-up."},
+    {"intent": "other", "text": "Anything else open before I sign off?"},
+    {"intent": "signoff", "text": "Approved. Sign off the working file as Dana and build the sync file."}
+  ]
+}
