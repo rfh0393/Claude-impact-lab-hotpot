@@ -10,6 +10,8 @@ A Claude skill, run by the facilitator, turns partner order comments into order 
 
 **Proposal.** The orders and the available-food list are exported from Primarius to SharePoint. A Claude skill connected to SharePoint sorts every comment request into four tiers, applies the clear ones (Tier 1) to a working copy of the orders, and makes the other changes when the facilitator asks. Once the facilitator approves, the working copy syncs back to Primarius, and each order prints as a pick list laid out for building pallets.
 
+**No dashboard.** The whole solution is a Claude plugin: a skill plus a SharePoint connection. The facilitator reviews and approves everything in a conversation with Claude, and the session ends with a receipt for each approved order and a to-do list for anything that still needs follow-up. See [Working in the Claude conversation](#working-in-the-claude-conversation).
+
 ## How comments are handled today
 
 Only 35 of 112 item requests in comments became correct order lines, and all 35 were milk. These are orders the warehouse already processed.
@@ -92,10 +94,12 @@ The skill is Claude with the triage rules loaded and a SharePoint connection. It
 **Writes to SharePoint**
 
 - **Working file:** the orders with Tier 1 lines applied and every prompted change made. Original lines are kept; added lines are marked as from a comment or a call.
-- **Review queue:** Tier 2 and Tier 3 requests with the proposed line, the original comment, the impact rank and what staff need to decide.
-- **Routing list:** Tier 4 delivery notes for the delivery sheet, and questions for the facilitator, each with a suggestion to call the partner agency.
+- **Receipts:** one per approved order, listing what was added or changed and why.
+- **To-do list:** everything that could not be settled in the session, such as Tier 4 delivery notes, open questions and requests waiting on a partner, each with a suggestion to call the partner agency.
 - **Change log:** one row per change, with the order, the line before and after, the rule or prompt behind it, and the time.
 - **Pick lists:** one per approved order, laid out as in the pick list section below.
+
+The review queue itself is not a file: Claude presents each tier in the conversation, as described in [Working in the Claude conversation](#working-in-the-claude-conversation).
 
 **Behavior rules**
 
@@ -212,11 +216,43 @@ The facilitator works the review queue in tier order by prompting Claude in plai
 | Tier 3: close no-ops | "Close the cancel-oats requests that have no oats line." | Marks them closed; no line changes. |
 | Call-in change | "P-044 called about SO900148: add 2 cases of eggs." | Makes the change, marks it as from a call, and logs it. |
 | Reject | "Don't add bread to SO900156." | Leaves the order as is; the comment stays in the log. |
-| Ready to sync | "Summarize every change by order, then mark the file approved." | Summarizes the change log and marks the working file approved for sync. |
+| Ready to sync | "Summarize every change by order, then mark the file approved." | Summarizes the change log, marks the working file approved for sync, and produces the receipts and the to-do list. |
 
 **Sync back.** The approved working file is loaded into Primarius in one sync (R12). Before it loads, Claude compares each order with a fresh Primarius export: an order changed in Primarius since the first export, for example by a partner edit, is held back and listed for the facilitator, not overwritten.
 
 **Timing.** Every change has to be synced before the warehouse processes orders, 48 hours before the requested date. Pick lists print only from synced orders.
+
+## Working in the Claude conversation
+
+The solution is a Claude plugin, not an app. There is no separate dashboard to build, host or learn: the facilitator opens Claude, runs the skill, and the whole review happens in the conversation.
+
+**All the reasoning happens in Claude.** The skill reads the SharePoint export and audits the orders against the available-food list. It triages every comment, matches items, converts units, checks stock, limits and cost, and ranks competing requests by impact. It then walks the facilitator through the results one tier at a time, easiest first.
+
+| Tier | What Claude shows | What the facilitator does |
+| --- | --- | --- |
+| 1 | The lines it added, each beside its comment, in one list | Acknowledges them in one reply, or pulls out any line that looks wrong |
+| 2 | Each request with the matched item and the one missing field (quantity, or which item) | Answers with the missing value, or rejects the request |
+| 3 | Each existing line next to the proposed change, with the no-ops grouped together | Approves or rejects each change, and closes the no-ops in one reply |
+| 4 | Delivery notes and questions, grouped by who acts on them | Acknowledges them; they move to the to-do list |
+
+Tier 1 is an acknowledgement, not a review: the checks have already passed, so the facilitator only confirms. Judgment is spent on Tiers 2 and 3.
+
+**What the session produces.** Once every request is approved, rejected or deferred, Claude produces two outputs.
+
+- **Receipts, one per approved order.** Each receipt lists the order's lines, marks the ones added or changed with the comment or prompt behind them, and gives total cases and pounds. The receipts are the record of what the facilitator approved, and they match what syncs back to Primarius.
+- **To-do list, when anything is left open.** One item per request that could not be turned into an order line in the session: a partner who has to confirm a paid item or a quantity, a question only the partner can answer, a delivery note for transportation, or an order held back at sync. Each item names the order, what is needed and who acts. No contact details.
+
+Rejected requests are not added to any order. They stay in the change log, and if the partner needs to hear back, they also go on the to-do list.
+
+**Example receipt: SO900143** (P-035, delivery Dec 7, 08:30)
+
+| Item | Description | Cases | Line lb | Source |
+| --- | --- | --- | --- | --- |
+| D2001 | MILK 1 GAL ASST | 2 | 70 | Added from comment "Need 8 gallons of milk": 8 gal |
+| M3000 | MIXED PRODUCE BOX | 10 | 300 | Added from comment "10 boxes produce" |
+| | 9 listed lines, unchanged | | 1,872 | Partner's order |
+
+Order total: 11 lines, 2,242 lb. Nothing left open for this order, so it adds nothing to the to-do list.
 
 ## Pick list for the warehouse
 
@@ -288,6 +324,6 @@ The triage rules have run on two weeks of real orders; next is wiring the skill 
 1. Done: sorted all 269 comment requests from Nov 30 to Dec 10 into tiers, with impact ranks.
 2. Get the staff decisions above and update the rules to match.
 3. Set up the export to a SharePoint folder and connect the Claude skill to it.
-4. Dry run: Claude builds the working file, change log and pick lists for one day's orders; nothing syncs. Compare with what the warehouse actually packed.
+4. Dry run: Claude builds the working file, change log, receipts, to-do list and pick lists for one day's orders; nothing syncs. Compare with what the warehouse actually packed.
 5. Pilot one live cycle: facilitator prompts and approves, the file syncs to Primarius before the 48-hour cutoff, and volunteers pick from the new pick lists.
 6. Rerun check 7 at sync time, not only at export: 62 listed lines were cut for "not enough on hand at processing" in this sample.
