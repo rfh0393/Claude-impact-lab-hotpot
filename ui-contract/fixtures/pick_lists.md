@@ -15,7 +15,7 @@ Cooler: 3 pallets, 6 lines, 806 lb
 | Done | Layer | Item | Description | Cases | lb per case | Line lb | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | ☐ | base | P1160 | CABBAGE | 2 | 50 | 100 |  |
-| ☐ | base | D2001 | MILK 1 GAL ASST | 2 | 35 | 70 | From comment: Need 8 gallons of milk, 10 boxes produce |
+| ☐ | base | D2001 | MILK 1 GAL ASST | 2 (8 gallons) | 35 | 70 | From comment: Need 8 gallons of milk, 10 boxes produce |
 | ☐ | middle | P1120 | APPLES ASST | 5 | 40 | 200 |  |
 | ☐ | middle | M3000 | MIXED PRODUCE BOX | 10 | 30 | 300 | From comment: Need 8 gallons of milk, 10 boxes produce |
 | ☐ | top | B3010 | TORTILLAS ASST | 2 | 18 | 36 |  |
@@ -28,6 +28,38 @@ Forklift: 1 whole pallet, 1 lines, 900 lb
 | ☐ | forklift | M5500 | PRODUCE MIXED PALLET | 1 | 900 | 900 |  |
 
 Order total: 48 cases, 2,174 lb, of which 370 lb come from comments or calls.
+
+---
+
+**Pick list: SO900300 (P-088, delivery 2026-12-10, window 08:00-10:00, Driver A)**
+Comment: "need 6 gallons of milk and 4 boxes of produce"
+
+Dry: 4 pallets, 6 lines, 568 lb
+
+| Done | Layer | Item | Description | Cases | lb per case | Line lb | Note |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ☐ | base | G7041 | TEFAP GREEN BEANS CAN | 5 | 22 | 110 |  |
+| ☐ | base | G7055 | TUNA CAN 5 OZ | 2 | 15 | 30 |  |
+| ☐ | middle | G7011 | PASTA ASST | 5 | 20 | 100 |  |
+| ☐ | top | P1140 | BANANAS | 5 | 40 | 200 |  |
+| ☐ | top | B3001 | BREAD ASST | 4 | 25 | 100 |  |
+| ☐ | top | G7030 | CEREAL ASST | 2 | 14 | 28 |  |
+
+Cooler: 2 pallets, 3 lines, 202 lb
+
+| Done | Layer | Item | Description | Cases | lb per case | Line lb | Note |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ☐ | base | D2001 | MILK 1 GAL ASST | 1.5 (6 gallons) | 35 | 52 | From comment: need 6 gallons of milk and 4 boxes of produce |
+| ☐ | middle | M3000 | MIXED PRODUCE BOX | 4 | 30 | 120 | From comment: need 6 gallons of milk and 4 boxes of produce |
+| ☐ | top | L4005 | SANDWICHES/SALADS RTE | 2 | 15 | 30 |  |
+
+Freezer: 1 pallet, 1 lines, 152 lb
+
+| Done | Layer | Item | Description | Cases | lb per case | Line lb | Note |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ☐ | base | F5030 | PORK LOIN FRZ | 4 | 38 | 152 |  |
+
+Order total: 34.5 cases, 922 lb, of which 172 lb come from comments or calls.
 
 ---
 

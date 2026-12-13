@@ -54,7 +54,7 @@ class TriageTest(unittest.TestCase):
         got = {r["request_id"]: (r["tier"], r["item_code"], r["cases"]) for r in reqs}
         self.assertEqual(got["SO1-R1"], (1, "D2001", 2))   # 8 gal -> 2 cases (R7)
         self.assertEqual(got["SO1-R2"], (1, "M3000", 10))
-        self.assertEqual(got["SO5-R1"], (1, "D2001", 2))   # Spanish, 6 gal rounded up (R2, R7)
+        self.assertEqual(got["SO5-R1"], (1, "D2001", 1.5))   # Spanish, 6 gal = 1.5 cases, no rounding (R2, R7)
         self.assertEqual(got["SO2-R1"], (2, "D2020", None))  # no quantity (R6)
         self.assertEqual(got["SO4-R1"][0], 3)
         self.assertEqual(got["SO6-R1"][0], 4)
@@ -175,6 +175,11 @@ class RuleTest(unittest.TestCase):
         self.bad("SO2", "add", "B3001", 0, "prompt", "add bread")
         self.bad("SO2", "add", "B3001", 1.5, "prompt", "add bread")
 
+    def test_r7_milk_in_whole_gallons_no_rounding(self):
+        cid = tools.propose_change(self.wf, "SO2", "add", "D2001", 1.5, "prompt", "6 gallons of milk")
+        self.assertEqual(self.wf.change(cid)["cases"], 1.5)        # 6 gal, not rounded to 8
+        self.bad("SO2", "add", "D2001", 1.3, "prompt", "some milk")  # not a whole gallon
+
     def test_r10_source_required(self):
         self.bad("SO2", "add", "B3001", 1, "prompt", "  ")
 
@@ -271,7 +276,7 @@ class SyncTest(unittest.TestCase):
     def test_receipt_and_pick_list_layout(self):
         wf = finish_review(fresh_wf())
         rec = tools.write_receipts(wf)["SO1"]
-        self.assertIn("| D2001 | MILK 1 GAL ASST | 2 | 70 |", rec)
+        self.assertIn("| D2001 | MILK 1 GAL ASST | 2 (8 gallons) | 70 |", rec)
         self.assertIn("2 listed lines, unchanged", rec)
         tools.sync_check(wf, tools.read_export(self.fresh_dir))
         pl = tools.pick_lists(wf)["SO1"]

@@ -10,6 +10,7 @@ from .errors import ApprovalError, OrderReviewError, RuleViolation  # noqa: F401
 from .export import Export, read_export, read_export_files  # noqa: F401 (re-export)
 from .redact import redact_export, redact_text
 from .triage import triage_rows
+from .units import parse_cases
 from .workingfile import WorkingFile
 
 def redact_contacts(text):
@@ -28,7 +29,7 @@ def triage(export):
         out.append(dict(
             request_id=f"{r['order_no']}-R{seen[r['order_no']]}", order_no=r["order_no"],
             comment=r["comment"], tier=int(r["tier"][0]), category=r["category"],
-            item_code=r["item_code"] or None, cases=int(r["proposed_cases"]) if r["proposed_cases"] else None,
+            item_code=r["item_code"] or None, cases=parse_cases(r["proposed_cases"]),
             action=r["proposed_action"], reason=r["staff_decides"], impact_rank=r["impact_rank"],
             approx_lbs=int(r["approx_lbs_ordered"] or 0), status_at_export=r["status"]))
     return out

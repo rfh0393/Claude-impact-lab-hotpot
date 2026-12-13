@@ -11,6 +11,8 @@ plugin calls), then writes a few representative orders to ui-contract/fixtures/:
 
 - SO900143: two Tier 1 lines from the comment ("auto"), plus a call-in that
   lowers a partner line (the call note had a phone number; it prints redacted).
+- SO900300: "need 6 gallons of milk and 4 boxes of produce": 6 gallons stays
+  6 gallons (1.5 cases, R7: pickers pull single gallons), plus 4 produce boxes.
 - SO900261: a rice-for-pasta swap (one line removed, one added) from the comment.
 - SO900659: a cancelled oats line.
 - SO900399: the demo's turkey request ("Turkeys? Holiday distribution coming"
@@ -35,7 +37,7 @@ from order_review import outputs, tools, workingfile  # noqa: E402
 
 FIXED_TIME = "2026-12-12T15:00:00+00:00"
 APPROVER = "Dana"
-RECEIPT_ORDERS = ["SO900143", "SO900261", "SO900659", "SO900399", "SO900269"]
+RECEIPT_ORDERS = ["SO900143", "SO900300", "SO900261", "SO900659", "SO900399", "SO900269"]
 HELD_ORDER = "SO900269"
 CALL_NOTE = "Partner called from 713-555-0142: only 6 cases of juice this week"
 

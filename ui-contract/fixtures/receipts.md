@@ -3,11 +3,23 @@
 | Item | Description | Cases | Line lb | Source |
 | --- | --- | --- | --- | --- |
 | V8005 | JUICE ASST | 6 | 204 | Changed from 8 cases: "Partner called from [phone removed]: only 6 cases of juice this week" |
-| D2001 | MILK 1 GAL ASST | 2 | 70 | From comment: "Need 8 gallons of milk, 10 boxes produce" |
+| D2001 | MILK 1 GAL ASST | 2 (8 gallons) | 70 | From comment: "Need 8 gallons of milk, 10 boxes produce" |
 | M3000 | MIXED PRODUCE BOX | 10 | 300 | From comment: "Need 8 gallons of milk, 10 boxes produce" |
 | | 8 listed lines, unchanged | | 1,600 | Partner's order |
 
 Order total: 11 lines, 2,174 lb. Approved by Dana.
+
+---
+
+**Receipt: SO900300 (P-088, delivery 2026-12-10, 09:30)**
+
+| Item | Description | Cases | Line lb | Source |
+| --- | --- | --- | --- | --- |
+| D2001 | MILK 1 GAL ASST | 1.5 (6 gallons) | 52 | From comment: "need 6 gallons of milk and 4 boxes of produce" |
+| M3000 | MIXED PRODUCE BOX | 4 | 120 | From comment: "need 6 gallons of milk and 4 boxes of produce" |
+| | 8 listed lines, unchanged | | 750 | Partner's order |
+
+Order total: 10 lines, 922 lb. Approved by Dana.
 
 ---
 
@@ -49,7 +61,7 @@ Order total: 15 lines, 4,346 lb. Approved by Dana.
 
 | Item | Description | Cases | Line lb | Source |
 | --- | --- | --- | --- | --- |
-| D2001 | MILK 1 GAL ASST | 2 | 70 | From comment: "Leche 6 galones. Muchas gracias" |
+| D2001 | MILK 1 GAL ASST | 1.5 (6 gallons) | 52 | From comment: "Leche 6 galones. Muchas gracias" |
 | | 7 listed lines, unchanged | | 1,447 | Partner's order |
 
-Order total: 8 lines, 1,517 lb. Approved by Dana.
+Order total: 8 lines, 1,499 lb. Approved by Dana.

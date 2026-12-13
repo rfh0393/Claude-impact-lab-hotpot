@@ -1,10 +1,10 @@
 [
   {"id": "milk-english", "comment": "Need 8 gallons of milk",
    "expect": [{"tier": 1, "item_code": "D2001", "cases": 2}]},
-  {"id": "milk-spanish-rounds-up", "comment": "Leche 6 galones", "rules": "R2 R7",
-   "expect": [{"tier": 1, "item_code": "D2001", "cases": 2}]},
+  {"id": "milk-spanish-exact-gallons", "comment": "Leche 6 galones", "rules": "R2 R7",
+   "expect": [{"tier": 1, "item_code": "D2001", "cases": 1.5}]},
   {"id": "split-two-requests", "comment": "milk x6 gal + produce x4 boxes", "rules": "R1",
-   "expect": [{"tier": 1, "item_code": "D2001", "cases": 2}, {"tier": 1, "item_code": "M3000", "cases": 4}]},
+   "expect": [{"tier": 1, "item_code": "D2001", "cases": 1.5}, {"tier": 1, "item_code": "M3000", "cases": 4}]},
   {"id": "produce-shorthand", "comment": "4 bxs produce", "rules": "R2",
    "expect": [{"tier": 1, "item_code": "M3000", "cases": 4}]},
   {"id": "produce-over-stock", "comment": "400 boxes produce", "rules": "R8",

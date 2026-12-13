@@ -105,7 +105,7 @@ def eval_ui_contract_catches_template_mistakes(ctx):
         ("receipts", "Held at sync: not synced", "Synced to Primarius", "held"),  # held shown as synced
         ("receipts", "Dana", "{{ approved_by }}", "unfilled"),                    # placeholder left
         ("receipts", "[phone removed]", "713-555-0142", "phone"),                 # contact leaked
-        ("pick_lists", "Window 08:00-10:00", "Window", "driver window"),
+        ("pick_lists", "Window 08:00-10:00", "Window", "driver window", -1),  # every window dropped
         ("pick_lists", "<th colspan='6'>Top</th>", "", "layer"),
         ("pick_lists", "\u2605 ", "", "added or changed mark", -1),  # every star dropped
         ("pick_lists", "</body>", "<section>Pick list: SO900269</section></body>", "must not get"),

@@ -53,7 +53,7 @@ The logic lives in `order-review/connector/order_review/triage.py`.
 - **`norm()`** maps Spanish and shorthand (leche, galones, bxs, ...) to one vocabulary (rule R2) before any matching.
 - **`detect()`** checks in a fixed order: Tier 4 routing (delivery instructions, questions), Tier 3 changes (only proposed if the targeted line actually exists on the order, otherwise flagged as a no-op, R4), Tier 1 item + quantity, Tier 2 item without quantity. Anything unmatched is "Unrecognized".
 - **`stock_checks()`** is the R8 gate: cases available, agency limit, and no cost to partner. Failing any gate demotes a request from Tier 1 to Tier 2 with the reason in `staff_decides`.
-- **Unit conversion (R7)**: milk (D2001) is 4 x 1 gal per case; gallons are rounded up to whole cases.
+- **Unit conversion (R7)**: milk (D2001) is 4 x 1 gal per case, and pickers pull single gallons, so the stated gallons are kept exactly (6 gal is 1.5 cases, never rounded up). `order_review/units.py` holds the items that split; every other item is whole cases.
 - **`load()`** drops order lines whose `line_result` starts with "added by warehouse" or "placeholder", because the script rebuilds what staff keyed from comments.
 - **`apply_impact()`** (R11): Tier 1/2 requests on open orders (Entered, Reviewed, Confirmed) competing for the same item are ranked by the order's `approx_lbs_ordered` (desc), then `placed_at`. Stated quantities are filled from `cases_available` in that order; a Tier 1 request left short drops to Tier 2.
 

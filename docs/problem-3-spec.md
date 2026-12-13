@@ -100,7 +100,7 @@ The solution ships as one [Claude plugin](https://code.claude.com/docs/en/plugin
 
 The facilitator can stop after any phase and pick up later; the working file and change log in SharePoint hold the state.
 
-The business rules (R1 to R12), the item and unit tables, and the receipt and to-do list formats live as reference files inside the `review-orders` skill. When the food bank answers an open decision, such as milk rounding or families to boxes, the change is a one-line edit to a reference file and a new plugin version.
+The business rules (R1 to R12), the item and unit tables, and the receipt and to-do list formats live as reference files inside the `review-orders` skill. When the food bank answers an open decision, such as paid eggs or families to boxes, the change is a one-line edit to a reference file and a new plugin version.
 
 **Layout**
 
@@ -207,7 +207,7 @@ The seven checks run on twelve rules: R1 to R10 come from the comment triage rul
 | R4 | Check before changing | A swap, cancel or "no frozen" request becomes a proposal only if the line it refers to is on the order; otherwise it is flagged as a no-op. | Check 2 |
 | R5 | Match to one listed item | Match only to the available-food list. One match: propose it. Several: rank candidates by impact (R11) for staff. None: not available. | Check 3 |
 | R6 | Never guess a quantity | Use the number the partner wrote. None, or a need like "120 families": leave cases blank for staff. | Check 4 |
-| R7 | Convert to cases, round up | Milk is 4 x 1 gal a case, so 6 gal becomes 2 cases (8 gal). Show the conversion on the line. | Check 5 |
+| R7 | Convert to cases, no rounding | Milk is 4 x 1 gal a case, and pickers pull single gallons, so 6 gal is 1.5 cases (1 case plus 2 gallons). Show the gallons on the line and the pick list. | Check 5 |
 | R8 | Inventory gates | The line must fit cases available and the agency limit, and be free to the partner; otherwise Tier 2 with the reason. | Check 6 |
 | R9 | Facilitator signs off | Claude applies Tier 1 and makes prompted changes in the working file; the facilitator approves the whole file before sync. | Before sync |
 | R10 | Keep the source on every change | The original comment (after contact details are voided), or the facilitator's prompt, rides with each change in the change log. | Every change |
@@ -353,7 +353,7 @@ Printing is settled: pick lists print from synced orders. The rest needs answers
 **For food bank staff**
 
 - [ ] **Tier 1 without asking.** Is it fine for Claude to apply Tier 1 lines to the working file, with the facilitator checking them before sync?
-- [ ] **Milk rounding.** Is rounding 6 gallons up to 2 cases (8 gallons) right? That is what staff do now.
+- [x] **Milk rounding.** Decided: no rounding. 6 gallons is 1.5 cases; pickers pull single gallons from a case.
 - [ ] **Families to boxes.** How many produce boxes should "120 families" mean? A fixed number would move 13 requests into Tier 1.
 - [ ] **Paid items.** Can eggs, which cost the partner $7.25 a case, be added from a comment without asking the partner?
 - [ ] **Which pasta.** When a partner swaps out rice, does the free assorted pasta or the paid spaghetti replace it?

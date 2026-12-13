@@ -126,7 +126,7 @@ def triage(export):
         out.append(dict(
             request_id=f"R{i:04d}", order_no=r["order_no"], comment=r["comment"],
             tier=int(r["tier"][0]), category=r["category"], item_code=r["item_code"] or None,
-            cases=int(r["proposed_cases"]) if r["proposed_cases"] not in ("", None) else None,
+            cases=(lambda v: int(v) if float(v).is_integer() else float(v))(r["proposed_cases"]) if r["proposed_cases"] not in ("", None) else None,
             action=r["proposed_action"], reason=r["staff_decides"],
             impact_rank=r["impact_rank"], approx_lbs=r["approx_lbs_ordered"]))
     return out

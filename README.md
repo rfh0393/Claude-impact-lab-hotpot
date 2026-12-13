@@ -78,7 +78,7 @@ More detail: [`order-review/README.md`](order-review/README.md) (plugin and tool
 - **Primarius is not connected.** The "export" is the sample CSVs. Sync back produces an import file. Nothing is loaded into Primarius, and Claude never writes to it by design.
 - **The R12 "changed since export" check** runs against a second, hand-edited copy of the export, not a live Primarius pull.
 - **Item matching is keyword rules tuned to the two-week sample.** New phrasings fall to Claude to read in the conversation, which is less tested.
-- **Business decisions are our guesses** until staff confirm them: rounding milk gallons up to whole cases, whether eggs ($7.25 a case) can be added without asking, how many produce boxes "120 families" means. See "Open decisions" in the spec.
+- **Business decisions are our guesses** until staff confirm them: whether eggs eggs ($7.25 a case) can be added without asking, how many produce boxes "120 families" means. See "Open decisions" in the spec.
 
 **Data:** The Impact Lab sample data (orders Nov 30 to Dec 10, 2026), from [`impact-labs-december-2026/data`](https://github.com/Houston-Claude-Community/impact-labs-december-2026/tree/main/data); it is not copied into this repo. Small made-up fixtures for the tests and evals live in `evals/fixtures/` and `order-review/connector/tests/fixtures/`. All contact details in them are fake (555 numbers, example.com).
 
@@ -96,7 +96,7 @@ The solution is a [Claude plugin](https://code.claude.com/docs/en/plugins/overvi
 - **A SharePoint connector in Claude** that can read that folder and write a working folder, either their existing Microsoft 365 connector or this one hosted as a remote MCP server.
 - **A way to load the sync file into Primarius:** an import, a bot, or someone keying the approved changes.
 - **One facilitator** who runs the review each day in Claude (chat, Cowork or Claude Code).
-- **Answers to the staff decisions** listed in the spec (milk rounding, paid items, families-to-boxes, which pasta replaces rice).
+- **Answers to the staff decisions** listed in the spec (paid items, families-to-boxes, which pasta replaces rice).
 
 ## What we'd build next
 

@@ -100,13 +100,13 @@
          ]
         },
         "cases": {
-         "type": "integer",
+         "type": "number",
          "minimum": 0,
-         "description": "Cases after the change (0 when removed)"
+         "description": "Cases after the change (0 when removed) Whole cases, except quarter cases of milk (whole gallons, R7)"
         },
         "cases_before": {
          "type": [
-          "integer",
+          "number",
           "null"
          ],
          "description": "Cases before; null for an added line"
@@ -136,6 +136,18 @@
         },
         "change_id": {
          "type": "string"
+        },
+        "units": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "minimum": 0,
+         "description": "Single units for an item pickers split from the case (milk: gallons, R7). Null for whole-case items. Print this instead of cases when set."
+        },
+        "unit": {
+         "type": "string",
+         "description": "Name of those units (\"gallons\"); empty for whole-case items"
         }
        },
        "required": [

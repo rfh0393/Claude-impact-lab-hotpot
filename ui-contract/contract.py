@@ -44,6 +44,8 @@ _TYPES = {"string": str, "integer": int, "boolean": bool, "object": dict, "array
 def _is(value, t):
     if t == "integer":
         return isinstance(value, int) and not isinstance(value, bool)
+    if t == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
     return isinstance(value, _TYPES[t])
 
 
@@ -146,7 +148,17 @@ def to_text(raw):
 
 
 def _num(n):
+    if isinstance(n, float):
+        return {f"{n:g}", f"{n:,g}"}
     return {str(n), f"{n:,}"}
+
+
+def _qty(l, key="cases"):
+    """A line's quantity: its cases, or for a split item (milk) its single units."""
+    alts = _num(l[key])
+    if l.get("units") is not None and key == "cases":
+        alts |= {f"{l['units']} {l['unit']}", f"{l['units']} {l['unit'][:3]}"}
+    return alts
 
 
 def expected(kind, d):
@@ -162,7 +174,7 @@ def expected(kind, d):
         for i, l in enumerate(d["changed_lines"]):
             need += [(f"line {i} item code", {l["item_code"]}),
                      (f"line {i} description", {l["description"]}),
-                     (f"line {i} cases", _num(l["cases"])),
+                     (f"line {i} cases", _qty(l)),
                      (f"line {i} source text", {l["source_text"]})]
             if l["cases_before"] is not None:
                 need.append((f"line {i} cases before", _num(l["cases_before"])))
@@ -188,9 +200,13 @@ def expected(kind, d):
             for l in p["lines"]:
                 need += [(f"{l['item_code']} item code", {l["item_code"]}),
                          (f"{l['item_code']} description", {l["description"]}),
-                         (f"{l['item_code']} cases", _num(l["cases"]))]
+                         (f"{l['item_code']} cases", _qty(l))]
         need.append(("order total lb", _num(d["totals"]["lb"])))
-        need.append(("order total cases", _num(d["totals"]["cases"])))
+        lines = [l for p in d["pallets"] for l in p["lines"]]
+        whole = sum(l["cases"] for l in lines if l.get("units") is None)
+        # With milk picked by the gallon, "33 cases + 6 gallons" is the total too.
+        need.append(("order total cases", _num(d["totals"]["cases"]) |
+                     ({f"{whole:g} cases"} if any(l.get("units") is not None for l in lines) else set())))
     if kind == "todo":
         need += [("order number", {d["order_no"]}), ("requested date", {d["requested_date"]}),
                  ("needed", {d["needed"]}), ("who acts", {d["who_acts"]})]

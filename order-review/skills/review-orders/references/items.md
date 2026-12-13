@@ -5,7 +5,7 @@ anything else. Case sizes and weights come from the list itself.
 
 | Comment says | Item | Case | Notes |
 | --- | --- | --- | --- |
-| milk, leche, gallons, galones | D2001 MILK 1 GAL ASST | 4 x 1 gal, 35 lb | Gallons to cases, round up (R7) |
+| milk, leche, gallons, galones | D2001 MILK 1 GAL ASST | 4 x 1 gal, 35 lb | Gallons to cases, exact: 6 gal is 1.5 cases, never round up (R7) |
 | produce, boxes, bxs | M3000 MIXED PRODUCE BOX | 1 box ~30 lb | "For N families" has no count: facilitator sets boxes |
 | eggs | D2020 EGGS 15 DZ | 24 lb | Partner pays $7.25 a case: needs override_reason |
 | bread | B3001 BREAD ASST | 1 tote ~25 lb | |

@@ -12,11 +12,12 @@ tools/triage_comments.py at the repo root is a thin wrapper around this module,
 so the committed output/comment_triage.csv stays reproducible.
 """
 import csv
-import math
 import re
 import sys
 from collections import defaultdict
 from pathlib import Path
+
+from .units import describe, fmt_cases, parse_cases
 
 from .redact import redact_rows
 
@@ -172,14 +173,12 @@ def detect(comment, order, lines, food, prior_orders):
              or re.search(r"milk[^\d]{0,20}(\d+)", t))
     if m:
         gal = int(m.group(1))
-        cases = math.ceil(gal / 4)  # D2001 packs 4 x 1 gal
+        cases = parse_cases(gal / 4)  # D2001 packs 4 x 1 gal; pickers pull single gallons (R7)
         ok, notes = stock_checks("D2001", cases, food)
-        extra = f" (rounded up from {gal} gal to {cases * 4} gal)" if gal % 4 else ""
         add("Item + quantity, in stock" if ok else "Item + quantity, stock or limit issue",
-            1 if ok else 2, "D2001", str(cases),
-            f"Add D2001 x{cases}{extra}",
-            ("Bulk approve" + (" (rounded up to a full case)" if extra else "")) if ok
-            else "; ".join(notes))
+            1 if ok else 2, "D2001", fmt_cases(cases),
+            f"Add D2001: {describe('D2001', cases)}",
+            "Bulk approve" if ok else "; ".join(notes))
     m = (re.search(r"(\d+)\s*(?:produce\s*)?boxes?\b", t)
          or re.search(r"produce[^\d]{0,6}(\d+)\s*boxes?\b", t)
          or re.search(r"(\d+)\s*produce", t))
@@ -246,13 +245,13 @@ def apply_impact(rows, orders, food):
             r["impact_rank"] = f"{i} of {len(group)}"
             if not r["proposed_cases"]:
                 continue
-            want = int(r["proposed_cases"])
+            want = parse_cases(r["proposed_cases"])
             give = min(want, max(left, 0))
             left -= give
             if give < want and r["tier"][0] == "1":
                 r["tier"] = TIERS[2]
                 r["category"] = "Item + quantity, short after higher-impact requests"
-                r["proposed_cases"] = str(give)
+                r["proposed_cases"] = fmt_cases(give)
                 r["staff_decides"] = (f"Only {give} of {want} cases left after larger orders; "
                                       "approve the partial, or move stock")
 

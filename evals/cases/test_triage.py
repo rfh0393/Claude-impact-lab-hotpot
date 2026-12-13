@@ -94,7 +94,10 @@ def eval_tier1_passes_every_gate(ctx):
         if r["tier"] != 1:
             continue
         f = ex.food[r["item_code"]]
-        assert isinstance(r["cases"], int) and r["cases"] > 0, r
+        # Whole cases, except milk, which pickers split into single gallons (R7: no rounding).
+        per = 4 if r["item_code"] == "D2001" else 1
+        assert isinstance(r["cases"], (int, float)) and r["cases"] > 0, r
+        assert float(r["cases"] * per).is_integer(), r
         assert r["cases"] <= int(f["cases_available"]), r
         if f["limit_per_agency_cases"]:
             assert r["cases"] <= int(f["limit_per_agency_cases"]), r

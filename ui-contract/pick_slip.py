@@ -77,7 +77,7 @@ def e(v):
 
 
 def n(v):
-    return f"{v:,}"
+    return f"{v:,g}" if isinstance(v, float) else f"{v:,}"
 
 
 def plural(k, one, many=None):
@@ -112,12 +112,37 @@ def zone_head(p):
             f"<div class='zmeta'>{e(what)} &middot; {n(p['lb'])} lb</div></div>{warn}")
 
 
+def split_hint(l):
+    """Milk is picked in single gallons (R7): say how to make up the count from full cases."""
+    u, c = l.get("units"), l["cases"]
+    if not u or not c:
+        return ""
+    per = round(u / c)
+    full, loose = divmod(u, per)
+    parts = ([plural(full, "full case")] if full else []) + \
+            ([plural(loose, f"single {l['unit'].rstrip('s')}")] if loose else [])
+    return f"<div class='hint'>= {e(' + '.join(parts))}</div>"
+
+
 def row(l, unit):
+    qty = (f"{n(l['units'])}<small>{e(l['unit'][:3])}</small>" if l.get("units")
+           else n(l["cases"]))
     return (f"<div class='row{' star' if l['change'] else ''}'><span class='box'></span>"
-            f"<span class='qty'>{n(l['cases'])}</span>"
+            f"<span class='qty'>{qty}</span>"
             f"<span class='item'><b>{e(PLAIN.get(l['item_code']) or plain_words(l['description']))}</b>"
-            f"<small>{e(l['item_code'])} &middot; {e(l['description'])}</small>{mark(l)}</span>"
+            f"<small>{e(l['item_code'])} &middot; {e(l['description'])}</small>{split_hint(l)}{mark(l)}</span>"
             f"<span class='got'></span></div>")
+
+
+def total_text(d):
+    """'48 cases', or '33 cases + 6 gallons' when milk is picked by the gallon."""
+    lines = [l for p in d["pallets"] for l in p["lines"]]
+    loose = {}
+    for l in lines:
+        if l.get("units"):
+            loose[l["unit"]] = loose.get(l["unit"], 0) + l["units"]
+    whole = sum(l["cases"] for l in lines if not l.get("units"))
+    return " + ".join([plural(int(whole), "case")] + [f"{n(v)} {u}" for u, v in loose.items()])
 
 
 def slip(d):
@@ -145,7 +170,10 @@ def slip(d):
                 part.append(f"<div class='layer'><span class='ztag'>{e(ZONE[p['zone']])}</span> {e(t)} <i>({e(hint)})</i></div>")
             layer = l["layer"]
             part.append(row(l, unit))
-        body.append("<div class='zblock'>" + "".join(part) + "</div>")
+        # Keep the zone heading with its first item so it never sits alone at a column foot.
+        first = next(i for i, x in enumerate(part) if x.startswith("<div class='row"))
+        body.append("<div class='zblock'><div class='keep'>" + "".join(part[:first + 1]) + "</div>"
+                    + "".join(part[first + 1:]) + "</div>")
 
     return f"""<section class='slip'>
   <header>
@@ -154,7 +182,7 @@ def slip(d):
       <div><span>Partner</span><b>{e(d['partner_id'])}</b></div>
       <div><span>{how}</span><b>{date:%a} {e(d['requested_date'])}</b></div>
       {when}
-      <div><span>Order total</span><b>{n(d['totals']['cases'])} cases &middot; {n(d['totals']['lb'])} lb</b></div>
+      <div><span>Order total</span><b>{e(total_text(d))} &middot; {n(d['totals']['lb'])} lb</b></div>
       <div><span>Pallets</span><b>{e(pallets)}</b></div>
     </div>
   </header>
@@ -184,7 +212,7 @@ header{border-bottom:2px solid #000;padding-bottom:8px}
 .how{padding:7px 0;border-bottom:1px dashed #000;font-size:10.5px}
 .how p{margin:0 0 3px} .key{color:#555}
 .list{columns:2;column-gap:28px;column-rule:1px dashed #999;padding-top:6px;flex:1}
-.zblock{break-inside:auto}
+.zblock{break-inside:auto} .keep{break-inside:avoid}
 .zone{display:flex;justify-content:space-between;align-items:baseline;background:#000;color:#fff;padding:3px 6px;margin:8px 0 2px;break-after:avoid;break-inside:avoid}
 .zname{font-weight:700;font-size:13px;letter-spacing:2px} .zmeta{font-size:10.5px;white-space:nowrap}
 .ztag{border:1px solid #000;padding:0 3px;font-size:9px;letter-spacing:1px;text-transform:uppercase;margin-right:2px}
@@ -196,6 +224,8 @@ header{border-bottom:2px solid #000;padding-bottom:8px}
 .row{display:grid;grid-template-columns:18px 52px 1fr 38px;gap:6px;align-items:start;padding:4px 0;border-bottom:1px dotted #999;break-inside:avoid}
 .box{width:14px;height:14px;border:1.5px solid #000;margin-top:2px}
 .qty{text-align:right;font-weight:700;font-size:17px;line-height:1}
+.qty small{display:block;font-size:9px;font-weight:400;letter-spacing:1px}
+.hint{font-size:10.5px;margin-top:1px}
 .item b{font-size:12.5px;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 .item small{display:block;font-size:9.5px;color:#666}
 .mark{font-size:10px;font-weight:700;margin-top:1px}

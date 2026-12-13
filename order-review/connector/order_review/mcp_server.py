@@ -70,7 +70,7 @@ TOOLS = {
                        "until the facilitator approves it. source_text is the comment or prompt.",
                        _obj({"order_no": S, "action": {"type": "string",
                                                        "enum": ["add", "remove", "set_cases"]},
-                             "item_code": S, "cases": I,
+                             "item_code": S, "cases": {"type": "number", "description": "Whole cases; milk (D2001) may be quarter cases, one per gallon (R7)"},
                              "source": {"type": "string", "enum": ["comment", "prompt", "call"]},
                              "source_text": S, "request_id": S, "override_reason": S},
                             ["order_no", "action", "item_code", "source", "source_text"])),
