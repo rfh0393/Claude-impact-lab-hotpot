@@ -1,9 +1,10 @@
 # order-review plugin
 
-The Claude plugin from [`docs/problem-3-spec.md`](../docs/problem-3-spec.md): one
-skill, `review-orders`, plus a SharePoint connector. The facilitator runs
-`/order-review:review-orders` (or asks Claude to "review today's orders") and
-the whole review happens in the conversation.
+The Claude plugin from [`docs/workflow-spec.md`](../docs/workflow-spec.md): two
+skills, `review-orders` (the review playbook) and `stack-pallets` (how each
+synced order prints as a pick list), plus a SharePoint connector. The
+facilitator runs `/order-review:review-orders` (or asks Claude to "review
+today's orders") and the whole review happens in the conversation.
 
 ```text
 order-review/
@@ -25,7 +26,7 @@ order-review/
     │   ├── outputs.py             receipts, to-do list, change log, pick lists
     │   ├── tools.py               one function per tool (what the evals import)
     │   └── mcp_server.py          MCP server, stdio or HTTP
-    └── tests/                     unit tests and a small fixture export
+    └── tests/                     52 unit tests and a small fixture export
 ```
 
 ## Approval rules, enforced in code
@@ -77,6 +78,12 @@ mkdir -p site && cp -r path/to/impact-labs-december-2026/data site/export
 cd order-review/connector
 python3 -m order_review.mcp_server --root ../../site --http 8765     # http://127.0.0.1:8765/mcp
 ```
+
+Milk is the one item picked in single units: `order_review/units.py` keeps the
+partner's gallons exactly (6 gallons is 1.5 cases, never rounded up), and
+receipts and pick lists carry `units` and `unit` so they print in gallons.
+Pick list zones and layers come from `skills/stack-pallets/references/layers.md`;
+the volunteer pick slip that prints them is `../ui-contract/pick_slip.py`.
 
 `.mcp.json` points the plugin at `${ORDER_REVIEW_CONNECTOR_URL}`, defaulting to
 `http://127.0.0.1:8765/mcp`. Then load the plugin in Claude Code with

@@ -9,7 +9,7 @@ Usage:
     python -m order_review.triage <data_dir> <out_csv>
 
 tools/triage_comments.py at the repo root is a thin wrapper around this module,
-so the committed output/comment_triage.csv stays reproducible.
+so the committed sample-output/comment_triage.csv stays reproducible.
 """
 import csv
 import re

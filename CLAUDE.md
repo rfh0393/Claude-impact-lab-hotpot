@@ -6,25 +6,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A hackathon (Impact Lab, Dec 2026) submission for **Problem 3: AI-assisted order review** at a food bank. Partners order in Primarius and type anything they can't find into a free-text comment box; most of those requests never become order lines. This repo proposes a Claude plugin (`order-review`: skills plus a SharePoint connector, per https://code.claude.com/docs/en/plugins/overview) that triages comments into tiers and edits a SharePoint working copy of the orders. There is no dashboard: the facilitator reviews in the Claude conversation, and the session ends with receipts for approved orders and a to-do list for follow-ups. The facilitator approves before anything syncs back to Primarius.
 
-It is mostly a spec plus one prototype script:
+It is a spec plus a working prototype of the plugin:
 
-- `docs/problem-3-spec.md`: the main workflow proposal (roles, plugin components and layout, SharePoint data flow, behavior rules, tie-breaking, pick list, open decisions).
+- `docs/workflow-spec.md`: the main workflow proposal (roles, plugin components and layout, SharePoint data flow, behavior rules, tie-breaking, pick list, open decisions). Diagrams in `docs/img/`.
 - `docs/comment-triage-rules.md`: business rules R1-R11, tier definitions, category counts from the sample data.
+- `docs/submission.md`, `docs/demo-video-script.md`: hackathon form answers and the demo video script.
+- `order-review/`: the Claude plugin. Two skills (`review-orders`, the review playbook; `stack-pallets`, pick list walk and stacking order, with the layer table in `references/layers.md`), `.mcp.json`, and `connector/`, a stdlib Python prototype of the SharePoint connector that enforces the approval rules. See `order-review/README.md`. `order-review/SETUP-M365.md` is the program-staff setup with Claude's Microsoft 365 connector; that connector hands file text to the model, so redaction must run in the export step and `read_export(files, manifest)` checks the redaction manifest.
+- `ui-contract/`: the data contract for the printed receipt, pick list and to-do list (JSON Schemas, fixtures generated from the real tools, `contract.py`, which checks a rendered printout, `reference_render.py`, a minimal passing render, and `pick_slip.py`, the volunteer pick slip). Regenerate the fixtures with `python3 ui-contract/generate_fixtures.py path/to/data` after changing `outputs.py`.
+- `evals/`: the eval harness (see below).
 - `tools/triage_comments.py`: thin wrapper that runs the triage from the plugin's connector package.
-- `order-review/`: the Claude plugin (skill, `.mcp.json`) and `connector/`, a stdlib Python prototype of the SharePoint connector that enforces the approval rules. See `order-review/README.md`. `order-review/SETUP-M365.md` is the program-staff setup with Claude's Microsoft 365 connector; that connector hands file text to the model, so redaction must run in the export step and `read_export(files, manifest)` checks the redaction manifest.
-- `ui-contract/`: the data contract for the printed receipt, pick list and to-do UI (JSON Schemas, fixtures generated from the real tools, and `contract.py`, which checks a rendered template). Regenerate the fixtures with `python3 ui-contract/generate_fixtures.py path/to/data` after changing `outputs.py`.
-- `output/comment_triage.csv`: committed output of the script on the sample data.
-- `docs/img/`: diagrams referenced by the spec.
+- `sample-output/`: committed outputs on the sample data: `comment_triage.csv` (the triage) and `pick_slips.html` (the pick slip for the fixtures).
+- `prototypes/`: superseded early work kept for reference (a browser review page and four pick list layouts). Not part of the plugin; see `prototypes/README.md`.
 
 ## Running the triage script
 
-Plain Python 3, standard library only, no tests or linter configured.
+Plain Python 3, standard library only, no linter configured.
 
 ```bash
-python3 tools/triage_comments.py path/to/impact-labs-december-2026/data output/comment_triage.csv
+python3 tools/triage_comments.py path/to/impact-labs-december-2026/data sample-output/comment_triage.csv
 ```
 
-The input data is not in this repo. It comes from `Houston-Claude-Community/impact-labs-december-2026` on GitHub (`data/p3_orders.csv`, `data/p3_order_lines.csv`, `data/p3_available_food_list.csv`). After changing rules, rerun and diff `output/comment_triage.csv` to see the effect.
+The input data is not in this repo. It comes from `Houston-Claude-Community/impact-labs-december-2026` on GitHub (`data/p3_orders.csv`, `data/p3_order_lines.csv`, `data/p3_available_food_list.csv`; `ui-contract/generate_fixtures.py` and the pick list also read `data/p3_delivery_sheets.csv`). After changing rules, rerun and diff `sample-output/comment_triage.csv` to see the effect.
 
 ## Running the connector tests
 
@@ -32,6 +34,8 @@ The input data is not in this repo. It comes from `Houston-Claude-Community/impa
 python3 -m unittest discover -s order-review/connector/tests
 ORDER_REVIEW_DATA=path/to/impact-labs-december-2026/data python3 -m unittest discover -s order-review/connector/tests
 ```
+
+52 tests; 3 of them need `ORDER_REVIEW_DATA` (the full sample) and are skipped without it.
 
 The evals in `evals/` import `order_review.tools` from `order-review/connector`; keep its function names and return shapes stable, or update the evals with them.
 
@@ -41,7 +45,7 @@ The evals in `evals/` import `order_review.tools` from `order-review/connector`;
 
 ## Evals
 
-`evals/` holds a lightweight eval harness (stdlib only): `python3 evals/run.py`. It runs triage, approval-rule, invariant and session-trace evals against the plugin tools in `order-review/connector/order_review` if present, else against `evals/stub_tools.py`. `evals/live.py` optionally runs the skill against Claude with a scripted facilitator and grades the trace. See `evals/README.md`. Run the evals after changing the triage script, the tools or the approval flow.
+`evals/` holds a lightweight eval harness (stdlib only): `python3 evals/run.py`. It runs triage, approval-rule, invariant, redaction, UI-contract and session-trace evals (45 on main, all passing) against the plugin tools in `order-review/connector/order_review` if present, else against `evals/stub_tools.py`. `evals/live.py` optionally runs the skill against Claude with a scripted facilitator and grades the trace. See `evals/README.md`. Run the evals after changing the triage script, the tools or the approval flow.
 
 ## How the triage works
 
@@ -58,6 +62,10 @@ The logic lives in `order-review/connector/order_review/triage.py`.
 - **`apply_impact()`** (R11): Tier 1/2 requests on open orders (Entered, Reviewed, Confirmed) competing for the same item are ranked by the order's `approx_lbs_ordered` (desc), then `placed_at`. Stated quantities are filled from `cases_available` in that order; a Tier 1 request left short drops to Tier 2.
 
 Item codes are hardcoded (`ITEM_WORDS`, `RICE`, `PASTA_DEFAULT`, `OATS`, `M3000` produce box, `F5001/F5010/F5012` protein) and tuned to the two-week sample.
+
+## Printed outputs
+
+`order_review/outputs.py` builds receipts, the to-do list, the change log and pick lists, and writes `receipts.json`, `pick_lists.json` and `todo.json` in the shape of `ui-contract/schema/`. Pick lines carry `units`/`unit` for milk so it prints in gallons ("6 gal = 1 full case + 2 single gallons"). Pick list zones and layers (base, middle, top, non-food, forklift) come from `order-review/skills/stack-pallets/references/layers.md`. `ui-contract/pick_slip.py` renders the volunteer pick slip: two columns, plain item names, the catalog code in small grey text, and a star with "Added" or "Changed from N" on lines changed after the partner ordered. Render it with `python3 ui-contract/pick_slip.py > sample-output/pick_slips.html`. If you change the data shape, update the schemas, regenerate the fixtures and rerun the evals.
 
 ## Invariants from the spec
 

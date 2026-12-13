@@ -14,7 +14,7 @@ Most comment box requests can be sorted by a few fixed rules before anyone reads
 
 **Why it matters.** On orders the warehouse already processed, 112 comment requests named an item. Only 35 became correct order lines (all milk). 27 produce requests became a placeholder line of quantity 1, 1 lb, even when the partner wrote "10 boxes". The other 50 (eggs, bread, turkeys, diapers, protein) never reached the packing list.
 
-Source: `p3_orders.csv`, `p3_order_lines.csv` and `p3_available_food_list.csv` from the Impact Lab data, Nov 30 to Dec 10. Full row-by-row output: [`output/comment_triage.csv`](../output/comment_triage.csv).
+Source: `p3_orders.csv`, `p3_order_lines.csv` and `p3_available_food_list.csv` from the Impact Lab data, Nov 30 to Dec 10. Full row-by-row output: [`sample-output/comment_triage.csv`](../sample-output/comment_triage.csv).
 
 ## The flow
 
@@ -115,7 +115,7 @@ These need an answer from staff in the room before the rules are final.
 The rules are in [`tools/triage_comments.py`](../tools/triage_comments.py), plain Python with no dependencies. Point it at the Impact Lab `data/` folder:
 
 ```bash
-python3 tools/triage_comments.py path/to/impact-labs-december-2026/data output/comment_triage.csv
+python3 tools/triage_comments.py path/to/impact-labs-december-2026/data sample-output/comment_triage.csv
 ```
 
 Each output row is one request: order, partner, requested date, status, original comment, category, tier, proposed item and cases, proposed action, what staff decide, the order's approximate pounds, and its impact rank among open requests for the same item (R11). Rows are sorted by tier, then requested date.

@@ -168,7 +168,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 // ---------------------------------------------------------------- loading
 // Each export is recognised by its columns, so file names don't matter.
 const KINDS = {
-  triage: { label: "Comment triage (output/comment_triage.csv)", need: ["comment", "tier", "proposed_action"], required: true },
+  triage: { label: "Comment triage (sample-output/comment_triage.csv)", need: ["comment", "tier", "proposed_action"], required: true },
   food:   { label: "Available Food List (p3_available_food_list.csv)", need: ["item_code", "cases_available", "no_cost_to_partner"] },
   orders: { label: "Orders (p3_orders.csv)", need: ["order_no", "comment_box", "approx_lbs_ordered"] },
   lines:  { label: "Order lines (p3_order_lines.csv)", need: ["order_no", "item_code", "cases_ordered", "line_result"] },

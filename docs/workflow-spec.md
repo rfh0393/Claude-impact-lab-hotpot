@@ -69,7 +69,7 @@ The step succeeds if comment requests reach the warehouse as correct order lines
 
 ## System and data flow
 
-![System and data flow: 5 lanes, 9 steps](img/problem-3-workflow.png)
+![System and data flow: 5 lanes, 9 steps](img/data-flow.png)
 
 Orders move from Primarius to SharePoint, where Claude and the facilitator change them, and back to Primarius only after the facilitator approves. The pick list prints from the approved orders.
 
@@ -83,13 +83,14 @@ Orders move from Primarius to SharePoint, where Claude and the facilitator chang
 
 ## The Claude plugin
 
-The solution ships as one [Claude plugin](https://code.claude.com/docs/en/plugins/overview), `order-review`. A plugin is a folder of components that Claude installs and loads as a unit. This one holds a single skill (the playbook) and a SharePoint connector (the data). The facilitator runs one thing, and the skill carries the session from triage to sync. The plugin reads the export, writes only to SharePoint, and never touches Primarius.
+The solution ships as one [Claude plugin](https://code.claude.com/docs/en/plugins/overview), `order-review`. A plugin is a folder of components that Claude installs and loads as a unit. This one holds two skills (the review playbook and the pallet stacking guide) and a SharePoint connector (the data). The facilitator runs one thing, and the review skill carries the session from triage to sync. The plugin reads the export, writes only to SharePoint, and never touches Primarius.
 
 **Components**
 
 | Component | What it does |
 | --- | --- |
 | `review-orders` skill | The whole playbook, run as `/order-review:review-orders` or by asking "review today's orders". It works in three phases, each starting when the one before finishes. |
+| `stack-pallets` skill | Lays out each synced order as a pick list: walk order by zone (Dry, Cooler, Freezer, then forklift), stacking order inside each pallet (base, middle, top), and the printed slip. Its `layers.md` table gives every item's zone and layer, and the connector's pick list data reads the same table. |
 | SharePoint connector | A remote MCP server, listed in the plugin's `.mcp.json` by its `https://` URL, that reads the export folder and writes the working file, change log, receipts, to-do list and pick lists. The skill uses it; the facilitator never calls it directly. |
 
 | Phase | What the skill does | Ends when |
@@ -116,6 +117,10 @@ order-review/
             ├── rules.md     R1 to R12
             ├── items.md     comment words to item codes, case sizes
             └── formats.md   receipt, to-do list, change log, pick list
+    └── stack-pallets/
+        ├── SKILL.md         walk order, stacking order, pick slip layout
+        └── references/
+            └── layers.md    every item's zone and pallet layer
 ```
 
 ### Voiding contact details
@@ -135,7 +140,7 @@ In the prototype this is `order_review/redact.py` (`python3 -m order_review.reda
 
 - **Runs where the facilitator already works.** Skills and connectors load in Claude chat, Cowork and Claude Code alike, so the facilitator can use the Claude app they have. Nothing to host.
 - **Remote connector, not a local server.** A local MCP server would not run in Claude chat; a connector referenced by URL works everywhere.
-- **No hooks or bundled executables.** Hooks are skipped in chat, and a plugin with a `bin/` folder cannot be installed on claude.ai, so the plugin is one skill and a connector only.
+- **No hooks or bundled executables.** Hooks are skipped in chat, and a plugin with a `bin/` folder cannot be installed on claude.ai, so the plugin is skills and a connector only.
 - **One install for the team.** The food bank adds the plugin once, from claude.ai Customize > Plugins (upload the folder or a `.zip`) or from a marketplace repo the organization controls, and every facilitator gets the same rules and version.
 
 **Reads from SharePoint**
@@ -168,9 +173,9 @@ The review queue itself is not a file: Claude presents each tier in the conversa
 
 Every request is split and normalized (R1, R2), then goes through the same seven checks in order, and the first one it fails sets its tier. On the sample data, 87 of 269 requests (32%) clear every check.
 
-![Request sorting: 7 checks, 4 tiers](img/problem-3-request-sorting.png)
+![Request sorting: 7 checks, 4 tiers](img/request-sorting.png)
 
-Check 5 is a conversion, not a gate: milk comes 4 gallons to a case, so 6 gallons becomes 2 cases (8 gallons). Tier 1 lines go straight into the working file; nothing reaches Primarius or the pick list until the facilitator approves the file.
+Check 5 is a conversion, not a gate: milk comes 4 gallons to a case, and pickers pull single gallons, so 6 gallons is 1.5 cases (1 full case plus 2 single gallons), never rounded up. The diagram's "round up" label predates that decision (R7). Tier 1 lines go straight into the working file; nothing reaches Primarius or the pick list until the facilitator approves the file.
 
 The tiers follow the review order of requests, then swaps, then open questions. Tiers 1 and 2 are requests, Tier 3 holds swaps and other changes to existing lines, and Tier 4 holds questions and delivery notes. Requests come first because they add lines without changing what the partner already chose.
 
@@ -193,7 +198,7 @@ The tiers follow the review order of requests, then swaps, then open questions. 
 | 4 | Delivery: time window | 9 | "Volunteers leave at noon, before 11" |
 | 4 | Storage note, no conflict | 4 | "Freezer is full this week" |
 
-Row-by-row output, with each request's pounds and impact rank: [`output/comment_triage.csv`](../output/comment_triage.csv).
+Row-by-row output, with each request's pounds and impact rank: [`sample-output/comment_triage.csv`](../sample-output/comment_triage.csv).
 
 ## Business rules
 
@@ -310,39 +315,47 @@ Order total: 11 lines, 2,242 lb. Nothing left open for this order, so it adds no
 
 ## Pick list for the warehouse
 
-Each synced order prints as one pick list, grouped by pallet and sorted heaviest case first, so volunteers pick each pallet in one pass with heavy cases on the bottom. This layout is a proposal to confirm with the warehouse.
+Each synced order prints as one pick slip, written for a volunteer on their first shift: walk the warehouse once, one zone at a time, and build each pallet from the bottom up. The `stack-pallets` skill holds the rules and `ui-contract/pick_slip.py` renders the slip from `pick_lists.json` (see [`sample-output/pick_slips.html`](../sample-output/pick_slips.html)). The item layers are a proposal to confirm with the warehouse.
 
 **Layout**
 
-- **Header:** order number, partner ID, requested date, pickup or delivery, and the time the partner chose. No contact details.
-- **One block per pallet:** dry first, then refrigerated, then frozen, so cold food leaves the cooler last.
-- **Within a block:** heaviest case first, with a tick box, item code, description, cases, pounds per case and line pounds.
-- **New lines marked:** lines added from a comment or a call say so, so volunteers know they are new.
-- **Totals:** pounds per pallet and per order, to check against the scale.
-- **Print order:** by requested date and time, the order trucks and pickups leave in.
+- **Header:** order number, partner ID, pickup or delivery and date, the driver's window and driver from the delivery sheet (the partner's chosen time only when there is no window yet), total cases and pounds, and pallets to build. No contact details.
+- **Two columns,** so a long order fits on one page. A zone never splits across the columns.
+- **One block per zone, in walk order:** Dry, then Cooler, then Freezer, so cold food is out of the cold the shortest time. Whole-pallet items (mixed goods, retail and produce pallets) go in their own Forklift block and are loaded as is.
+- **Within a zone, by layer:** base (dense and square: cans, sacks, milk, frozen meat), then middle (boxes and soft bags), then top (bread, eggs, berries), heaviest case first. Non-food is its own layer.
+- **Plain words:** each line shows a plain item name in bold, with the catalog code and box label in small grey text, a tick box and a "Got" blank for short picks.
+- **Milk in gallons:** milk prints as gallons with how to make them up, for example "6 gal = 1 full case + 2 single gallons" (R7).
+- **Changes marked:** a star on every line added or changed after the partner ordered, with "Added" or "Changed from 8", so volunteers double-check those lines.
+- **Footer:** a line for anything short or missing, and "Picked by" and "Checked by".
+- **Print order:** by requested date and driver window, the order trucks and pickups leave in.
 
-**Example: SO900143** (P-035, delivery Dec 7, 08:30). Comment: "Need 8 gallons of milk, 10 boxes produce." Today this order went out with milk added by hand and produce as a 1 box, 1 lb placeholder.
+**Example: SO900143** (P-035, delivery Dec 7, driver window 07:00-09:00). Comment: "Need 8 gallons of milk, 10 boxes produce." Today this order went out with milk added by hand and produce as a 1 box, 1 lb placeholder.
 
-Dry pallet: 4 lines, 536 lb
+Dry: 4 lines, 536 lb
 
-| Done | Item | Description | Cases | lb per case | Line lb | Note |
-| --- | --- | --- | --- | --- | --- | --- |
-| ☐ | P1108 | ONIONS YELLOW 50# | 1 | 50 | 50 |  |
-| ☐ | V8005 | JUICE ASST | 8 | 34 | 272 |  |
-| ☐ | G7040 | CANNED VEG ASST | 8 | 24 | 192 |  |
-| ☐ | G7041 | TEFAP GREEN BEANS CAN | 1 | 22 | 22 |  |
+| Got | Layer | Item | Cases | Mark |
+| --- | --- | --- | --- | --- |
+| ☐ | base | Yellow onions, 50 lb sack (P1108) | 1 |  |
+| ☐ | base | Juice, mixed (V8005) | 8 |  |
+| ☐ | base | Canned vegetables, mixed (G7040) | 8 |  |
+| ☐ | base | Green beans, canned (USDA) (G7041) | 1 |  |
 
-Refrigerated pallet: 7 lines, 1,706 lb
+Cooler: 6 lines, 806 lb
 
-| Done | Item | Description | Cases | lb per case | Line lb | Note |
-| --- | --- | --- | --- | --- | --- | --- |
-| ☐ | M5500 | PRODUCE MIXED PALLET | 1 | 900 | 900 | Full pallet; load as is |
-| ☐ | P1160 | CABBAGE | 2 | 50 | 100 |  |
-| ☐ | P1120 | APPLES ASST | 5 | 40 | 200 |  |
-| ☐ | D2001 | MILK 1 GAL ASST | 2 | 35 | 70 | From comment: 8 gal |
-| ☐ | M3000 | MIXED PRODUCE BOX | 10 | 30 | 300 | From comment: 10 boxes |
-| ☐ | B3010 | TORTILLAS ASST | 2 | 18 | 36 |  |
-| ☐ | P1171 | BERRIES ASST CLAMSHELL | 10 | 10 | 100 |  |
+| Got | Layer | Item | Cases | Mark |
+| --- | --- | --- | --- | --- |
+| ☐ | base | Cabbage (P1160) | 2 |  |
+| ☐ | base | Milk, gallons (D2001) | 8 gal = 2 full cases | ★ Added |
+| ☐ | middle | Apples (P1120) | 5 |  |
+| ☐ | middle | Mixed produce box (M3000) | 10 | ★ Added |
+| ☐ | top | Tortillas (B3010) | 2 |  |
+| ☐ | top | Berries (P1171) | 10 |  |
+
+Forklift: 1 whole pallet, 900 lb
+
+| Got | Item | Pallets |
+| --- | --- | --- |
+| ☐ | Mixed produce pallet (M5500) | 1 |
 
 Order total: 2,242 lb, of which 370 lb come from the comment. The listed lines alone match the order's 1,872 lb in the export.
 

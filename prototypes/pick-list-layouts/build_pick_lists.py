@@ -14,7 +14,7 @@ Shared rules, so every layout reads the same way:
   * Lines added from the partner's comment are starred.
 
 Usage:
-    python tools/build_pick_lists.py <data_dir> <triage_csv> <out_html>
+    python prototypes/pick-list-layouts/build_pick_lists.py <data_dir> <triage_csv> <out_html>
 """
 import csv
 import html
@@ -86,7 +86,8 @@ def build_order(no, food, orders, sheets, lines, triage):
                           ordered=l["cases_ordered"] if rel != l["cases_ordered"] else None))
     for r in triage[no]:  # additions from the comment that a person approves
         if r["tier"][0] in "12" and r["item_code"] and r["proposed_action"].startswith(("Add", "Suggest")):
-            qty = int(r["proposed_cases"]) if r["proposed_cases"] else None
+            qty = float(r["proposed_cases"]) if r["proposed_cases"] else None  # milk can be 1.5 cases (R7)
+            qty = int(qty) if qty is not None and qty.is_integer() else qty
             items.append(item(r["item_code"], qty, star=True, staff=qty is None))
 
     zones = {}

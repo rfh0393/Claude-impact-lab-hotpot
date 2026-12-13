@@ -1,7 +1,7 @@
 # Business rules R1 to R12
 
 Source of truth for the wording: `docs/comment-triage-rules.md` and
-`docs/problem-3-spec.md` in the repo. The connector enforces the rules marked
+`docs/workflow-spec.md` in the repo. The connector enforces the rules marked
 **(code)**; the rest are yours to follow when reading comments.
 
 | # | Rule | What to do |
