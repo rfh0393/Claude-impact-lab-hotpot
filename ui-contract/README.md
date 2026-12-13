@@ -15,6 +15,7 @@ template renders it correctly.
 | `fixtures/*.md` | The same orders as the plugin shows them in the conversation, for comparison |
 | `contract.py` | Validates data against the schemas and checks a rendered printout |
 | `reference_render.py` | A plain HTML render that passes the check (a minimum, not a design) |
+| `pick_slip.py` | The volunteer pick slip: two columns, plain item names, gallons for milk (`output/pick_slips.html`) |
 | `generate_fixtures.py` | Rebuilds the fixtures from the tools |
 
 ## Where the data comes from
@@ -44,7 +45,8 @@ it does not know rather than print blanks.
 | `held_reason` | string, empty unless held | Shown with the held banner |
 | `changed_lines[]` | list | One row per changed line |
 | `changed_lines[].change` | `added`, `changed`, `removed` | Removed prints "0 (was N)" |
-| `changed_lines[].cases`, `cases_before` | int, int or null | `cases_before` is null for added lines |
+| `changed_lines[].cases`, `cases_before` | number, number or null | `cases_before` is null for added lines. Whole cases, except milk (see `units`) |
+| `changed_lines[].units`, `unit` | int or null, string | Milk is picked by the gallon (R7, no rounding): 6 gallons is `cases` 1.5, `units` 6, `unit` "gallons". Print the gallons when `units` is set; null and "" for every other item |
 | `changed_lines[].line_lb` | int | Pounds for the line |
 | `changed_lines[].marker` | `auto`, `comment`, `prompt`, `call` | Mark column; `auto` must print as "Auto" |
 | `changed_lines[].source_label` | string | Ready-made label: "From comment", "From a call", "Changed from 8 cases", "Removed" |
@@ -70,6 +72,7 @@ carries what the people picking and loading need, not the review details.
 | `pallets[].lines[]` | list | Already in stacking order: base, middle, top, heaviest case first |
 | `lines[].layer` | `base`, `middle`, `top`, `non-food`, null | Group heading. null on the forklift. |
 | `lines[].item_code`, `description`, `cases` | | One row each, with an empty tick box and a "Got" blank |
+| `lines[].units`, `unit` | int or null, string | Set for milk: print "6 gal" (1 full case + 2 single gallons), not 1.5 cases |
 | `lines[].change`, `marker`, `note` | | Mark added or changed lines (a star is fine); the note is optional on paper |
 | `lines[].whole_pallet`, `lb_per_case`, `line_lb`, `done` | | Available; `done` is always false |
 | `totals.cases`, `totals.lb` | int | "73 cs · 4,346 lb" |
@@ -125,6 +128,8 @@ sample, using the same tools the plugin calls:
 - **SO900143** (the spec's example): milk (8 gallons as 2 cases) and 10 produce
   boxes added from the comment as `auto`, plus a call-in that lowered juice
   from 8 to 6 cases. The call note had a phone number; it prints redacted.
+- **SO900300** (the video's hero order): "need 6 gallons of milk and 4 boxes of
+  produce". The milk stays 6 gallons (1.5 cases), not rounded up to 8.
 - **SO900261**: rice removed and pasta added, from "No rice this time - pasta
   instead please".
 - **SO900659**: the oats line cancelled.

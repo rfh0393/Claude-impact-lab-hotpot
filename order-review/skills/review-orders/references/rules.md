@@ -12,7 +12,7 @@ Source of truth for the wording: `docs/comment-triage-rules.md` and
 | R4 | Check before changing **(code)** | A swap, cancel or "no frozen" only becomes a proposal if the line is on the order. Otherwise it is a no-op: close it. |
 | R5 | Match to one listed item **(code)** | Only items on the available-food list. Several candidates: list them by pounds per case, largest first; the facilitator picks. None: not available. |
 | R6 | Never guess a quantity **(code)** | Use the partner's number. None, or a need like "120 families": the facilitator sets it. |
-| R7 | Convert to cases, round up | Milk D2001 is 4 x 1 gal a case: 6 gal is 2 cases (8 gal). Show the conversion. |
+| R7 | Convert to cases, no rounding | Milk D2001 is 4 x 1 gal a case and pickers pull single gallons: 6 gal is 1.5 cases. Show the gallons. Every other item is whole cases. |
 | R8 | Inventory gates **(code)** | Cases available, agency limit, no cost to the partner. A paid or over-limit line needs the facilitator's `override_reason`. |
 | R9 | Facilitator signs off **(code)** | Auto lines need a batch acknowledgement, proposals need approval, and the whole file needs sign-off before sync. |
 | R10 | Keep the source **(code)** | Every change carries the comment, prompt or call it came from. |

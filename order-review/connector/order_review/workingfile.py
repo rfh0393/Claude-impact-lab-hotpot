@@ -21,6 +21,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .units import SPLIT, fmt_cases, parse_cases, valid_cases
 from .errors import ApprovalError, OrderReviewError, RuleViolation
 from .export import OPEN_STATUSES
 from .redact import redact_text
@@ -216,9 +217,14 @@ class WorkingFile:
             raise RuleViolation(f"R4: {order_no} has no {item_code} line to {action.replace('_', ' ')}.")
         if action == "remove":
             return None, current[0]["cases"]
-        if isinstance(cases, bool) or not isinstance(cases, int) or cases <= 0:
+        if not valid_cases(item_code, cases):
+            if item_code in SPLIT and isinstance(cases, (int, float)) and not isinstance(cases, bool) \
+                    and cases > 0:
+                raise RuleViolation(f"R7: {item_code} is picked in whole {SPLIT[item_code][2]} "
+                                    f"({SPLIT[item_code][0]} a case); {cases} cases is not.")
             raise RuleViolation("R6: a stated whole number of cases is required; "
                                 "never guess a quantity the partner did not give.")
+        cases = parse_cases(cases)
         before = current[0]["cases"] if action == "set_cases" else 0
         item = self.food[item_code]
         extra = cases - before
@@ -410,7 +416,7 @@ class WorkingFile:
             text.append(f"{no} ({o['partner_id']}, {o['requested_date']})")
             for c in self.changes:
                 if c["order_no"] == no:
-                    qty = "" if c["action"] == "remove" else f" x{c['cases']}"
+                    qty = "" if c["action"] == "remove" else f" x{fmt_cases(c['cases'])}"
                     text.append(f"  {c['id']} [{c['status']}] {c['action']} {c['item_code']}{qty} "
                                 f"({c['marker']}): \"{c['source_text']}\"")
         if open_reqs:

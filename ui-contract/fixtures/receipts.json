@@ -25,6 +25,8 @@
      "cases": 6,
      "cases_before": 8,
      "line_lb": 204,
+     "units": null,
+     "unit": "",
      "marker": "call",
      "source_label": "Changed from 8 cases",
      "source_text": "Partner called from [phone removed]: only 6 cases of juice this week",
@@ -38,6 +40,8 @@
      "cases_before": null,
      "line_lb": 70,
      "marker": "auto",
+     "units": 8,
+     "unit": "gallons",
      "source_label": "From comment",
      "source_text": "Need 8 gallons of milk, 10 boxes produce",
      "change_id": "C0001"
@@ -50,6 +54,8 @@
      "cases_before": null,
      "line_lb": 300,
      "marker": "auto",
+     "units": null,
+     "unit": "",
      "source_label": "From comment",
      "source_text": "Need 8 gallons of milk, 10 boxes produce",
      "change_id": "C0002"
@@ -62,6 +68,60 @@
    "totals": {
     "lines": 11,
     "lb": 2174
+   }
+  },
+  {
+   "schema_version": "1",
+   "kind": "receipt",
+   "order_no": "SO900300",
+   "partner_id": "P-088",
+   "delivery_or_pickup": "delivery",
+   "requested_date": "2026-12-10",
+   "time": "09:30",
+   "approval": {
+    "status": "approved",
+    "approved_by": "Dana",
+    "approved_at": "2026-12-12T15:00:00+00:00"
+   },
+   "sync_status": "synced",
+   "held_reason": "",
+   "changed_lines": [
+    {
+     "item_code": "D2001",
+     "description": "MILK 1 GAL ASST",
+     "change": "added",
+     "cases": 1.5,
+     "cases_before": null,
+     "line_lb": 52,
+     "marker": "auto",
+     "units": 6,
+     "unit": "gallons",
+     "source_label": "From comment",
+     "source_text": "need 6 gallons of milk and 4 boxes of produce",
+     "change_id": "C0029"
+    },
+    {
+     "item_code": "M3000",
+     "description": "MIXED PRODUCE BOX",
+     "change": "added",
+     "cases": 4,
+     "cases_before": null,
+     "line_lb": 120,
+     "marker": "auto",
+     "units": null,
+     "unit": "",
+     "source_label": "From comment",
+     "source_text": "need 6 gallons of milk and 4 boxes of produce",
+     "change_id": "C0030"
+    }
+   ],
+   "unchanged": {
+    "lines": 8,
+    "lb": 750
+   },
+   "totals": {
+    "lines": 10,
+    "lb": 922
    }
   },
   {
@@ -87,6 +147,8 @@
      "cases": 0,
      "cases_before": 6,
      "line_lb": 0,
+     "units": null,
+     "unit": "",
      "marker": "comment",
      "source_label": "Removed",
      "source_text": "No rice this time - pasta instead please",
@@ -100,6 +162,8 @@
      "cases_before": null,
      "line_lb": 120,
      "marker": "comment",
+     "units": null,
+     "unit": "",
      "source_label": "From comment",
      "source_text": "No rice this time - pasta instead please",
      "change_id": "C0074"
@@ -137,6 +201,8 @@
      "cases": 0,
      "cases_before": 1,
      "line_lb": 0,
+     "units": null,
+     "unit": "",
      "marker": "comment",
      "source_label": "Removed",
      "source_text": "Cancel oats line",
@@ -176,6 +242,8 @@
      "cases_before": null,
      "line_lb": 288,
      "marker": "prompt",
+     "units": null,
+     "unit": "",
      "source_label": "Facilitator",
      "source_text": "Give SO900399 6 cases of turkey.",
      "change_id": "C0077"
@@ -210,10 +278,12 @@
      "item_code": "D2001",
      "description": "MILK 1 GAL ASST",
      "change": "added",
-     "cases": 2,
+     "cases": 1.5,
      "cases_before": null,
-     "line_lb": 70,
+     "line_lb": 52,
      "marker": "auto",
+     "units": 6,
+     "unit": "gallons",
      "source_label": "From comment",
      "source_text": "Leche 6 galones. Muchas gracias",
      "change_id": "C0024"
@@ -225,7 +295,7 @@
    },
    "totals": {
     "lines": 8,
-    "lb": 1517
+    "lb": 1499
    }
   }
  ]

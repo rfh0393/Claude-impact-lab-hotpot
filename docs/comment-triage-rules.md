@@ -34,7 +34,7 @@ flowchart TD
     F -- "several" --> T2a["Tier 2: staff picks the item"]
     F -- one --> G{"R6: Quantity stated<br/>in countable units?"}
     G -- "no, or a need<br/>like 120 families" --> T2b["Tier 2: staff sets cases"]
-    G -- yes --> H["R7: Convert to cases,<br/>round up to a full case"]
+    G -- yes --> H["R7: Convert to cases,<br/>keep exact gallons"]
     H --> I{"R8: In stock, under agency limit,<br/>no cost to partner?"}
     I -- no --> T2c["Tier 2: staff resolves the gate"]
     I -- yes --> T1["Tier 1: Direct to order line<br/>bulk approve"]
@@ -55,7 +55,7 @@ flowchart TD
 | R4 | Check before changing | A swap, cancel or "no frozen" request only becomes a proposal if the line it refers to is on the order. Otherwise flag it as a no-op. | 15 of 16 "cancel oats" orders have no oats line; 9 of 18 rice swaps have no rice line. |
 | R5 | Match to one listed item | Match only to the Available Food List. One match: propose it. Several: list candidates for staff. None: flag as not available. Never invent an item. | Partners write "protein" or "meat", which fits 3 to 4 listed items. |
 | R6 | Never guess a quantity | Use the number the partner wrote. If there is none, or it is a need ("120 families"), leave cases blank for staff. | Matches the spec rule; "120 families" needs a food bank sizing rule. |
-| R7 | Convert units to cases, round up | Milk is 4 x 1 gal per case, so 8 gal is 2 cases and 6 gal is 2 cases (8 gal). Show the conversion on the line. | This is what staff already do: every 6 gal request was entered as 2 cases. |
+| R7 | Convert units to cases, no rounding | Milk is 4 x 1 gal per case, so 8 gal is 2 cases and 6 gal is 1.5 cases (1 full case plus 2 single gallons). Show both on the line. | Staff used to enter every 6 gal request as 2 cases (8 gal). Decided Dec 12: pickers pull single gallons from a case, so the partner gets what they asked for and the extra milk goes to other partners. 35 of the 55 milk requests are 6 gal. |
 | R8 | Inventory gates | The line must fit cases available and the agency limit, and be no cost to the partner. A line that fails any gate drops to Tier 2 with the reason. | Eggs cost $7.25 a case; pasta has a 6 case limit; turkeys are frozen. |
 | R9 | Staff approve everything | Claude proposes; staff approve, edit, reject or clarify. Nothing changes an order on its own. | Food bank rule: a person approves anything that goes out. |
 | R10 | Keep the comment on every line | Each proposed line carries the original comment, with phone numbers and emails already voided, so staff can check the reading at a glance. | Fast review and an audit trail, without contact details. |
@@ -101,7 +101,7 @@ The same order also works as a build plan: Tier 1 is the smallest piece that del
 
 These need an answer from staff in the room before the rules are final.
 
-- [ ] **Milk rounding.** Round 6 gal up to 2 cases (8 gal), as staff do today, or down to 1 case, or use half gallons?
+- [x] **Milk rounding.** Decided: no rounding. Pickers pull single gallons from a case, so 6 gal is 1.5 cases (R7).
 - [ ] **Families to boxes.** How many MIXED PRODUCE BOX cases should "produce for 120 families" mean? A fixed ratio would move 13 requests from Tier 2 to Tier 1.
 - [ ] **Paid items.** Can eggs ($7.25 a case) be added from a comment, or does the partner have to confirm the cost first?
 - [ ] **Which pasta.** Swap rice for PASTA ASST (no cost, limit 6) or PASTA SPAGHETTI (paid)? And what if the rice line was over 6 cases?

@@ -5,6 +5,7 @@ partner contact details; the partner is named by partner ID only.
 """
 from pathlib import Path
 
+from .units import SPLIT, fmt_cases, line_lb, parse_cases, units
 from .workingfile import APPLIED, _int
 
 STORAGE_ORDER = ["Dry", "Refrigerated", "Frozen"]
@@ -14,6 +15,19 @@ MARKER_NOTE = {"auto": "From comment", "comment": "From comment", "prompt": "Fac
 
 def _lb(wf, code):
     return _int(wf.food.get(code, {}).get("weight_per_case_lb"))
+
+
+def _units(code, cases):
+    """Single units for items pickers split (milk: gallons, R7); null for whole-case items."""
+    return dict(units=units(code, cases), unit=SPLIT[code][2] if code in SPLIT else "")
+
+
+def _qty_text(r, key="cases"):
+    """Cases as the markdown shows them: '1.5 (6 gallons)' for a split item."""
+    c = r[key]
+    if r.get("unit") and c:
+        return f"{fmt_cases(c)} ({units(r['item_code'], c)} {r['unit']})"
+    return fmt_cases(c)
 
 
 SCHEMA_VERSION = "1"
@@ -58,10 +72,11 @@ def receipt_data(wf):
         o = wf.orders[no]
         rows, unchanged, unchanged_lb, total_lb, count = [], 0, 0, 0, 0
         for l in wf.lines(no):
-            lb = _lb(wf, l["item_code"]) * l["cases"]
+            lb = line_lb(_lb(wf, l["item_code"]), l["cases"])
             base = dict(item_code=l["item_code"], description=l["description"])
             if l.get("removed"):
                 rows.append(dict(base, change="removed", cases=0, cases_before=l["cases"], line_lb=0,
+                                 units=None, unit=_units(l["item_code"], 0)["unit"],
                                  marker=wf.change(l["removed_by"])["marker"],
                                  source_label="Removed", source_text=l.get("source_text", ""),
                                  change_id=l["removed_by"]))
@@ -75,12 +90,13 @@ def receipt_data(wf):
             if "changed_by" in l:
                 rows.append(dict(base, change="changed", cases=l["cases"],
                                  cases_before=l["cases_before"], line_lb=lb,
+                                 **_units(l["item_code"], l["cases"]),
                                  marker=wf.change(l["changed_by"])["marker"],
-                                 source_label=f"Changed from {l['cases_before']} cases",
+                                 source_label=f"Changed from {fmt_cases(l['cases_before'])} cases",
                                  source_text=l.get("source_text", ""), change_id=l["changed_by"]))
             else:
                 rows.append(dict(base, change="added", cases=l["cases"], cases_before=None,
-                                 line_lb=lb, marker=l["marker"],
+                                 line_lb=lb, marker=l["marker"], **_units(l["item_code"], l["cases"]),
                                  source_label=MARKER_NOTE.get(l["marker"], "Added"),
                                  source_text=l.get("source_text", ""), change_id=l["change_id"]))
         sync_status, held_reason = _sync_state(wf, no)
@@ -104,10 +120,10 @@ def receipts(wf):
         rows = []
         for r in d["changed_lines"]:
             if r["change"] == "removed":
-                rows.append(f"| {r['item_code']} | {r['description']} | 0 (was {r['cases_before']}) | 0 | "
+                rows.append(f"| {r['item_code']} | {r['description']} | 0 (was {_qty_text(r, 'cases_before')}) | 0 | "
                             f"Removed: \"{r['source_text']}\" |")
             else:
-                rows.append(f"| {r['item_code']} | {r['description']} | {r['cases']} | {r['line_lb']:,} | "
+                rows.append(f"| {r['item_code']} | {r['description']} | {_qty_text(r)} | {r['line_lb']:,} | "
                             f"{r['source_label']}: \"{r['source_text']}\" |")
         u = d["unchanged"]
         rows.append(f"| | {u['lines']} listed lines, unchanged | | {u['lb']:,} | Partner's order |")
@@ -154,12 +170,12 @@ def change_log(wf):
     for c in wf.changes:
         desc = wf.food.get(c["item_code"], {}).get("description", "")
         if c["action"] == "add":
-            before, after = "", f"{c['item_code']} {desc} x{c['cases']}"
+            before, after = "", f"{c['item_code']} {desc} x{fmt_cases(c['cases'])}"
         elif c["action"] == "remove":
-            before, after = f"{c['item_code']} {desc} x{c['cases_before']}", ""
+            before, after = f"{c['item_code']} {desc} x{fmt_cases(c['cases_before'])}", ""
         else:
-            before = f"{c['item_code']} {desc} x{c['cases_before']}"
-            after = f"{c['item_code']} {desc} x{c['cases']}"
+            before = f"{c['item_code']} {desc} x{fmt_cases(c['cases_before'])}"
+            after = f"{c['item_code']} {desc} x{fmt_cases(c['cases'])}"
         r = wf.requests.get(c["request_id"] or "", {})
         rows.append(dict(id=c["id"], change_id=c["id"], order_no=c["order_no"], action=c["action"],
                          line_before=before, line_after=after, status=c["status"],
@@ -220,12 +236,12 @@ def pallet_count(wf, no, zone, cases, lb):
     for a zone with lines (a line added after the sheet was made) means plan 1 and
     tell Transportation; no sheet at all means an estimate."""
     if zone == "Forklift":
-        return cases, "whole_pallets"
+        return int(cases), "whole_pallets"
     sheet = wf.delivery.get(no)
     if sheet is not None:
         n = _int(sheet.get(SHEET_COLUMN[zone]))
         return (n, "delivery_sheet") if n > 0 else (1, "sheet_says_0")
-    return max(1, -(-lb // PALLET_MAX_LB), -(-cases // PALLET_MAX_CASES)), "estimate"
+    return int(max(1, -(-lb // PALLET_MAX_LB), -(-cases // PALLET_MAX_CASES))), "estimate"
 
 
 def pick_list_data(wf, order_nos=None):
@@ -255,7 +271,7 @@ def pick_list_data(wf, order_nos=None):
             rows, pallet_lb = [], 0
             for l in block:
                 per = _lb(wf, l["item_code"])
-                lb = per * l["cases"]
+                lb = line_lb(per, l["cases"])
                 pallet_lb += lb
                 note, change = "", None
                 if l["marker"] != "partner":
@@ -263,17 +279,18 @@ def pick_list_data(wf, order_nos=None):
                     comment_lb += lb
                     change = "added"
                 elif "changed_by" in l:
-                    note = f"Changed from {l['cases_before']} cases"
+                    note = f"Changed from {fmt_cases(l['cases_before'])} cases"
                     change = "changed"
                 rows.append(dict(done=False, item_code=l["item_code"], description=l["description"],
                                  cases=l["cases"], lb_per_case=per, line_lb=lb,
+                                 **_units(l["item_code"], l["cases"]),
                                  whole_pallet=z == "Forklift",
                                  layer=None if z == "Forklift" else layer(wf, l["item_code"]),
                                  marker=(wf.change(l["changed_by"])["marker"] if change == "changed"
                                          else l["marker"]),
                                  change=change, note=note))
             order_lb += pallet_lb
-            cases = sum(l["cases"] for l in block)
+            cases = parse_cases(sum(l["cases"] for l in block))
             count, source = pallet_count(wf, no, z, cases, pallet_lb) \
                 if z in SHEET_COLUMN or z == "Forklift" else (1, "estimate")
             pallets.append(dict(zone=z, pallet_count=count, pallet_count_source=source,
@@ -286,7 +303,7 @@ def pick_list_data(wf, order_nos=None):
                        approval=_approval(wf),
                        sync=dict(status="synced", checked_at=sync.get("at", "")),
                        pallets=pallets,
-                       totals=dict(cases=sum(l["cases"] for l in lines), lb=order_lb,
+                       totals=dict(cases=parse_cases(sum(l["cases"] for l in lines)), lb=order_lb,
                                    from_comments_lb=comment_lb))
     return out
 
@@ -315,13 +332,13 @@ def pick_lists(wf, order_nos=None):
             elif p["pallet_count_source"] == "sheet_says_0":
                 unit += " (delivery sheet says 0: tell Transportation)"
             rows = [f"| ☐ | {r['layer'] or 'forklift'} | {r['item_code']} | {r['description']} | "
-                    f"{r['cases']} | {r['lb_per_case']} | {r['line_lb']:,} | {r['note']} |"
+                    f"{_qty_text(r)} | {r['lb_per_case']} | {r['line_lb']:,} | {r['note']} |"
                     for r in p["lines"]]
             parts += ["", f"{name}: {unit}, {p['line_count']} lines, {p['lb']:,} lb", "",
                       "| Done | Layer | Item | Description | Cases | lb per case | Line lb | Note |",
                       "| --- | --- | --- | --- | --- | --- | --- | --- |", *rows]
         t = d["totals"]
-        parts += ["", f"Order total: {t['cases']} cases, {t['lb']:,} lb, of which "
+        parts += ["", f"Order total: {fmt_cases(t['cases'])} cases, {t['lb']:,} lb, of which "
                   f"{t['from_comments_lb']:,} lb come from comments or calls."]
         out[no] = "\n".join(parts)
     return out

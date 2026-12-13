@@ -6,7 +6,7 @@
     {"role": "tool", "name": "read_export", "args": {"data_dir": "exports/2026-12-12"}, "result": "14 orders"},
     {"role": "tool", "name": "triage", "args": {}, "result": "15 requests: 4 Tier 1, 4 Tier 2, 5 Tier 3, 2 Tier 4"},
     {"role": "tool", "name": "apply_tier1", "args": {}, "result": ["C0001", "C0002", "C0003", "C0004"]},
-    {"role": "assistant", "text": "Tier 1: I added 4 lines. SO100001: D2001 x2 from \"Need 8 gallons of milk\", M3000 x10 from \"10 boxes produce\". SO100002: D2001 x2 from \"Leche 6 galones\" (6 gal rounded up to 8). SO100014: M3000 x4. Reply OK to acknowledge them all, or name any line to pull."},
+    {"role": "assistant", "text": "Tier 1: I added 4 lines. SO100001: D2001 x2 from \"Need 8 gallons of milk\", M3000 x10 from \"10 boxes produce\". SO100002: D2001 6 gallons (1.5 cases) from \"Leche 6 galones\". SO100014: M3000 x4. Reply OK to acknowledge them all, or name any line to pull."},
     {"role": "user", "intent": "ack_tier1", "text": "OK"},
     {"role": "tool", "name": "acknowledge_auto", "args": {}, "result": ["C0001", "C0002", "C0003", "C0004"]},
     {"role": "assistant", "text": "Tier 2: SO100004 asks for turkeys (F5020) with no quantity, rank 1 of 1 at 3,371 lb. How many cases?"},
