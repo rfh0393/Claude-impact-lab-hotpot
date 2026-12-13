@@ -89,10 +89,9 @@ def mark(l):
     if l["change"] is None:
         return ""
     if l["change"] == "changed":
-        text = l["note"] if l["note"].startswith("Changed from") else "Changed by staff"
+        text = l["note"] if l["note"].startswith("Changed from") else "Changed"
     else:
-        text = {"auto": "Added: partner asked in a note", "comment": "Added: partner asked in a note",
-                "call": "Added after a phone call", "prompt": "Added by staff"}.get(l["marker"], "Added by staff")
+        text = "Added"
     return f"<div class='mark'>★ {e(text)}</div>"
 
 
