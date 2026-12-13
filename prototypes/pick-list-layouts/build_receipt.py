@@ -7,11 +7,11 @@ output and are starred. Where staff set the cases in review (Tier 2), pass
 them with --set so the picker sees a number.
 
 Usage:
-    python tools/build_receipt.py <data_dir> <triage_csv> <order_no> <out_html> [--set CODE=CASES ...]
+    python prototypes/pick-list-layouts/build_receipt.py <data_dir> <triage_csv> <order_no> <out_html> [--set CODE=CASES ...]
 
 Example (the spec's #1 turkey order, at the spec's 8 cases each):
-    python tools/build_receipt.py ../impact-labs-december-2026/data output/comment_triage.csv \
-        SO900399 output/receipt_SO900399.html --set F5020=8
+    python prototypes/pick-list-layouts/build_receipt.py ../impact-labs-december-2026/data sample-output/comment_triage.csv \
+        SO900399 prototypes/pick-list-layouts/receipt_SO900399.html --set F5020=8
 """
 import html
 import sys

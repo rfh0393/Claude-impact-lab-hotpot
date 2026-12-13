@@ -15,7 +15,7 @@ template renders it correctly.
 | `fixtures/*.md` | The same orders as the plugin shows them in the conversation, for comparison |
 | `contract.py` | Validates data against the schemas and checks a rendered printout |
 | `reference_render.py` | A plain HTML render that passes the check (a minimum, not a design) |
-| `pick_slip.py` | The volunteer pick slip: two columns, plain item names, gallons for milk (`output/pick_slips.html`) |
+| `pick_slip.py` | The volunteer pick slip: two columns, plain item names, gallons for milk (`sample-output/pick_slips.html`) |
 | `generate_fixtures.py` | Rebuilds the fixtures from the tools |
 
 ## Where the data comes from

@@ -1,10 +1,10 @@
-"""Bundle the exports into a copy of ui/review.html that opens pre-loaded.
+"""Bundle the exports into a copy of review.html that opens pre-loaded.
 
-The plain ui/review.html works on its own: staff drop the CSVs onto it.
+The plain review.html (next to this script) works on its own: staff drop the CSVs onto it.
 This copy is for demos and for sharing one cycle as a single file.
 
 Usage:
-    python tools/build_review_page.py <data_dir> <triage_csv> <out_html>
+    python prototypes/review-page/build_review_page.py <data_dir> <triage_csv> <out_html>
 """
 import json
 import sys
@@ -15,8 +15,8 @@ SLOT = '<script id="embedded" type="application/json">null</script>'
 
 
 def main(data_dir, triage_csv, out_html):
-    page = (Path(__file__).parent.parent / "ui" / "review.html").read_text()
-    assert SLOT in page, "embed slot missing from ui/review.html"
+    page = (Path(__file__).parent / "review.html").read_text()
+    assert SLOT in page, "embed slot missing from review.html"
     files = {Path(triage_csv).name: Path(triage_csv).read_text()}
     for name in EXPORTS:
         files[name] = (Path(data_dir) / name).read_text()

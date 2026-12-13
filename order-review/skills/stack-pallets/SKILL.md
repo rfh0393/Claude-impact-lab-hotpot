@@ -110,7 +110,7 @@ Shorts: ______________________                    Picked ______  Checked ______
 - `Shorts` and `Picked / Checked` at the bottom, so a short pick gets
   written down and the partner can be told before the truck arrives.
 
-A rendered example is in `output/receipt_SO900399.html`.
+The printed version is the volunteer pick slip, `ui-contract/pick_slip.py`; a rendered example is in `sample-output/pick_slips.html`.
 
 ## Open questions for the warehouse
 
