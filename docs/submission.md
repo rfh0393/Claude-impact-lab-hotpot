@@ -28,7 +28,7 @@ Real: the triage of all 269 sample requests, unit conversion, stock and limit ch
 
 **Live link:** none
 
-**Demo video:** (paste link, set to "anyone with the link")
+**Demo video:** [hotpot-order-review-demo.mp4 on Google Drive](https://drive.google.com/file/d/1HF1L1txfBN2OlcF3wD43yQiYpF63C0y7/view?usp=sharing) (finalized version, also in this repo as [`docs/demo-v3.mp4`](demo-v3.mp4))
 
 **OK to share publicly:** (team decides)
 
