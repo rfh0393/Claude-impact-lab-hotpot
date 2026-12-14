@@ -4,6 +4,11 @@
 **Problem:** Partner ordering (Problem 3: AI-assisted order review)
 **Built at:** Houston Claude Code Impact Lab, December 12, 2026
 
+> **Latest demo video (88 seconds):** [watch on Google Drive](https://drive.google.com/file/d/1HF1L1txfBN2OlcF3wD43yQiYpF63C0y7/view?usp=sharing), or [download the mp4 from this repo](docs/demo-v3.mp4).
+> This is the finalized version and supersedes the video linked in our original hackathon submission.
+
+[![Demo video: Claude sorts 269 partner requests into four tiers](docs/img/demo-video-poster.png)](https://drive.google.com/file/d/1HF1L1txfBN2OlcF3wD43yQiYpF63C0y7/view?usp=sharing)
+
 ## In one line
 
 A Claude plugin that lets the food bank's order facilitator turn partner order comments into correct order lines in one conversation, with the facilitator approving every change before anything goes back to Primarius.
